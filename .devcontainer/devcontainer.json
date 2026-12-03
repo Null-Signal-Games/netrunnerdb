@@ -41,7 +41,7 @@
       "settings": {
         "remote.autoForwardPorts": false,
         "workbench.iconTheme": "vscode-icons",
-        "php.validate.executablePath": "/usr/local/bin/php",
+        "php.validate.executablePath": "/usr/bin/php",
         "php.suggest.basic": false,
         "intelephense.environment.phpVersion": "7.4.0",
         "[php]": {
