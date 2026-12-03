@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout netrunnerdb
+        uses: actions/checkout@v4
+        with:
+          path: netrunnerdb
+
+      - name: Checkout netrunner-cards-json
+        uses: actions/checkout@v4
+        with:
+          repository: Null-Signal-Games/netrunner-cards-json
+          path: netrunner-cards-json
+
+      - name: Prepare and build Docker images
+        working-directory: netrunnerdb/docker
+        run: ./prepare-and-build.sh "$GITHUB_WORKSPACE/netrunnerdb" "$GITHUB_WORKSPACE/netrunner-cards-json"
+
+      - name: Start Docker containers
+        working-directory: netrunnerdb/docker
+        run: docker compose up -d
+
+      - name: Install Composer dependencies
+        run: docker exec -e COMPOSER_ALLOW_SUPERUSER=1 nrdb-dev composer install --no-interaction --prefer-dist
+
+      - name: Wait for MySQL
+        run: |
+          for i in $(seq 1 30); do
+            if docker exec nrdb-dev php bin/console doctrine:query:sql "SELECT 1" >/dev/null 2>&1; then
+              echo "MySQL is ready."
+              exit 0
+            fi
+            echo "Waiting for MySQL ($i/30)..."
+            sleep 2
+          done
+          echo "Timed out waiting for MySQL."
+          docker logs nrdb-dev-db
+          exit 1
+
+      - name: Update database schema and import card data
+        run: |
+          docker exec nrdb-dev php bin/console doctrine:schema:update --force
+          docker exec nrdb-dev php bin/console app:import:std -f cards
+
+      - name: Run PHPStan (level 0)
+        run: docker exec nrdb-dev php vendor/bin/phpstan --memory-limit=-1 --verbose analyze src --level 0
+
+      - name: Dump container logs on failure
+        if: failure()
+        working-directory: netrunnerdb/docker
+        run: docker compose logs
