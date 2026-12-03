@@ -1,27 +1,35 @@
-FROM php:7.4-apache
+FROM debian:bookworm-slim
 
-# ── System packages ────────────────────────────────────────────────────────────
-RUN apt-get update && apt-get install -y \
-    git \
+ARG DEBIAN_FRONTEND=noninteractive
+
+# ── System packages & deb.sury.org PHP 7.4 ─────────────────────────────────────
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
     curl \
-    unzip \
-    libzip-dev \
-    zlib1g-dev \
-    libicu-dev \
+    lsb-release \
+    && curl -sSLo /tmp/debsuryorg-archive-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb \
+    && dpkg -i /tmp/debsuryorg-archive-keyring.deb \
+    && rm -f /tmp/debsuryorg-archive-keyring.deb \
+    && printf "Types: deb\nURIs: https://packages.sury.org/php/\nSuites: bookworm\nComponents: main\nSigned-By: /usr/share/keyrings/debsuryorg-archive-keyring.gpg\n" > /etc/apt/sources.list.d/php.sources \
+    && apt-get update && apt-get install -y --no-install-recommends \
+    apache2 \
     default-mysql-client \
+    git \
     jq \
+    libapache2-mod-php7.4 \
+    php7.4-cli \
+    php7.4-common \
+    php7.4-curl \
+    php7.4-intl \
+    php7.4-json \
+    php7.4-mbstring \
+    php7.4-mysql \
+    php7.4-opcache \
+    php7.4-readline \
+    php7.4-xml \
+    php7.4-zip \
+    unzip \
     && rm -rf /var/lib/apt/lists/*
-
-# ── PHP extensions ─────────────────────────────────────────────────────────────
-# Match the production Dockerfile exactly for the baseline set.
-RUN docker-php-ext-install zip pdo_mysql
-
-# intl is required by Symfony 3.4 (needs libicu-dev installed above).
-# Split into a separate layer so failures are easy to identify.
-RUN docker-php-ext-configure intl && docker-php-ext-install intl
-
-# mbstring is statically compiled into php:7.4-apache — always active, nothing to do.
-# opcache is enabled below via php.ini.
 
 # ── php.ini tweaks & Dev Environment Bootstrap ─────────────────────────────────
 RUN echo "<?php \$_SERVER['REMOTE_ADDR'] = '127.0.0.1'; unset(\$_SERVER['HTTP_CLIENT_IP'], \$_SERVER['HTTP_X_FORWARDED_FOR']);" > /etc/php-dev-bootstrap.php
@@ -33,14 +41,19 @@ RUN { \
     echo 'date.timezone = UTC'; \
     echo 'opcache.enable = 1'; \
     echo 'auto_prepend_file = /etc/php-dev-bootstrap.php'; \
-} > /usr/local/etc/php/conf.d/nrdb.ini
+} > /etc/php/7.4/mods-available/nrdb.ini \
+    && ln -sf /etc/php/7.4/mods-available/nrdb.ini /etc/php/7.4/apache2/conf.d/99-nrdb.ini \
+    && ln -sf /etc/php/7.4/mods-available/nrdb.ini /etc/php/7.4/cli/conf.d/99-nrdb.ini
 
 # ── Apache config ──────────────────────────────────────────────────────────────
-# Switch to port 8080 (matches docker/docker-compose.yml)
-RUN sed -i "s/Listen 80/Listen 8080/" /etc/apache2/ports.conf
-
-# Enable mod_rewrite (required by Symfony's front controller)
-RUN a2enmod rewrite
+# Switch to port 8080 (matches docker/docker-compose.yml) and enable mod_rewrite
+RUN sed -i "s/Listen 80/Listen 8080/" /etc/apache2/ports.conf \
+    && a2enmod rewrite \
+    && ln -sf /dev/stdout /var/log/apache2/access.log \
+    && ln -sf /dev/stderr /var/log/apache2/error.log \
+    && ln -sf /dev/stdout /var/log/apache2/other_vhosts_access.log \
+    && printf '#!/bin/sh\nset -e\nrm -f /var/run/apache2/apache2.pid\nexec apache2ctl -D FOREGROUND "$@"\n' > /usr/local/bin/apache2-foreground \
+    && chmod +x /usr/local/bin/apache2-foreground
 
 # Copy the virtual-host config for devcontainer (routes to app_dev.php)
 COPY .devcontainer/000-default.conf /etc/apache2/sites-available/000-default.conf

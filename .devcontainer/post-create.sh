@@ -25,8 +25,10 @@ else
     echo "  Edit app/config/parameters.yml (ignored by git) with your local values."
 fi
 
-# Fix the database host to match the devcontainer compose service name
-sed -i "s/database_host: nrdb-dev-db/database_host: db/" "${PARAMS_DEST}"
+# Fix the database host to match the devcontainer compose service name.
+sed "s/database_host: nrdb-dev-db/database_host: db/" "${PARAMS_DEST}" > /tmp/parameters.yml
+cat /tmp/parameters.yml > "${PARAMS_DEST}"
+rm -f /tmp/parameters.yml
 
 # ── 2. Composer install ────────────────────────────────────────────────────────
 echo "→ Running composer install ..."

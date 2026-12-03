@@ -1,28 +1,18 @@
-# This file is a "template" of what your parameters.yml file should look like
-# Set parameters here that may be different on each deployment target of the app, e.g. development, staging, production.
-# https://symfony.com/doc/current/best_practices/configuration.html#infrastructure-related-configuration
+# This file is auto-generated during the composer install
 parameters:
     database_host: nrdb-dev-db
-    database_port: ~
+    database_port: null
     database_name: nrdb-dev
     database_user: nrdb-dev
     database_password: passwd
-    # You should uncomment this if you want to use pdo_sqlite
-    #database_path: '%kernel.project_dir%/var/data/data.sqlite'
-
     mailer_transport: smtp
     mailer_host: 127.0.0.1
-    mailer_user: ~
-    mailer_password: ~
-
-    # Email Sender
+    mailer_user: null
+    mailer_password: null
     email_sender_address: nrdb@example.com
     email_sender_name: nrdb
-
-    # A secret key that's used to generate certain security-related tokens
     secret: ThisTokenIsNotSoSecretChangeIt
-
-    locale:            en
+    locale: en
     long_cache: 86400
     short_cache: 600
     assets_version: 1
@@ -38,11 +28,10 @@ parameters:
         zh: 中文
     supported_locales:
         - en
-    oauth_test_client_id: ~
-    oauth_test_client_secret: ~
-    oauth_test_redirect_uri: ~
-    images_path: ~
+    oauth_test_client_id: null
+    oauth_test_client_secret: null
+    oauth_test_redirect_uri: null
+    images_path: null
     v3_api_url: 'https://api.netrunnerdb.com'
     card_image_url: 'https://card-images.netrunnerdb.com/v2'
     asset_fingerprint: '123456789'
-    user_migration_token: 'keycloak'
