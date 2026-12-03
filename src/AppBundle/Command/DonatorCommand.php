@@ -70,5 +70,7 @@ class DonatorCommand extends ContainerAwareCommand
         } else {
             $output->writeln(date('c') . " " . "Invalid donation type [$type]: expected 'patreon' or 'paypal'");
         }
+
+        return 0;
     }
 }

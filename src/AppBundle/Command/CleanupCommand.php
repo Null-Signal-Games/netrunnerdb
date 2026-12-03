@@ -123,5 +123,7 @@ class CleanupCommand extends ContainerAwareCommand
         $this->entityManager->flush();
 
         $output->writeln("\nRemoved $queryCount decklists ($periodPct% of period, $totalPct% of total).");
+
+        return 0;
     }
 }

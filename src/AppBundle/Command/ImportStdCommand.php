@@ -186,6 +186,8 @@ class ImportStdCommand extends ContainerAwareCommand
         }
         $this->entityManager->flush();
         $output->writeln("Done.");
+
+        return 0;
     }
 
     protected function importSidesJsonFile(\SplFileInfo $fileinfo)
