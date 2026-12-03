@@ -1,9 +1,14 @@
 name: CI
 
+permissions:
+  contents: read
+
 on:
   push:
-    branches: [main]
+    branches: [main, deploy/**]
   pull_request:
+  release:
+    types: [published]
   workflow_dispatch:
 
 concurrency:
