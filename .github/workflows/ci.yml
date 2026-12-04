@@ -64,6 +64,9 @@ jobs:
       - name: Run PHPStan
         run: docker exec nrdb-dev php vendor/bin/phpstan --memory-limit=-1 --verbose analyze
 
+      - name: Run PHPUnit
+        run: docker exec nrdb-dev php vendor/bin/phpunit
+
       - name: Dump container logs on failure
         if: failure()
         working-directory: netrunnerdb/docker
