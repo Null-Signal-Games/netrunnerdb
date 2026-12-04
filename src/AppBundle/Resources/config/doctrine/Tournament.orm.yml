@@ -1,6 +1,9 @@
 AppBundle\Entity\Tournament:
     type: entity
     table: tournament
+    indexes:
+        tournament_idx_id_description:
+            columns: [ id, description ]
     oneToMany:
         decklists:
             targetEntity: Decklist

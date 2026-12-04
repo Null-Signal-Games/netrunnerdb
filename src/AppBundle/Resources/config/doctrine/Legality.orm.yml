@@ -1,6 +1,9 @@
 AppBundle\Entity\Legality:
     type: entity
     table: legality
+    uniqueConstraints:
+        unq_legality_mwl_decklist:
+            columns: [ mwl_id, decklist_id ]
     manyToOne:
         decklist:
             targetEntity: Decklist

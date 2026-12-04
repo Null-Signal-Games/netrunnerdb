@@ -8,6 +8,10 @@ AppBundle\Entity\Decklist:
             columns: [ rotation_id ]
         moderation_status_index:
             columns: [ moderation_status ]
+        decklist_signature_idx:
+            columns: [ signature ]
+        idx_decklist_search_big_index:
+            columns: [ user_id, side_id, identity_id, last_pack_id, faction_id, tournament_id, rotation_id, moderation_status, name ]
     manyToOne:
         user:
             targetEntity: User

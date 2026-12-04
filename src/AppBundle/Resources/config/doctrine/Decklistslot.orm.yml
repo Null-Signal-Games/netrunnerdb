@@ -1,6 +1,9 @@
 AppBundle\Entity\Decklistslot:
     type: entity
     table: decklistslot
+    indexes:
+        decklistslot_idx_card_id_decklist_id:
+            columns: [ card_id, decklist_id ]
     manyToOne:
         decklist:
             targetEntity: Decklist

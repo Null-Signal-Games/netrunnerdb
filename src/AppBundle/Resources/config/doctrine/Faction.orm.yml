@@ -5,6 +5,8 @@ AppBundle\Entity\Faction:
     indexes:
         code_index:
             columns: [ code ]
+        idx_faction_side_id_name:
+            columns: [ side_id, name ]
     oneToMany:
         cards:
             targetEntity: Card
