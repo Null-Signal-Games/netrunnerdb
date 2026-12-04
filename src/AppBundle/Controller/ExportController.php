@@ -2,6 +2,7 @@
 
 namespace AppBundle\Controller;
 
+use AppBundle\Entity\Card;
 use AppBundle\Entity\Deck;
 use AppBundle\Service\DeckManager;
 use Symfony\Bundle\FrameworkBundle\Controller\Controller;
@@ -57,8 +58,8 @@ class ExportController extends Controller
     {
         $entityManager = $this->getDoctrine()->getManager();
 
-        $deck1 = $entityManager->getRepository('AppBundle:Deck')->findOneBy(['uuid' => $deck_uuid]);
-        $deck2 = $entityManager->getRepository('AppBundle:Deck')->findOneBy(['uuid' => $second_deck_uuid]);
+        $deck1 = $entityManager->getRepository(Deck::class)->findOneBy(['uuid' => $deck_uuid]);
+        $deck2 = $entityManager->getRepository(Deck::class)->findOneBy(['uuid' => $second_deck_uuid]);
 
         if (!$deck1 || !$deck2) {
             throw $this->createNotFoundException('One or both decks not found.');
@@ -106,7 +107,7 @@ class ExportController extends Controller
 
         foreach ($all_decks as $deck) {
             if ($deck['side'] === $side) {
-                $deck['identity_image_path'] = $this->getParameter('card_image_url').$entityManager->getRepository('AppBundle:Card')->findOneBy(['code' => $deck['identity_code']])->getSmallImagePath();
+                $deck['identity_image_path'] = $this->getParameter('card_image_url').$entityManager->getRepository(Card::class)->findOneBy(['code' => $deck['identity_code']])->getSmallImagePath();
                 $complementary_decks[] = $deck;
             }
         }

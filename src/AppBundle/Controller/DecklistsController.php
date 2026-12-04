@@ -13,6 +13,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Symfony\Component\HttpFoundation\Response;
 use AppBundle\Entity\Decklist;
+use AppBundle\Entity\Mwl;
 use Symfony\Component\HttpFoundation\Request;
 
 class DecklistsController extends Controller
@@ -205,7 +206,7 @@ class DecklistsController extends Controller
 
         $cycles_and_packs = $cardsData->getCyclesAndPacks();
 
-        $list_mwl = $entityManager->getRepository('AppBundle:Mwl')->findBy([], ['dateStart' => 'DESC']);
+        $list_mwl = $entityManager->getRepository(Mwl::class)->findBy([], ['dateStart' => 'DESC']);
         $list_rotations = $entityManager->getRepository(Rotation::class)->findBy([], ['dateStart' => 'DESC']);
 
         return $this->render('/Search/search.html.twig', [
@@ -252,7 +253,7 @@ class DecklistsController extends Controller
 
         $cycles_and_packs = $cardsData->getCyclesAndPacks(is_array($packs) ? $packs : []);
 
-        $list_mwl = $entityManager->getRepository('AppBundle:Mwl')->findBy([], ['dateStart' => 'DESC']);
+        $list_mwl = $entityManager->getRepository(Mwl::class)->findBy([], ['dateStart' => 'DESC']);
         $list_rotations = $entityManager->getRepository(Rotation::class)->findBy([], ['dateStart' => 'DESC']);
 
         $params = [
@@ -315,9 +316,9 @@ class DecklistsController extends Controller
         $response->setMaxAge($this->getParameter('short_cache'));
 
         /** @var Decklist $d1 */
-        $d1 = $entityManager->getRepository('AppBundle:Decklist')->findOneBy(["uuid" => $decklist1_uuid]);
+        $d1 = $entityManager->getRepository(Decklist::class)->findOneBy(["uuid" => $decklist1_uuid]);
         /** @var Decklist $d2 */
-        $d2 = $entityManager->getRepository('AppBundle:Decklist')->findOneBy(["uuid" => $decklist2_uuid]);
+        $d2 = $entityManager->getRepository(Decklist::class)->findOneBy(["uuid" => $decklist2_uuid]);
 
         if (!$d1 || !$d2) {
             throw $this->createNotFoundException();
@@ -329,7 +330,7 @@ class DecklistsController extends Controller
 
         $content1 = [];
         foreach ($listings[0] as $code => $qty) {
-            $card = $entityManager->getRepository('AppBundle:Card')->findOneBy(['code' => $code]);
+            $card = $entityManager->getRepository(Card::class)->findOneBy(['code' => $code]);
             if ($card instanceof Card) {
                 $content1[] = [
                     'title' => $card->getTitle(),
@@ -341,7 +342,7 @@ class DecklistsController extends Controller
 
         $content2 = [];
         foreach ($listings[1] as $code => $qty) {
-            $card = $entityManager->getRepository('AppBundle:Card')->findOneBy(['code' => $code]);
+            $card = $entityManager->getRepository(Card::class)->findOneBy(['code' => $code]);
             if ($card instanceof Card) {
                 $content2[] = [
                     'title' => $card->getTitle(),
@@ -353,7 +354,7 @@ class DecklistsController extends Controller
 
         $shared = [];
         foreach ($intersect as $code => $qty) {
-            $card = $entityManager->getRepository('AppBundle:Card')->findOneBy(['code' => $code]);
+            $card = $entityManager->getRepository(Card::class)->findOneBy(['code' => $code]);
             if ($card instanceof Card) {
                 $shared[] = [
                     'title' => $card->getTitle(),

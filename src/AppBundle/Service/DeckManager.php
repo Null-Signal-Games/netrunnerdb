@@ -273,13 +273,13 @@ class DeckManager
     ) {
         $deck_content = [];
         if ($decklist_id) {
-            $decklist = $this->entityManager->getRepository('AppBundle:Decklist')->find($decklist_id);
+            $decklist = $this->entityManager->getRepository(Decklist::class)->find($decklist_id);
             if ($decklist instanceof Decklist) {
                 $deck->setParent($decklist);
             }
         }
         if ($mwl_code) {
-            $mwl = $this->entityManager->getRepository('AppBundle:Mwl')->findOneBy(['code' => $mwl_code]);
+            $mwl = $this->entityManager->getRepository(Mwl::class)->findOneBy(['code' => $mwl_code]);
             if ($mwl instanceof Mwl) {
                 $deck->setMwl($mwl);
             }
@@ -301,7 +301,7 @@ class DeckManager
         $latestPack = null;
         foreach ($content as $card_code => $qty) {
             /** @var Card $card */
-            $card = $this->entityManager->getRepository('AppBundle:Card')->findOneBy([
+            $card = $this->entityManager->getRepository(Card::class)->findOneBy([
                 "code" => $card_code,
             ]);
             if (!$card) {
@@ -329,7 +329,7 @@ class DeckManager
         } else {
             $deck->setSide(current($cards)->getSide());
             /** @var Card $identity */
-            $identity = $this->entityManager->getRepository('AppBundle:Card')->findOneBy([
+            $identity = $this->entityManager->getRepository(Card::class)->findOneBy([
                 "side" => $deck->getSide(),
             ]);
             $cards[$identity->getCode()] = $identity;
@@ -410,6 +410,6 @@ class DeckManager
 
     public function getUnsavedChanges(Deck $deck)
     {
-        return $this->entityManager->getRepository('AppBundle:Deckchange')->findBy(['deck' => $deck, 'saved' => false]);
+        return $this->entityManager->getRepository(Deckchange::class)->findBy(['deck' => $deck, 'saved' => false]);
     }
 }

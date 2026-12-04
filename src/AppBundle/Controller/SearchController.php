@@ -50,7 +50,7 @@ class SearchController extends Controller
 
         $dbh = $entityManager->getConnection();
 
-        $list_packs = $entityManager->getRepository('AppBundle:Pack')->findBy([], [
+        $list_packs = $entityManager->getRepository(Pack::class)->findBy([], [
             "dateRelease" => "ASC",
             "position"    => "ASC",
         ]);
@@ -62,7 +62,7 @@ class SearchController extends Controller
             ];
         }
 
-        $list_cycles = $entityManager->getRepository('AppBundle:Cycle')->findBy([], [
+        $list_cycles = $entityManager->getRepository(Cycle::class)->findBy([], [
             "position" => "ASC",
         ]);
         $cycles = [];
@@ -73,7 +73,7 @@ class SearchController extends Controller
             ];
         }
 
-        $list_types = $entityManager->getRepository('AppBundle:Type')->findBy([
+        $list_types = $entityManager->getRepository(Type::class)->findBy([
             "isSubtype" => false,
         ], [
             "name" => "ASC",
@@ -131,7 +131,7 @@ class SearchController extends Controller
      */
     public function zoomAction(string $card_code, Request $request, EntityManagerInterface $entityManager)
     {
-        $card = $entityManager->getRepository('AppBundle:Card')->findOneBy(["code" => $card_code]);
+        $card = $entityManager->getRepository(Card::class)->findOneBy(["code" => $card_code]);
         if (!$card instanceof Card) {
             throw $this->createNotFoundException();
         }
@@ -164,7 +164,7 @@ class SearchController extends Controller
      */
     public function listAction(string $pack_code, string $view, string $sort, int $page, Request $request, EntityManagerInterface $entityManager)
     {
-        $pack = $entityManager->getRepository('AppBundle:Pack')->findOneBy(["code" => $pack_code]);
+        $pack = $entityManager->getRepository(Pack::class)->findOneBy(["code" => $pack_code]);
         if (!$pack instanceof Pack) {
             throw $this->createNotFoundException();
         }
@@ -173,7 +173,7 @@ class SearchController extends Controller
             . " by Fantasy Flight Games.";
 
         // Find previous and next packs for navigation.
-        $em = $entityManager->getRepository('AppBundle:Pack');
+        $em = $entityManager->getRepository(Pack::class);
         $prev_pack = $em->createQueryBuilder('p')
             ->where('p.dateRelease < :date_release')
             ->setParameter('date_release', $pack->getDateRelease())
@@ -220,7 +220,7 @@ class SearchController extends Controller
      */
     public function cycleAction(string $cycle_code, string $view, string $sort, int $page, Request $request, EntityManagerInterface $entityManager)
     {
-        $cycle = $entityManager->getRepository('AppBundle:Cycle')->findOneBy(["code" => $cycle_code]);
+        $cycle = $entityManager->getRepository(Cycle::class)->findOneBy(["code" => $cycle_code]);
         if (!$cycle instanceof Cycle) {
             throw $this->createNotFoundException();
         }
@@ -322,7 +322,7 @@ class SearchController extends Controller
             }
             if ($conditions[0][0] == "c") {
                 $cycle_position = $conditions[0][2];
-                $cycle = $entityManager->getRepository('AppBundle:Cycle')->findOneBy(['position' => $cycle_position]);
+                $cycle = $entityManager->getRepository(Cycle::class)->findOneBy(['position' => $cycle_position]);
                 if ($cycle instanceof Cycle) {
                     $url = $this->generateUrl('cards_cycle', ['cycle_code' => $cycle->getCode(), 'view' => $view, 'sort' => $sort, 'page' => $page, '_locale' => $request->getLocale()]);
 
@@ -457,14 +457,14 @@ class SearchController extends Controller
             if ($title == "") {
                 if (count($conditions) == 1 && count($conditions[0]) == 3 && $conditions[0][1] == ":") {
                     if ($conditions[0][0] == "e") {
-                        $pack = $entityManager->getRepository('AppBundle:Pack')->findOneBy(["code" => $conditions[0][2]]);
+                        $pack = $entityManager->getRepository(Pack::class)->findOneBy(["code" => $conditions[0][2]]);
                         if ($pack instanceof Pack) {
                             $title = $pack->getName();
                             $description = "View all cards from the $title pack.";
                         }
                     }
                     if ($conditions[0][0] == "c") {
-                        $cycle = $entityManager->getRepository('AppBundle:Cycle')->findOneBy(["code" => $conditions[0][2]]);
+                        $cycle = $entityManager->getRepository(Cycle::class)->findOneBy(["code" => $conditions[0][2]]);
                         if ($cycle instanceof Cycle) {
                             $title = $cycle->getName();
                             $description = "View all cards from the $title cycle.";
@@ -725,7 +725,7 @@ class SearchController extends Controller
      */
     public function setnavigation(Card $card, string $locale, EntityManagerInterface $entityManager)
     {
-        $em = $entityManager->getRepository('AppBundle:Card');
+        $em = $entityManager->getRepository(Card::class);
         $prev = $em->createQueryBuilder('c')
             ->andWhere('c.pack = :pack')
             ->andWhere('c.position < :position')

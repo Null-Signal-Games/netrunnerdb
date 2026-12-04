@@ -48,7 +48,7 @@ class DonatorCommand extends ContainerAwareCommand
         $type = $input->getArgument('type');
         $amount = (float) $input->getArgument('amount');
 
-        $repo = $this->entityManager->getRepository('AppBundle:User');
+        $repo = $this->entityManager->getRepository(User::class);
         /** @var User $user */
         $user = $repo->findOneBy(['email' => $email]);
         if (!$user instanceof User) {

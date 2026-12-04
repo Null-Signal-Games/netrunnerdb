@@ -2,6 +2,8 @@
 
 namespace AppBundle\Command;
 
+use AppBundle\Entity\Decklist;
+use AppBundle\Entity\Rotation;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -57,8 +59,8 @@ class LegalityDecklistsRotationCommand extends ContainerAwareCommand
 
         $this->entityManager->getConnection()->executeQuery($sql);
         
-        $rotations = $this->entityManager->getRepository('AppBundle:Rotation')->findBy([], ["dateStart" => "DESC"]);
-        $decklists = $this->entityManager->getRepository('AppBundle:Decklist')->findBy([]);
+        $rotations = $this->entityManager->getRepository(Rotation::class)->findBy([], ["dateStart" => "DESC"]);
+        $decklists = $this->entityManager->getRepository(Decklist::class)->findBy([]);
         
         foreach ($rotations as $rotation) {
             $output->writeln("checking " . $rotation->getName());

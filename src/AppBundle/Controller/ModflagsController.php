@@ -2,6 +2,7 @@
 
 namespace AppBundle\Controller;
 
+use AppBundle\Entity\Modflag;
 use Doctrine\ORM\EntityManagerInterface;
 use JMS\Serializer\SerializerBuilder;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
@@ -22,7 +23,7 @@ class ModflagsController extends Controller
      */
     public function getAction(EntityManagerInterface $entityManager)
     {
-        $modflags = $entityManager->getRepository('AppBundle:Modflag')->findAll();
+        $modflags = $entityManager->getRepository(Modflag::class)->findAll();
 
         $content = [
             'count' => count($modflags),

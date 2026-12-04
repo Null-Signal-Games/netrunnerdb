@@ -27,7 +27,7 @@ class RulingController extends Controller
      */
     public function postAction(Request $request, EntityManagerInterface $entityManager, TextProcessor $textProcessor)
     {
-        $card = $entityManager->getRepository('AppBundle:Card')->find($request->request->get('card_id'));
+        $card = $entityManager->getRepository(Card::class)->find($request->request->get('card_id'));
 
         if (!$card instanceof Card) {
             throw $this->createNotFoundException();
@@ -57,7 +57,7 @@ class RulingController extends Controller
      */
     public function editAction(Request $request, EntityManagerInterface $entityManager, TextProcessor $textProcessor)
     {
-        $ruling = $entityManager->getRepository('AppBundle:Ruling')->find($request->request->get('ruling_id'));
+        $ruling = $entityManager->getRepository(Ruling::class)->find($request->request->get('ruling_id'));
 
         if (!$ruling instanceof Ruling) {
             throw $this->createNotFoundException();
@@ -83,7 +83,7 @@ class RulingController extends Controller
      */
     public function deleteAction(Request $request, EntityManagerInterface $entityManager)
     {
-        $ruling = $entityManager->getRepository('AppBundle:Ruling')->find($request->request->get('ruling_id'));
+        $ruling = $entityManager->getRepository(Ruling::class)->find($request->request->get('ruling_id'));
 
         if (!$ruling instanceof Ruling) {
             throw $this->createNotFoundException();
@@ -101,7 +101,7 @@ class RulingController extends Controller
      */
     public function listAction(EntityManagerInterface $entityManager)
     {
-        $list = $entityManager->getRepository('AppBundle:Card')->findAll();
+        $list = $entityManager->getRepository(Card::class)->findAll();
 
         $response = $this->render('/Rulings/list.html.twig', [
             'pagetitle'       => 'Rulings',

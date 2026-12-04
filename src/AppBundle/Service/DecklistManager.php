@@ -609,7 +609,7 @@ class DecklistManager
     {
         $dbh = $this->entityManager->getConnection();
 
-        $cardRepository = $this->entityManager->getRepository('AppBundle:Card');
+        $cardRepository = $this->entityManager->getRepository(Card::class);
 
         $cards_code = $request->query->get('cards');
         if (!is_array($cards_code)) {
@@ -824,14 +824,14 @@ class DecklistManager
 
     public function removeConstraints(Decklist $decklist)
     {
-        $successors = $this->entityManager->getRepository('AppBundle:Decklist')->findBy(['precedent' => $decklist]);
+        $successors = $this->entityManager->getRepository(Decklist::class)->findBy(['precedent' => $decklist]);
         foreach ($successors as $successor) {
             /** @var Decklist $successor */
             $successor->setPrecedent(null);
         }
 
         /** @var Deck[] $children */
-        $children = $this->entityManager->getRepository('AppBundle:Deck')->findBy(['parent' => $decklist]);
+        $children = $this->entityManager->getRepository(Deck::class)->findBy(['parent' => $decklist]);
         foreach ($children as $child) {
             $child->setParent(null);
         }
@@ -839,14 +839,14 @@ class DecklistManager
 
     public function remove(Decklist $decklist)
     {
-        $successors = $this->entityManager->getRepository('AppBundle:Decklist')->findBy(['precedent' => $decklist]);
+        $successors = $this->entityManager->getRepository(Decklist::class)->findBy(['precedent' => $decklist]);
         foreach ($successors as $successor) {
             /** @var Decklist $successor */
             $successor->setPrecedent(null);
         }
 
         /** @var Deck[] $children */
-        $children = $this->entityManager->getRepository('AppBundle:Deck')->findBy(['parent' => $decklist]);
+        $children = $this->entityManager->getRepository(Deck::class)->findBy(['parent' => $decklist]);
         foreach ($children as $child) {
             $child->setParent(null);
         }

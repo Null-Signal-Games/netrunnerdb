@@ -7,7 +7,10 @@ use AppBundle\Entity\Deck;
 use AppBundle\Entity\Deckchange;
 use AppBundle\Entity\Decklist;
 use AppBundle\Entity\Deckslot;
+use AppBundle\Entity\Faction;
 use AppBundle\Entity\Mwl;
+use AppBundle\Entity\Side;
+use AppBundle\Entity\Type;
 use AppBundle\Entity\User;
 use AppBundle\Service\CardsData;
 use AppBundle\Service\DeckManager;
@@ -38,14 +41,14 @@ class BuilderController extends Controller
         $response->setPublic();
         $response->setMaxAge($this->getParameter('long_cache'));
 
-        $side = $entityManager->getRepository('AppBundle:Side')->findOneBy([
+        $side = $entityManager->getRepository(Side::class)->findOneBy([
             "name" => $side_text,
         ]);
-        $type = $entityManager->getRepository('AppBundle:Type')->findOneBy([
+        $type = $entityManager->getRepository(Type::class)->findOneBy([
             "code" => "identity",
         ]);
 
-        $identities = $entityManager->getRepository('AppBundle:Card')->findBy([
+        $identities = $entityManager->getRepository(Card::class)->findBy([
             "type" => $type,
         ], [
             "faction" => "ASC",
@@ -66,7 +69,7 @@ class BuilderController extends Controller
           }),
         );
 
-        $factions = $entityManager->getRepository('AppBundle:Faction')->findBy([], [
+        $factions = $entityManager->getRepository(Faction::class)->findBy([], [
             "name" => "ASC",
         ]);
         $corp_factions = array_filter($factions, function($faction) {
@@ -117,16 +120,16 @@ class BuilderController extends Controller
         $response->setMaxAge($this->getParameter('long_cache'));
 
         /** @var Card $card */
-        $card = $entityManager->getRepository('AppBundle:Card')->findOneBy([
+        $card = $entityManager->getRepository(Card::class)->findOneBy([
             "code" => $card_code,
         ]);
         if (!$card) {
             return new Response('card not found.');
         }
 
-        $list_mwl = $entityManager->getRepository('AppBundle:Mwl')->findBy([], ['dateStart' => 'DESC']);
+        $list_mwl = $entityManager->getRepository(Mwl::class)->findBy([], ['dateStart' => 'DESC']);
         /** @var Mwl|null $active_mwl */
-        $active_mwl = $entityManager->getRepository('AppBundle:Mwl')->findOneBy(['active' => true]);
+        $active_mwl = $entityManager->getRepository(Mwl::class)->findOneBy(['active' => true]);
 
         $arr = [
             $card_code => 1,
@@ -170,7 +173,7 @@ class BuilderController extends Controller
         $response->setPublic();
         $response->setMaxAge($this->getParameter('long_cache'));
 
-        $list_mwl = $entityManager->getRepository('AppBundle:Mwl')->findBy([], ['dateStart' => 'DESC']);
+        $list_mwl = $entityManager->getRepository(Mwl::class)->findBy([], ['dateStart' => 'DESC']);
 
         return $this->render(
 
@@ -256,7 +259,7 @@ class BuilderController extends Controller
             } else {
                 continue;
             }
-            $card = $entityManager->getRepository('AppBundle:Card')->findOneBy([
+            $card = $entityManager->getRepository(Card::class)->findOneBy([
                 'title' => $name,
             ]);
             if ($card instanceof Card) {
@@ -293,7 +296,7 @@ class BuilderController extends Controller
             } else {
                 continue;
             }
-            $card = $entityManager->getRepository('AppBundle:Card')->findOneBy([
+            $card = $entityManager->getRepository(Card::class)->findOneBy([
                 'code' => $card_code,
             ]);
             if ($card instanceof Card) {
@@ -325,7 +328,7 @@ class BuilderController extends Controller
     {
         // first build an array to match meteor card names with our card codes
         $glossary = [];
-        $cards = $entityManager->getRepository('AppBundle:Card')->findAll();
+        $cards = $entityManager->getRepository(Card::class)->findAll();
         /** @var Card $card */
         foreach ($cards as $card) {
             $title = $card->getTitle();
@@ -397,7 +400,7 @@ class BuilderController extends Controller
             // add a tag for side and faction of deck
             $identity_code = $glossary[$meteor_deck['identity']];
             /** @var Card $identity */
-            $identity = $entityManager->getRepository('AppBundle:Card')->findOneBy(['code' => $identity_code]);
+            $identity = $entityManager->getRepository(Card::class)->findOneBy(['code' => $identity_code]);
             if (!$identity) {
                 continue;
             }
@@ -651,7 +654,7 @@ class BuilderController extends Controller
         $deck = null;
         $source_deck = null;
         if ($id) {
-            $deck = $entityManager->getRepository('AppBundle:Deck')->find($id);
+            $deck = $entityManager->getRepository(Deck::class)->find($id);
             if (!$deck instanceof Deck || $user->getId() != $deck->getUser()->getId()) {
                 throw $this->createAccessDeniedException();
             }
@@ -700,7 +703,7 @@ class BuilderController extends Controller
     public function deleteAction(Request $request, EntityManagerInterface $entityManager)
     {
         $deck_uuid = $request->get('deck_uuid');
-        $deck = $entityManager->getRepository('AppBundle:Deck')->findOneBy(['uuid' => $request->get('deck_uuid')]);
+        $deck = $entityManager->getRepository(Deck::class)->findOneBy(['uuid' => $request->get('deck_uuid')]);
         if (!$deck instanceof Deck) {
             return $this->redirect($this->generateUrl('decks_list'));
         }
@@ -732,7 +735,7 @@ class BuilderController extends Controller
 
         foreach ($list_uuid as $uuid) {
             /** @var Deck $deck */
-            $deck = $entityManager->getRepository('AppBundle:Deck')->findOneBy(["uuid" => $uuid]);
+            $deck = $entityManager->getRepository(Deck::class)->findOneBy(["uuid" => $uuid]);
             if (!$deck) {
                 continue;
             }
@@ -927,7 +930,7 @@ class BuilderController extends Controller
 
         )->fetchAll();
 
-        $list_mwl = $entityManager->getRepository('AppBundle:Mwl')->findBy([], ['dateStart' => 'DESC']);
+        $list_mwl = $entityManager->getRepository(Mwl::class)->findBy([], ['dateStart' => 'DESC']);
 
         return $this->render(
             '/Builder/deck.html.twig',
@@ -949,7 +952,7 @@ class BuilderController extends Controller
      * @throws \Doctrine\DBAL\DBALException
      */
     public function legacyViewAction(int $deck_id, EntityManagerInterface $entityManager) {
-      $deck = $entityManager->getRepository('AppBundle:Deck')->find($deck_id);
+      $deck = $entityManager->getRepository(Deck::class)->find($deck_id);
       if ($deck) {
         return $this->redirect(
             $this->generateUrl('deck_view', ['deck_uuid' => $deck->getUuid()]),
@@ -1071,7 +1074,7 @@ class BuilderController extends Controller
 
         $description = "An unpublished decklist by " . $deck["user_name"] . ".";
 
-        $identity = $entityManager->getRepository('AppBundle:Card')->findOneBy(['code' => $deck["identity_code"]]);
+        $identity = $entityManager->getRepository(Card::class)->findOneBy(['code' => $deck["identity_code"]]);
         $image = $this->getParameter('card_image_url') . $identity->getMediumImagePath();
 
         return $this->render(
@@ -1112,7 +1115,7 @@ class BuilderController extends Controller
              ORDER BY t.description DESC"
         )->fetchAll();
 
-        $list_mwl = $entityManager->getRepository('AppBundle:Mwl')->findBy([], ['dateStart' => 'DESC']);
+        $list_mwl = $entityManager->getRepository(Mwl::class)->findBy([], ['dateStart' => 'DESC']);
 
         return $this->render(
 
@@ -1216,7 +1219,7 @@ class BuilderController extends Controller
             foreach ($decks as $deck) {
                 $content = [];
                 foreach ($deck['cards'] as $slot) {
-                    $card = $entityManager->getRepository('AppBundle:Card')->findOneBy(['code' => $slot['card_code']]);
+                    $card = $entityManager->getRepository(Card::class)->findOneBy(['code' => $slot['card_code']]);
                     if (!$card instanceof Card) {
                         continue;
                     }

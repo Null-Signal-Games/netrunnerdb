@@ -2,6 +2,7 @@
 
 namespace AppBundle\Command;
 
+use AppBundle\Entity\Comment;
 use AppBundle\Entity\Review;
 use AppBundle\Entity\Reviewcomment;
 use AppBundle\Entity\User;
@@ -55,7 +56,7 @@ class SpamUserLockdownCommand extends ContainerAwareCommand
     {
         $username = $input->getArgument('username');
         $confirmation = $input->getArgument('confirmation');
-        $userEntity = $this->entityManager->getRepository('AppBundle:User');
+        $userEntity = $this->entityManager->getRepository(User::class);
         $url_prefix = $input->getArgument('url_prefix');
         $user = $userEntity->findOneBy(['username' => $username]);
         if (!($user instanceof User)) {
@@ -75,7 +76,7 @@ class SpamUserLockdownCommand extends ContainerAwareCommand
         $output->writeln('==========================');
 
         $output-> writeln('===== Comments =========');
-        $commentEntity = $this->entityManager->getRepository('AppBundle:Comment');
+        $commentEntity = $this->entityManager->getRepository(Comment::class);
         $comments = $commentEntity->findBy(['author' => $user]);
         $num_comments = count($comments);
         $output->writeln("  # comments: {$num_comments}");
@@ -90,7 +91,7 @@ class SpamUserLockdownCommand extends ContainerAwareCommand
         $this->entityManager->flush();
 
         $output->writeln('===== Review Comments ===');
-        $reviewCommentEntity = $this->entityManager->getRepository('AppBundle:Reviewcomment');
+        $reviewCommentEntity = $this->entityManager->getRepository(Reviewcomment::class);
         $reviewComments = $reviewCommentEntity->findBy(['author' => $user]);
         $num_reviewComments = count($reviewComments);
         $output->writeln("  # reviewComments: {$num_reviewComments}");

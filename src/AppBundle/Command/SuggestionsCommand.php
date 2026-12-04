@@ -43,7 +43,7 @@ class SuggestionsCommand extends ContainerAwareCommand
         $this->entityManager->getConnection()->getConfiguration()->setSQLLogger(null);
 
         $side_code = $input->getArgument('side');
-        $side = $this->entityManager->getRepository('AppBundle:Side')->findOneBy(['code' => $side_code]);
+        $side = $this->entityManager->getRepository(Side::class)->findOneBy(['code' => $side_code]);
         if (!$side instanceof Side) {
             throw new \Exception("Side not found [$side_code]");
         }

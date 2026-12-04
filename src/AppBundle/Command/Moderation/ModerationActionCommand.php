@@ -52,7 +52,7 @@ class ModerationActionCommand extends ContainerAwareCommand
         $this->helper = $this->getHelper('question');
 
         /** @var User $user */
-        $user = $this->entityManager->getRepository('AppBundle:User')->find(1);
+        $user = $this->entityManager->getRepository(User::class)->find(1);
 
         $decklistId = $this->helper->ask($input, $output, new Question('Please enter the id of the decklist: '));
         $decklist = $this->getDecklist($decklistId);
@@ -101,7 +101,7 @@ class ModerationActionCommand extends ContainerAwareCommand
      */
     protected function getDecklist(int $decklistId)
     {
-        $decklist = $this->entityManager->getRepository('AppBundle:Decklist')->find($decklistId);
+        $decklist = $this->entityManager->getRepository(Decklist::class)->find($decklistId);
         if ($decklist instanceof Decklist) {
             return $decklist;
         }

@@ -69,9 +69,9 @@ class ClaimsController extends AbstractOauthController
         /** @var Decklist|null $decklist */
         $decklist = null;
         if ($decklist_id > 0) {
-            $decklist = $entityManager->getRepository('AppBundle:Decklist')->find($decklist_id);
+            $decklist = $entityManager->getRepository(Decklist::class)->find($decklist_id);
         } else {
-            $decklist = $entityManager->getRepository('AppBundle:Decklist')->findOneBy(['uuid' => $decklist_uuid]);
+            $decklist = $entityManager->getRepository(Decklist::class)->findOneBy(['uuid' => $decklist_uuid]);
         }
         if (!$decklist) {
             throw $this->createNotFoundException();
@@ -117,15 +117,15 @@ class ClaimsController extends AbstractOauthController
         /** @var Decklist|null $decklist */
         $decklist = null;
         if ($decklist_id > 0) {
-            $decklist = $entityManager->getRepository('AppBundle:Decklist')->find($decklist_id);
+            $decklist = $entityManager->getRepository(Decklist::class)->find($decklist_id);
         } else {
-            $decklist = $entityManager->getRepository('AppBundle:Decklist')->findOneBy(['uuid' => $decklist_uuid]);
+            $decklist = $entityManager->getRepository(Decklist::class)->findOneBy(['uuid' => $decklist_uuid]);
         }
         if (!$decklist) {
             throw $this->createNotFoundException();
         }
         /** @var Claim|null $claim */
-        $claim = $entityManager->getRepository('AppBundle:Claim')->find($id);
+        $claim = $entityManager->getRepository(Claim::class)->find($id);
         if (!$claim instanceof Claim) {
             throw $this->createNotFoundException();
         }

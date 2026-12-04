@@ -203,7 +203,7 @@ class CardsData
     public function getCyclesAndPacks(array $pack_codes = [])
     {
         $cycles_and_packs = [];
-        $list_cycles = $this->entityManager->getRepository('AppBundle:Cycle')->findBy([], ["position" => "DESC"]);
+        $list_cycles = $this->entityManager->getRepository(Cycle::class)->findBy([], ["position" => "DESC"]);
         foreach ($list_cycles as $cycle) {
             $size = $cycle->getPacks()->count();
             if ($size == 0) {

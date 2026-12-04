@@ -44,7 +44,7 @@ class ModerationLogCommand extends ContainerAwareCommand
     {
         $limit = $input->getArgument('limit');
 
-        $moderationList = $this->entityManager->getRepository('AppBundle:Moderation')->findBy([], ['dateCreation' => 'DESC'], $limit);
+        $moderationList = $this->entityManager->getRepository(Moderation::class)->findBy([], ['dateCreation' => 'DESC'], $limit);
 
         $table = new Table($output);
         $table->setHeaders(['Date','Mod','Before','After','Id','Deck']);
