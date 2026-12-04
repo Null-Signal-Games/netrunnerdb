@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:gedmo="http://gediminasm.org/schemas/orm/doctrine-extensions-mapping"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="AppBundle\Entity\Prebuilt" table="prebuilt">
+        <indexes>
+            <index name="prebuilt_date_release_index" columns="date_release"/>
+            <index name="prebuilt_position_index" columns="position"/>
+        </indexes>
+        <id name="id" type="integer">
+            <generator strategy="AUTO"/>
+        </id>
+        <field name="code" type="string" length="50" unique="true"/>
+        <field name="name" type="string" length="255"/>
+        <field name="dateRelease" type="date" column="date_release" nullable="true"/>
+        <field name="position" type="smallint" nullable="false"/>
+        <field name="dateCreation" type="datetime" column="date_creation" nullable="false">
+            <gedmo:timestampable on="create"/>
+        </field>
+        <field name="dateUpdate" type="datetime" column="date_update" nullable="false">
+            <gedmo:timestampable on="update"/>
+        </field>
+        <one-to-many field="slots" target-entity="Prebuiltslot" mapped-by="prebuilt">
+            <cascade>
+                <cascade-persist/>
+                <cascade-remove/>
+                <cascade-detach/>
+            </cascade>
+        </one-to-many>
+        <many-to-one field="side" target-entity="Side">
+            <join-column name="side_id" referenced-column-name="id"/>
+        </many-to-one>
+        <many-to-one field="identity" target-entity="Card">
+            <join-column name="identity_id" referenced-column-name="id"/>
+        </many-to-one>
+        <many-to-one field="faction" target-entity="Faction">
+            <join-column name="faction_id" referenced-column-name="id"/>
+        </many-to-one>
+    </entity>
+</doctrine-mapping>

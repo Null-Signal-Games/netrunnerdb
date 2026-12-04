@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:gedmo="http://gediminasm.org/schemas/orm/doctrine-extensions-mapping"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="AppBundle\Entity\Decklist" table="decklist">
+        <indexes>
+            <index name="date_creation_index" columns="date_creation"/>
+            <index name="rotation_index" columns="rotation_id"/>
+            <index name="moderation_status_index" columns="moderation_status"/>
+            <index name="decklist_signature_idx" columns="signature"/>
+            <index name="idx_decklist_search_big_index" columns="user_id,side_id,identity_id,last_pack_id,faction_id,tournament_id,rotation_id,moderation_status,name"/>
+        </indexes>
+        <id name="id" type="integer">
+            <generator strategy="AUTO"/>
+        </id>
+        <field name="uuid" type="string" length="36" unique="true" nullable="true"/>
+        <field name="dateUpdate" type="datetime" column="date_update" nullable="false">
+            <gedmo:timestampable on="update"/>
+        </field>
+        <field name="name" type="string" length="60"/>
+        <field name="prettyname" type="string" length="60"/>
+        <field name="rawdescription" type="text" nullable="true"/>
+        <field name="description" type="text" nullable="true"/>
+        <field name="dateCreation" type="datetime" column="date_creation" nullable="false">
+            <gedmo:timestampable on="create"/>
+        </field>
+        <field name="signature" type="string" length="32"/>
+        <field name="nbvotes" type="integer"/>
+        <field name="nbfavorites" type="integer"/>
+        <field name="nbcomments" type="integer"/>
+        <field name="dotw" type="integer"/>
+        <field name="moderationStatus" type="integer" column="moderation_status"/>
+        <field name="isLegal" type="boolean" column="is_legal"/>
+        <one-to-many field="slots" target-entity="Decklistslot" mapped-by="decklist">
+            <cascade>
+                <cascade-persist/>
+                <cascade-remove/>
+                <cascade-detach/>
+            </cascade>
+        </one-to-many>
+        <one-to-many field="comments" target-entity="Comment" mapped-by="decklist">
+            <cascade>
+                <cascade-persist/>
+                <cascade-remove/>
+                <cascade-detach/>
+            </cascade>
+        </one-to-many>
+        <one-to-many field="successors" target-entity="Decklist" mapped-by="precedent"/>
+        <one-to-many field="children" target-entity="Deck" mapped-by="parent"/>
+        <one-to-many field="legalities" target-entity="Legality" mapped-by="decklist">
+            <cascade>
+                <cascade-remove/>
+            </cascade>
+        </one-to-many>
+        <one-to-many field="claims" target-entity="Claim" mapped-by="decklist">
+            <cascade>
+                <cascade-remove/>
+            </cascade>
+        </one-to-many>
+        <many-to-one field="user" target-entity="User" inversed-by="decklists">
+            <join-column name="user_id" referenced-column-name="id"/>
+        </many-to-one>
+        <many-to-one field="side" target-entity="Side" inversed-by="decklists">
+            <join-column name="side_id" referenced-column-name="id"/>
+        </many-to-one>
+        <many-to-one field="identity" target-entity="Card" inversed-by="decklists">
+            <join-column name="identity_id" referenced-column-name="id"/>
+        </many-to-one>
+        <many-to-one field="faction" target-entity="Faction" inversed-by="decklists">
+            <join-column name="faction_id" referenced-column-name="id"/>
+        </many-to-one>
+        <many-to-one field="lastPack" target-entity="Pack" inversed-by="decklists">
+            <join-column name="last_pack_id" referenced-column-name="id"/>
+        </many-to-one>
+        <many-to-one field="parent" target-entity="Deck" inversed-by="children">
+            <join-column name="parent_deck_id" referenced-column-name="id"/>
+        </many-to-one>
+        <many-to-one field="precedent" target-entity="Decklist" inversed-by="successors">
+            <join-column name="precedent_decklist_id" referenced-column-name="id"/>
+        </many-to-one>
+        <many-to-one field="tournament" target-entity="Tournament" inversed-by="decklists">
+            <join-column name="tournament_id" referenced-column-name="id"/>
+        </many-to-one>
+        <many-to-one field="modflag" target-entity="Modflag" inversed-by="decklists">
+            <join-column name="modflag_id" referenced-column-name="id"/>
+        </many-to-one>
+        <many-to-one field="rotation" target-entity="Rotation" inversed-by="decklists">
+            <join-column name="rotation_id" referenced-column-name="id"/>
+        </many-to-one>
+        <many-to-one field="mwl" target-entity="Mwl">
+            <join-column name="mwl_id" referenced-column-name="id"/>
+        </many-to-one>
+        <many-to-many field="favorites" target-entity="User" inversed-by="favorites" fetch="EXTRA_LAZY">
+            <cascade>
+                <cascade-persist/>
+            </cascade>
+            <join-table name="favorite">
+                <join-columns>
+                    <join-column name="decklist_id" referenced-column-name="id"/>
+                </join-columns>
+                <inverse-join-columns>
+                    <join-column name="user_id" referenced-column-name="id"/>
+                </inverse-join-columns>
+            </join-table>
+        </many-to-many>
+        <many-to-many field="votes" target-entity="User" inversed-by="votes" fetch="EXTRA_LAZY">
+            <cascade>
+                <cascade-persist/>
+            </cascade>
+            <join-table name="vote">
+                <join-columns>
+                    <join-column name="decklist_id" referenced-column-name="id"/>
+                </join-columns>
+                <inverse-join-columns>
+                    <join-column name="user_id" referenced-column-name="id"/>
+                </inverse-join-columns>
+            </join-table>
+        </many-to-many>
+    </entity>
+</doctrine-mapping>

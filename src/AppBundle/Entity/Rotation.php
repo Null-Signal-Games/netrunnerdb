@@ -15,16 +15,6 @@ class Rotation implements NormalizableInterface, TimestampableInterface
 {
     /**
      * @var Collection|Cycle[]
-     * @ORM\ManyToMany(targetEntity="Cycle", inversedBy="rotations")
-     * @ORM\JoinTable(
-     *     name="rotation_cycle",
-     *     joinColumns={
-     *         @ORM\JoinColumn(name="rotation_id", referencedColumnName="id")
-     *     },
-     *     inverseJoinColumns={
-     *         @ORM\JoinColumn(name="cycle_id", referencedColumnName="id")
-     *     }
-     * )
      */
     protected $rotated;
 
@@ -60,7 +50,6 @@ class Rotation implements NormalizableInterface, TimestampableInterface
 
     /**
      * @var Collection|Decklist[]
-     * @ORM\OneToMany(targetEntity="Decklist", mappedBy="rotation")
      */
     private $decklists;
 

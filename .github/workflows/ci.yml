@@ -61,6 +61,9 @@ jobs:
           docker exec nrdb-dev php bin/console doctrine:schema:update --force
           docker exec nrdb-dev php bin/console app:import:std -f cards
 
+      - name: Validate Doctrine mappings
+        run: docker exec nrdb-dev php bin/console doctrine:schema:validate
+
       - name: Run PHPStan
         run: docker exec nrdb-dev php vendor/bin/phpstan --memory-limit=-1 --verbose analyze
 
