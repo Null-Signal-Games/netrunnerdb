@@ -2,6 +2,7 @@
 /app/config/parameters.yml
 /build/
 /phpunit.xml
+/.phpunit.result.cache
 /var/*
 !/var/cache
 /var/cache/*
