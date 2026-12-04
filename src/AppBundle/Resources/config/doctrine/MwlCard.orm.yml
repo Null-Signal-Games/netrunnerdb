@@ -4,16 +4,16 @@ AppBundle\Entity\MwlCard:
     manyToOne:
         mwl:
             targetEntity: Mwl
-            nullable: false
             joinColumn:
                 name: mwl_id
                 referencedColumnName: id
+                nullable: false
         card:
             targetEntity: Card
-            nullable: false
             joinColumn:
                 name: card_id
                 referencedColumnName: id
+                nullable: false
     fields:
         id:
             type: integer
