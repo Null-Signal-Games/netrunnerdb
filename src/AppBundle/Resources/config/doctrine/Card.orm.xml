@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:gedmo="http://gediminasm.org/schemas/orm/doctrine-extensions-mapping"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="AppBundle\Entity\Card" table="card" repository-class="AppBundle\Repository\CardRepository">
+        <indexes>
+            <index name="title_index" columns="title"/>
+            <index name="cost_index" columns="cost"/>
+            <index name="advancement_cost_index" columns="advancement_cost"/>
+            <index name="strength_index" columns="strength"/>
+            <index name="agenda_points_index" columns="agenda_points"/>
+            <index name="trash_cost_index" columns="trash_cost"/>
+            <index name="card_idx_id_code_title_image" columns="id,code,title,image_url"/>
+            <index name="card_idx_pack_id_id" columns="pack_id,id"/>
+        </indexes>
+        <id name="id" type="integer">
+            <generator strategy="AUTO"/>
+        </id>
+        <field name="dateUpdate" type="datetime" column="date_update" nullable="false">
+            <gedmo:timestampable on="update"/>
+        </field>
+        <field name="dateCreation" type="datetime" column="date_creation" nullable="false">
+            <gedmo:timestampable on="create"/>
+        </field>
+        <field name="code" type="string" length="5" unique="true"/>
+        <field name="title" type="string" length="255"/>
+        <field name="strippedTitle" type="string" length="1024" nullable="true"/>
+        <field name="keywords" type="string" length="255" nullable="true"/>
+        <field name="text" type="string" length="1024" nullable="true"/>
+        <field name="strippedText" type="string" length="1024" nullable="true"/>
+        <field name="advancementCost" type="smallint" column="advancement_cost" nullable="true"/>
+        <field name="agendaPoints" type="smallint" column="agenda_points" nullable="true"/>
+        <field name="baseLink" type="smallint" column="base_link" nullable="true"/>
+        <field name="cost" type="smallint" nullable="true"/>
+        <field name="factionCost" type="smallint" column="faction_cost" nullable="true"/>
+        <field name="flavor" type="string" length="1024" nullable="true"/>
+        <field name="illustrator" type="string" length="255" nullable="true"/>
+        <field name="influenceLimit" type="smallint" column="influence_limit" nullable="true"/>
+        <field name="memoryCost" type="smallint" column="memory_cost" nullable="true"/>
+        <field name="minimumDeckSize" type="smallint" column="minimum_deck_size" nullable="true"/>
+        <field name="position" type="smallint" nullable="false"/>
+        <field name="quantity" type="smallint" nullable="false"/>
+        <field name="strength" type="smallint" nullable="true"/>
+        <field name="trashCost" type="smallint" column="trash_cost" nullable="true"/>
+        <field name="uniqueness" type="boolean" nullable="false"/>
+        <field name="deckLimit" type="smallint" column="deck_limit" nullable="false"/>
+        <field name="imageUrl" type="string" column="image_url" nullable="true"/>
+        <one-to-many field="decklists" target-entity="Decklist" mapped-by="identity">
+            <order-by>
+                <order-by-field name="dateCreation" direction="DESC"/>
+            </order-by>
+        </one-to-many>
+        <one-to-many field="reviews" target-entity="Review" mapped-by="card">
+            <order-by>
+                <order-by-field name="dateCreation" direction="DESC"/>
+            </order-by>
+        </one-to-many>
+        <one-to-many field="rulings" target-entity="Ruling" mapped-by="card">
+            <order-by>
+                <order-by-field name="dateCreation" direction="DESC"/>
+            </order-by>
+        </one-to-many>
+        <many-to-one field="pack" target-entity="Pack" inversed-by="cards">
+            <join-column name="pack_id" referenced-column-name="id"/>
+        </many-to-one>
+        <many-to-one field="type" target-entity="Type" inversed-by="cards">
+            <join-column name="type_id" referenced-column-name="id"/>
+        </many-to-one>
+        <many-to-one field="faction" target-entity="Faction" inversed-by="cards">
+            <join-column name="faction_id" referenced-column-name="id"/>
+        </many-to-one>
+        <many-to-one field="side" target-entity="Side" inversed-by="cards">
+            <join-column name="side_id" referenced-column-name="id"/>
+        </many-to-one>
+    </entity>
+</doctrine-mapping>

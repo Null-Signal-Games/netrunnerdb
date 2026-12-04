@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="AppBundle\Entity\Legality" table="legality">
+        <unique-constraints>
+            <unique-constraint name="unq_legality_mwl_decklist" columns="mwl_id,decklist_id"/>
+        </unique-constraints>
+        <id name="id" type="integer">
+            <generator strategy="AUTO"/>
+        </id>
+        <field name="isLegal" type="boolean" column="is_legal"/>
+        <many-to-one field="decklist" target-entity="Decklist" inversed-by="legalities">
+            <join-column name="decklist_id" referenced-column-name="id"/>
+        </many-to-one>
+        <many-to-one field="mwl" target-entity="Mwl" inversed-by="legalities">
+            <join-column name="mwl_id" referenced-column-name="id"/>
+        </many-to-one>
+    </entity>
+</doctrine-mapping>

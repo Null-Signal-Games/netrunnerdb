@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="AppBundle\Entity\User" table="user">
+        <indexes>
+            <index name="user_idx_id_userna_factio_reputa_donati" columns="id,username,faction,reputation,donation"/>
+        </indexes>
+        <id name="id" type="integer">
+            <generator strategy="AUTO"/>
+        </id>
+        <field name="reputation" type="integer" nullable="true"/>
+        <field name="faction" type="string" nullable="false"/>
+        <field name="creation" type="datetime" nullable="true"/>
+        <field name="resume" type="text" nullable="true"/>
+        <field name="status" type="integer" nullable="true"/>
+        <field name="avatar" type="string" length="255" nullable="true"/>
+        <field name="donation" type="integer" nullable="false"/>
+        <field name="patreon_pledge_cents" type="integer" nullable="false">
+            <options>
+                <option name="default">0</option>
+            </options>
+        </field>
+        <field name="notif_author" type="boolean" nullable="false">
+            <options>
+                <option name="default">1</option>
+            </options>
+        </field>
+        <field name="notif_commenter" type="boolean" nullable="false">
+            <options>
+                <option name="default">1</option>
+            </options>
+        </field>
+        <field name="notif_mention" type="boolean" nullable="false">
+            <options>
+                <option name="default">1</option>
+            </options>
+        </field>
+        <field name="notif_follow" type="boolean" nullable="false">
+            <options>
+                <option name="default">1</option>
+            </options>
+        </field>
+        <field name="notif_successor" type="boolean" nullable="false">
+            <options>
+                <option name="default">1</option>
+            </options>
+        </field>
+        <field name="share_decks" type="boolean" nullable="false">
+            <options>
+                <option name="default">0</option>
+            </options>
+        </field>
+        <field name="autoload_images" type="boolean" nullable="true">
+            <options>
+                <option name="default">1</option>
+            </options>
+        </field>
+        <field name="introductions" type="json_array" nullable="true"/>
+        <field name="soft_ban" type="boolean" nullable="false">
+            <options>
+                <option name="default">0</option>
+            </options>
+        </field>
+        <field name="last_activity_check" type="datetime" nullable="true"/>
+        <field name="use_new_search" type="boolean" nullable="false">
+            <options>
+                <option name="default">0</option>
+            </options>
+        </field>
+        <one-to-many field="decks" target-entity="Deck" mapped-by="user" fetch="EXTRA_LAZY">
+            <cascade>
+                <cascade-remove/>
+            </cascade>
+            <order-by>
+                <order-by-field name="dateUpdate" direction="DESC"/>
+            </order-by>
+        </one-to-many>
+        <one-to-many field="decklists" target-entity="Decklist" mapped-by="user"/>
+        <one-to-many field="comments" target-entity="Comment" mapped-by="author">
+            <order-by>
+                <order-by-field name="dateCreation" direction="DESC"/>
+            </order-by>
+        </one-to-many>
+        <one-to-many field="reviews" target-entity="Review" mapped-by="user" fetch="EXTRA_LAZY">
+            <order-by>
+                <order-by-field name="dateCreation" direction="DESC"/>
+            </order-by>
+        </one-to-many>
+        <many-to-many field="favorites" target-entity="Decklist" mapped-by="favorites">
+            <cascade>
+                <cascade-remove/>
+            </cascade>
+        </many-to-many>
+        <many-to-many field="votes" target-entity="Decklist" mapped-by="votes">
+            <cascade>
+                <cascade-remove/>
+            </cascade>
+        </many-to-many>
+        <many-to-many field="reviewvotes" target-entity="Review" mapped-by="votes">
+            <cascade>
+                <cascade-remove/>
+            </cascade>
+        </many-to-many>
+        <many-to-many field="following" target-entity="User" mapped-by="followers"/>
+        <many-to-many field="followers" target-entity="User" inversed-by="following">
+            <join-table name="follow">
+                <join-columns>
+                    <join-column name="user_id" referenced-column-name="id"/>
+                </join-columns>
+                <inverse-join-columns>
+                    <join-column name="follower_id" referenced-column-name="id"/>
+                </inverse-join-columns>
+            </join-table>
+        </many-to-many>
+    </entity>
+</doctrine-mapping>

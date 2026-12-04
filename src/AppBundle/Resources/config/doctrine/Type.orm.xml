@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:gedmo="http://gediminasm.org/schemas/orm/doctrine-extensions-mapping"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="AppBundle\Entity\Type" table="type" repository-class="AppBundle\Repository\TypeRepository">
+        <indexes>
+            <index name="name_index" columns="name"/>
+        </indexes>
+        <id name="id" type="integer">
+            <generator strategy="AUTO"/>
+        </id>
+        <field name="code" type="string" length="10" unique="true"/>
+        <field name="name" type="string" length="255"/>
+        <field name="position" type="integer" nullable="false"/>
+        <field name="isSubtype" type="boolean" column="is_subtype" nullable="true"/>
+        <field name="dateCreation" type="datetime" column="date_creation" nullable="false">
+            <gedmo:timestampable on="create"/>
+        </field>
+        <field name="dateUpdate" type="datetime" column="date_update" nullable="false">
+            <gedmo:timestampable on="update"/>
+        </field>
+        <one-to-many field="cards" target-entity="Card" mapped-by="type"/>
+        <many-to-one field="side" target-entity="Side">
+            <join-column name="side_id" referenced-column-name="id"/>
+        </many-to-one>
+    </entity>
+</doctrine-mapping>
