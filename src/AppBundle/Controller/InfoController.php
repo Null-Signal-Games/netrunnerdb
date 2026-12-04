@@ -35,14 +35,14 @@ class InfoController extends Controller
         $content = $helper->defaultBlock($user);
 
         if ($request->query->has('decklist_id')) {
-            $decklist = $entityManager->getRepository('AppBundle:Decklist')->find($request->query->get('decklist_id'));
+            $decklist = $entityManager->getRepository(Decklist::class)->find($request->query->get('decklist_id'));
             if ($decklist instanceof Decklist) {
                 $content = array_merge($content, $helper->decklistBlock($user, $decklist));
             }
         }
 
         if ($request->query->has('card_id')) {
-            $card = $entityManager->getRepository('AppBundle:Card')->find($request->query->get('card_id'));
+            $card = $entityManager->getRepository(Card::class)->find($request->query->get('card_id'));
             if ($card instanceof Card) {
                 $content = array_merge($content, $helper->cardBlock($user, $card));
             }

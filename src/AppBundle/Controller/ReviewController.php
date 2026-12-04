@@ -44,7 +44,7 @@ class ReviewController extends Controller
 
         $card_id = filter_var($request->get('card_id'), FILTER_SANITIZE_NUMBER_INT);
         /** @var Card $card */
-        $card = $entityManager->getRepository('AppBundle:Card')->find($card_id);
+        $card = $entityManager->getRepository(Card::class)->find($card_id);
         if (!$card) {
             throw new BadRequestHttpException("Unable to find card.");
         }
@@ -53,7 +53,7 @@ class ReviewController extends Controller
         }
 
         // checking the user didn't already write a review for that card
-        $review = $entityManager->getRepository('AppBundle:Review')->findOneBy(['card' => $card, 'user' => $user]);
+        $review = $entityManager->getRepository(Review::class)->findOneBy(['card' => $card, 'user' => $user]);
         if ($review) {
             return new Response(json_encode("You cannot write more than 1 review for a given card."));
         }
@@ -101,7 +101,7 @@ class ReviewController extends Controller
 
         $review_id = filter_var($request->get('review_id'), FILTER_SANITIZE_NUMBER_INT);
         /** @var Review $review */
-        $review = $entityManager->getRepository('AppBundle:Review')->find($review_id);
+        $review = $entityManager->getRepository(Review::class)->find($review_id);
         if (!$review) {
             throw new BadRequestHttpException("Unable to find review.");
         }
@@ -145,7 +145,7 @@ class ReviewController extends Controller
 
         $review_id = filter_var($request->request->get('id'), FILTER_SANITIZE_NUMBER_INT);
         /** @var Review $review */
-        $review = $entityManager->getRepository('AppBundle:Review')->find($review_id);
+        $review = $entityManager->getRepository(Review::class)->find($review_id);
         if (!$review) {
             throw $this->createNotFoundException();
         }
@@ -188,7 +188,7 @@ class ReviewController extends Controller
     {
         $review_id = filter_var($request->get('id'), FILTER_SANITIZE_NUMBER_INT);
         /** @var Review $review */
-        $review = $entityManager->getRepository('AppBundle:Review')->find($review_id);
+        $review = $entityManager->getRepository(Review::class)->find($review_id);
         if (!$review) {
             throw $this->createNotFoundException();
         }
@@ -391,7 +391,7 @@ class ReviewController extends Controller
 
         $review_id = filter_var($request->get('comment_review_id'), FILTER_SANITIZE_NUMBER_INT);
         /** @var Review $review */
-        $review = $entityManager->getRepository('AppBundle:Review')->find($review_id);
+        $review = $entityManager->getRepository(Review::class)->find($review_id);
         if (!$review) {
             throw new BadRequestHttpException("Unable to find review.");
         }

@@ -41,22 +41,22 @@ class Review
     private $nbvotes;
 
     /**
-     * @var Card
+     * @var Card|null
      */
     private $card;
 
     /**
-     * @var User
+     * @var User|null
      */
     private $user;
 
     /**
-     * @var Collection
+     * @var Collection<int, User>
      */
     private $votes;
 
     /**
-     * @var Collection
+     * @var Collection<int, Reviewcomment>
      */
     private $comments;
 

@@ -42,7 +42,7 @@ class RebirthCommand extends ContainerAwareCommand
     protected function execute(InputInterface $input, OutputInterface $output)
     {
         $username = $input->getArgument('username');
-        $userEntity = $this->entityManager->getRepository('AppBundle:User');
+        $userEntity = $this->entityManager->getRepository(User::class);
         $user = $userEntity->findOneBy(['username' => $username]);
         if (!($user instanceof User)) {
             $output->writeln('Could not find user ' . $username);
@@ -64,5 +64,7 @@ class RebirthCommand extends ContainerAwareCommand
         $user->setEmail(str_replace("-was-a-damn-dirty-spammer", "", $user->getEmail()));
         $this->entityManager->persist($user);
         $this->entityManager->flush();
+
+        return 0;
     }
 }

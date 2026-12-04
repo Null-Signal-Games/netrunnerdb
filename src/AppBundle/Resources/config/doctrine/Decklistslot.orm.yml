@@ -1,20 +1,23 @@
 AppBundle\Entity\Decklistslot:
     type: entity
     table: decklistslot
+    indexes:
+        decklistslot_idx_card_id_decklist_id:
+            columns: [ card_id, decklist_id ]
     manyToOne:
         decklist:
             targetEntity: Decklist
-            nullable: false
             inversedBy: slots
             joinColumn:
                 name: decklist_id
                 referencedColumnName: id
+                nullable: false
         card:
             targetEntity: Card
-            nullable: false
             joinColumn:
                 name: card_id
                 referencedColumnName: id
+                nullable: false
     fields:
         id:
             type: integer

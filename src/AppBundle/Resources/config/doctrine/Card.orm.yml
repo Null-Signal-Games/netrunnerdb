@@ -15,6 +15,10 @@ AppBundle\Entity\Card:
             columns: [ agenda_points ]
         trash_cost_index:
             columns: [ trash_cost ]
+        card_idx_id_code_title_image:
+            columns: [ id, code, title, image_url ]
+        card_idx_pack_id_id:
+            columns: [ pack_id, id ]
     manyToOne:
         pack:
             targetEntity: Pack

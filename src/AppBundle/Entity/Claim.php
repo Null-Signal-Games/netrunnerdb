@@ -40,19 +40,19 @@ class Claim
     private $participants;
 
     /**
-     * @var Decklist
+     * @var Decklist|null
      * @Serializer\Exclude
      */
     private $decklist;
 
     /**
-     * @var Client
+     * @var Client|null
      * @Serializer\Exclude
      */
     private $client;
 
     /**
-     * @var User
+     * @var User|null
      * @Serializer\Exclude
      */
     private $user;

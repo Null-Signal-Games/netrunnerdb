@@ -83,7 +83,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
         }
 
         /** @var Deck $deck */
-        $deck = $entityManager->getRepository('AppBundle:Deck')->findOneBy(['user' => $user, 'id' => $deck_id]);
+        $deck = $entityManager->getRepository(Deck::class)->findOneBy(['user' => $user, 'id' => $deck_id]);
 
         return $this->loadDeck($deck, $request, $entityManager);
     }
@@ -110,7 +110,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
         }
 
         /** @var Deck $deck */
-        $deck = $entityManager->getRepository('AppBundle:Deck')->findOneBy(['user' => $user, 'uuid' => $deck_uuid]);
+        $deck = $entityManager->getRepository(Deck::class)->findOneBy(['user' => $user, 'uuid' => $deck_uuid]);
 
         return $this->loadDeck($deck, $request, $entityManager);
     }
@@ -198,7 +198,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
         $deck_id = $requestContent['deck_id'];
 
         if ($deck_id) {
-            $deck = $entityManager->getRepository('AppBundle:Deck')->findOneBy(['user' => $user, 'id' => $deck_id]);
+            $deck = $entityManager->getRepository(Deck::class)->findOneBy(['user' => $user, 'id' => $deck_id]);
             if (!$deck) {
                 throw $this->createNotFoundException();
             }
@@ -231,7 +231,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
             $deck_id = $deckManager->saveDeck($user, $deck, $decklist_id, $name, $description, $tags, null, $content, $deck_id ? $deck : null);
         }
 
-        if (isset($deck_id)) {
+        if ($deck_id) {
             return $this->prepareResponse([$deck]);
         } else {
             return $this->prepareFailedResponse("Unknown error.");
@@ -273,7 +273,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
         }
 
         $deck_id = $requestContent['deck_id'];
-        $deck = $entityManager->getRepository('AppBundle:Deck')->findOneBy(['user' => $user, 'id' => $deck_id]);
+        $deck = $entityManager->getRepository(Deck::class)->findOneBy(['user' => $user, 'id' => $deck_id]);
         if (!$deck instanceof Deck) {
             throw $this->createNotFoundException();
         }
@@ -285,7 +285,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
 
         $new_content = json_encode($deck->getContent());
         $new_signature = md5($new_content);
-        $old_decklists = $entityManager->getRepository('AppBundle:Decklist')->findBy(['signature' => $new_signature]);
+        $old_decklists = $entityManager->getRepository(Decklist::class)->findBy(['signature' => $new_signature]);
         foreach ($old_decklists as $decklist) {
             if (json_encode($decklist->getContent()) == $new_content) {
                 return $this->prepareFailedResponse("A decklist with this content already exists.");
@@ -368,7 +368,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
             throw $this->createAccessDeniedException();
         }
 
-        $data = $entityManager->getRepository('AppBundle:Deck')->findBy(['user' => $user]);
+        $data = $entityManager->getRepository(Deck::class)->findBy(['user' => $user]);
 
         return $this->prepareResponse($data);
     }
@@ -393,7 +393,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
             throw $this->createAccessDeniedException();
         }
 
-        $data = $entityManager->getRepository('AppBundle:Decklist')->findBy(['user' => $user]);
+        $data = $entityManager->getRepository(Decklist::class)->findBy(['user' => $user]);
 
         return $this->prepareResponse($data);
     }

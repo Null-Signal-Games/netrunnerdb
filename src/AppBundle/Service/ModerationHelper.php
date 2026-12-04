@@ -69,7 +69,7 @@ class ModerationHelper
         $previousStatus = $decklist->getModerationStatus();
 
         if (isset($modflag_id)) {
-            $modflag = $this->entityManager->getRepository('AppBundle:Modflag')->find($modflag_id);
+            $modflag = $this->entityManager->getRepository(Modflag::class)->find($modflag_id);
             if (!$modflag instanceof Modflag) {
                 throw new \RuntimeException("Unknown modflag_id");
             }

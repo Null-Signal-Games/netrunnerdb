@@ -9,6 +9,8 @@ use AppBundle\Entity\Decklist;
 use AppBundle\Entity\Decklistslot;
 use AppBundle\Entity\Deckslot;
 use AppBundle\Entity\Legality;
+use AppBundle\Entity\Mwl;
+use AppBundle\Entity\Review;
 use AppBundle\Entity\Tournament;
 use AppBundle\Entity\User;
 use AppBundle\Service\ActivityHelper;
@@ -66,7 +68,7 @@ class SocialController extends Controller
         $new_content = json_encode($deck->getContent());
         $new_signature = md5($new_content);
         $old_decklists = $entityManager
-                              ->getRepository('AppBundle:Decklist')
+                              ->getRepository(Decklist::class)
                               ->findBy([
                                   'signature' => $new_signature,
                               ]);
@@ -107,7 +109,7 @@ class SocialController extends Controller
     public function newAction(Request $request, EntityManagerInterface $entityManager, DecklistManager $decklistManager, Judge $judge, TextProcessor $textProcessor, RotationService $rotationService)
     {
         /** @var Deck $deck */
-        $deck = $entityManager->getRepository('AppBundle:Deck')->findOneBy(['uuid' => $request->request->get('deck_uuid')]);
+        $deck = $entityManager->getRepository(Deck::class)->findOneBy(['uuid' => $request->request->get('deck_uuid')]);
         if ($this->getUser()->getId() != $deck->getUser()->getId()) {
             throw $this->createAccessDeniedException();
         }
@@ -130,7 +132,7 @@ class SocialController extends Controller
 
         $tournament_id = filter_var($request->request->get('tournament'), FILTER_SANITIZE_NUMBER_INT);
         /** @var Tournament|null $tournament */
-        $tournament = $entityManager->getRepository('AppBundle:Tournament')->find($tournament_id);
+        $tournament = $entityManager->getRepository(Tournament::class)->find($tournament_id);
 
         $decklist = new Decklist();
         // Note: We are doing the naive thing and just assuming we won't collide.
@@ -174,7 +176,7 @@ class SocialController extends Controller
 
         $entityManager->persist($decklist);
 
-        $mwls = $entityManager->getRepository('AppBundle:Mwl')->findAll();
+        $mwls = $entityManager->getRepository(Mwl::class)->findAll();
         foreach ($mwls as $mwl) {
             $legality = new Legality();
             $legality->setDecklist($decklist);
@@ -199,13 +201,13 @@ class SocialController extends Controller
     }
 
     /**
-     * @param int                    $deck_id
+     * @param int                    $decklist_id
      * @param EntityManagerInterface $entityManager
      * @return Response
      * @throws \Doctrine\DBAL\DBALException
      */
     public function legacyViewAction(int $decklist_id, EntityManagerInterface $entityManager) {
-      $decklist = $entityManager->getRepository('AppBundle:Decklist')->find($decklist_id);
+      $decklist = $entityManager->getRepository(Decklist::class)->find($decklist_id);
       if ($decklist) {
         return $this->redirect(
             $this->generateUrl('decklist_view', ['decklist_uuid' => $decklist->getUuid()]),
@@ -431,7 +433,7 @@ class SocialController extends Controller
             $description .= "\n\nUser description:\n\n" . $decklist['rawdescription'];
         }
 
-        $imagePath = $entityManager->getRepository('AppBundle:Card')->findOneBy(['code' => $decklist['identity_code']])->getMediumImagePath();
+        $imagePath = $entityManager->getRepository(Card::class)->findOneBy(['code' => $decklist['identity_code']])->getMediumImagePath();
         $image = $this->getParameter('card_image_url') . '/'. $imagePath;
 
         return $this->render('/Decklist/decklist.html.twig', [
@@ -467,7 +469,7 @@ class SocialController extends Controller
         $decklist_uuid = $request->get('uuid');
 
         /** @var Decklist $decklist */
-        $decklist = $entityManager->getRepository('AppBundle:Decklist')->findOneBy(["uuid" => $decklist_uuid]);
+        $decklist = $entityManager->getRepository(Decklist::class)->findOneBy(["uuid" => $decklist_uuid]);
         if (!$decklist) {
             throw $this->createNotFoundException();
         }
@@ -522,7 +524,7 @@ class SocialController extends Controller
         }
 
         $decklist_uuid = $request->get('uuid');
-        $decklist = $entityManager->getRepository('AppBundle:Decklist')->findOneBy(["uuid" => $decklist_uuid]);
+        $decklist = $entityManager->getRepository(Decklist::class)->findOneBy(["uuid" => $decklist_uuid]);
         if (!$decklist instanceof Decklist) {
             throw $this->createNotFoundException();
         }
@@ -573,7 +575,7 @@ class SocialController extends Controller
             }
             foreach ($mentionned_usernames as $mentionned_username) {
                 /** @var User $mentionned_user */
-                $mentionned_user = $entityManager->getRepository('AppBundle:User')->findOneBy(['username' => $mentionned_username]);
+                $mentionned_user = $entityManager->getRepository(User::class)->findOneBy(['username' => $mentionned_username]);
                 if ($mentionned_user && $mentionned_user->getNotifMention()) {
                     if (!isset($spool[$mentionned_user->getEmail()])) {
                         $spool[$mentionned_user->getEmail()] = '/Emails/newcomment_mentionned.html.twig';
@@ -644,7 +646,7 @@ class SocialController extends Controller
         $decklist_uuid = $request->get('uuid');
 
         /** @var Decklist $decklist */
-        $decklist = $entityManager->getRepository('AppBundle:Decklist')->findOneBy(["uuid" => $decklist_uuid]);
+        $decklist = $entityManager->getRepository(Decklist::class)->findOneBy(["uuid" => $decklist_uuid]);
 
         if ($decklist->getUser()->getId() != $user->getId()) {
             $query = $entityManager
@@ -893,7 +895,7 @@ class SocialController extends Controller
 
         $tournament_id = filter_var($request->request->get('tournament'), FILTER_SANITIZE_NUMBER_INT);
         /** @var Tournament|null $tournament */
-        $tournament = $entityManager->getRepository('AppBundle:Tournament')->find($tournament_id);
+        $tournament = $entityManager->getRepository(Tournament::class)->find($tournament_id);
 
         $derived_from = $request->request->get('derived');
         $matches = [];
@@ -908,7 +910,7 @@ class SocialController extends Controller
             $precedent_decklist = null;
         } else {
             /** @var Decklist $precedent_decklist */
-            $precedent_decklist = $entityManager->getRepository('AppBundle:Decklist')->find($derived_from);
+            $precedent_decklist = $entityManager->getRepository(Decklist::class)->find($derived_from);
             if (!$precedent_decklist || $precedent_decklist->getDateCreation() > $decklist->getDateCreation()) {
                 $precedent_decklist = $decklist->getPrecedent();
             }
@@ -993,7 +995,7 @@ class SocialController extends Controller
         $response->setPublic();
         $response->setMaxAge($this->getParameter('short_cache'));
 
-        $found_users = $entityManager->getRepository('AppBundle:User')->findBy(['username' => $user_name]);
+        $found_users = $entityManager->getRepository(User::class)->findBy(['username' => $user_name]);
         if (count($found_users) == 1) {
             return $this->redirect($this->generateUrl('user_profile_view', [
                "_locale"   => $request->getLocale(),
@@ -1018,10 +1020,10 @@ class SocialController extends Controller
         $response->setPublic();
         $response->setMaxAge($this->getParameter('short_cache'));
 
-        $decklists = $entityManager->getRepository('AppBundle:Decklist')->findBy(['user' => $user]);
+        $decklists = $entityManager->getRepository(Decklist::class)->findBy(['user' => $user]);
         $nbdecklists = count($decklists);
 
-        $reviews = $entityManager->getRepository('AppBundle:Review')->findBy(['user' => $user]);
+        $reviews = $entityManager->getRepository(Review::class)->findBy(['user' => $user]);
         $nbreviews = count($reviews);
 
         $description = "A NetrunnerDB member since " . $user->getCreation()->format('d F Y');

@@ -44,7 +44,7 @@ class Rotation implements NormalizableInterface, TimestampableInterface
     private $name;
 
     /**
-     * @var \DateTime
+     * @var \DateTime|null
      */
     private $dateStart;
 

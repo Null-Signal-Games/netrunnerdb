@@ -7,6 +7,13 @@ AppBundle\Entity\Pack:
             columns: [ date_release ]
         position_index:
             columns: [ position ]
+        # Note: prod MySQL 8 also has idx_pack_date_release (date_release DESC), which cannot be expressed in  Doctrine DBAL 2.x.
+        pack_idx_id_code:
+            columns: [ id, code ]
+        pack_idx_id_code_name:
+            columns: [ id, code, name ]
+        pack_idx_code_id:
+            columns: [ code, id ]
     manyToOne:
         cycle:
             targetEntity: Cycle

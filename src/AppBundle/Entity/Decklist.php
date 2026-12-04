@@ -48,12 +48,12 @@ class Decklist implements NormalizableInterface, TimestampableInterface
     private $summary;
 
     /**
-     * @var string
+     * @var string|null
      */
     private $rawdescription;
 
     /**
-     * @var string
+     * @var string|null
      */
     private $description;
 
@@ -88,27 +88,27 @@ class Decklist implements NormalizableInterface, TimestampableInterface
     private $dotw;
 
     /**
-     * @var User
+     * @var User|null
      */
     private $user;
 
     /**
-     * @var Side
+     * @var Side|null
      */
     private $side;
 
     /**
-     * @var Card
+     * @var Card|null
      */
     private $identity;
 
     /**
-     * @var Faction
+     * @var Faction|null
      */
     private $faction;
 
     /**
-     * @var Pack
+     * @var Pack|null
      */
     private $lastPack;
 
@@ -148,7 +148,7 @@ class Decklist implements NormalizableInterface, TimestampableInterface
     private $parent;
 
     /**
-     * @var Collection
+     * @var Collection<int, Decklist>
      */
     private $successors;
 
@@ -158,7 +158,7 @@ class Decklist implements NormalizableInterface, TimestampableInterface
     private $precedent;
 
     /**
-     * @var Collection
+     * @var Collection<int, Deck>
      */
     private $children;
 
@@ -168,7 +168,7 @@ class Decklist implements NormalizableInterface, TimestampableInterface
     private $tournament;
 
     /**
-     * @var Collection
+     * @var Collection<int, Legality>
      */
     private $legalities;
 
@@ -178,7 +178,7 @@ class Decklist implements NormalizableInterface, TimestampableInterface
     private $modflag;
 
     /**
-     * @var Collection
+     * @var Collection<int, Claim>
      */
     private $claims;
 

@@ -1,6 +1,9 @@
 AppBundle\Entity\User:
     type: entity
     table: user
+    indexes:
+        user_idx_id_userna_factio_reputa_donati:
+            columns: [ id, username, faction, reputation, donation ]
     oneToMany:
         decks:
             targetEntity: Deck

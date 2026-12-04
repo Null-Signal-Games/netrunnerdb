@@ -2,9 +2,12 @@
 
 namespace AppBundle\Controller;
 
+use AppBundle\Entity\Cycle;
 use AppBundle\Entity\Faction;
 use AppBundle\Entity\Mwl;
+use AppBundle\Entity\Pack;
 use AppBundle\Entity\Rotation;
+use AppBundle\Entity\User;
 use AppBundle\Service\CardsData;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
@@ -25,7 +28,7 @@ class DefaultController extends Controller
     {
         $user = $this->getUser();
 
-        $factions = $entityManager->getRepository('AppBundle:Faction')->findAll();
+        $factions = $entityManager->getRepository(Faction::class)->findAll();
         /** @var Faction $faction */
         foreach ($factions as $i => $faction) {
             $factions[$i]->localizedName = $faction->getName();
@@ -48,7 +51,7 @@ class DefaultController extends Controller
 
         $username = filter_var($request->get('username'), FILTER_SANITIZE_STRING);
         if ($username !== $user->getUsername()) {
-            $user_existing = $entityManager->getRepository('AppBundle:User')->findOneBy(['username' => $username]);
+            $user_existing = $entityManager->getRepository(User::class)->findOneBy(['username' => $username]);
 
             if ($user_existing) {
                 $this->addFlash('error', "Username $username is already taken.");
@@ -154,8 +157,8 @@ class DefaultController extends Controller
 
         $banlists = $entityManager->getRepository(Mwl::class)->findBy([], ['dateStart' => 'DESC']);
         $rotations = $entityManager->getRepository(Rotation::class)->findBy([], ['dateStart' => 'DESC']);
-        $cycles = $entityManager->getRepository('AppBundle:Cycle')->findBy([], ['position' => 'DESC']);
-        $packs = $entityManager->getRepository('AppBundle:Pack')->findBy([], ['dateRelease' => 'DESC']);
+        $cycles = $entityManager->getRepository(Cycle::class)->findBy([], ['position' => 'DESC']);
+        $packs = $entityManager->getRepository(Pack::class)->findBy([], ['dateRelease' => 'DESC']);
         $cardAliases = $cardsData->getPrettyCardAliases();
 
         return $this->render('/Default/syntax.html.twig', [
@@ -179,8 +182,8 @@ class DefaultController extends Controller
 
         $banlists = $entityManager->getRepository(Mwl::class)->findBy([], ['dateStart' => 'DESC']);
         $rotations = $entityManager->getRepository(Rotation::class)->findBy([], ['dateStart' => 'DESC']);
-        $cycles = $entityManager->getRepository('AppBundle:Cycle')->findBy([], ['position' => 'DESC']);
-        $packs = $entityManager->getRepository('AppBundle:Pack')->findBy([], ['dateRelease' => 'DESC']);
+        $cycles = $entityManager->getRepository(Cycle::class)->findBy([], ['position' => 'DESC']);
+        $packs = $entityManager->getRepository(Pack::class)->findBy([], ['dateRelease' => 'DESC']);
         $cardAliases = $cardsData->getPrettyCardAliases();
 
         return $this->render('/Default/syntax_new.html.twig', [

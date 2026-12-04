@@ -43,7 +43,7 @@ class RemoveDecklistCommand extends Command
         $decklist_id = $input->getArgument('id');
 
         /** @var Decklist $decklist */
-        $decklist = $this->entityManager->getRepository('AppBundle:Decklist')->find($decklist_id);
+        $decklist = $this->entityManager->getRepository(Decklist::class)->find($decklist_id);
 
         $this->decklistManager->removeConstraints($decklist);
         $this->entityManager->remove($decklist);
@@ -51,5 +51,7 @@ class RemoveDecklistCommand extends Command
         $this->entityManager->flush();
 
         $output->writeln("Done.");
+
+        return 0;
     }
 }

@@ -28,12 +28,12 @@ class Reviewcomment
     private $text;
 
     /**
-     * @var User
+     * @var User|null
      */
     private $author;
 
     /**
-     * @var Review
+     * @var Review|null
      */
     private $review;
 

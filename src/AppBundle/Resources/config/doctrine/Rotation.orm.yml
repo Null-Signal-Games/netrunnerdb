@@ -1,6 +1,9 @@
 AppBundle\Entity\Rotation:
     type: entity
     table: rotation
+    indexes:
+        rotation_idx_id_name:
+            columns: [ id, name ]
     manyToMany:
         rotated:
             targetEntity: Cycle

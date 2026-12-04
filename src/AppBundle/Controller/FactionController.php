@@ -3,6 +3,7 @@
 namespace AppBundle\Controller;
 
 use AppBundle\Entity\Card;
+use AppBundle\Entity\Faction;
 use AppBundle\Service\CardsData;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\Controller;
@@ -22,10 +23,10 @@ class FactionController extends Controller
         $response->setMaxAge($this->getParameter('short_cache'));
 
         if ($faction_code === 'mini-factions') {
-            $factions = $entityManager->getRepository('AppBundle:Faction')->findBy(['isMini' => true], ['code' => 'ASC']);
+            $factions = $entityManager->getRepository(Faction::class)->findBy(['isMini' => true], ['code' => 'ASC']);
             $faction_name = "Mini-factions";
         } else {
-            $factions = $entityManager->getRepository('AppBundle:Faction')->findBy(['code' => $faction_code]);
+            $factions = $entityManager->getRepository(Faction::class)->findBy(['code' => $faction_code]);
             if (!count($factions)) {
                 throw $this->createNotFoundException();
             }

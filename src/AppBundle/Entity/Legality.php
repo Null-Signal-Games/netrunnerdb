@@ -18,12 +18,12 @@ class Legality
     private $isLegal;
 
     /**
-     * @var Decklist
+     * @var Decklist|null
      */
     private $decklist;
 
     /**
-     * @var Mwl
+     * @var Mwl|null
      */
     private $mwl;
 

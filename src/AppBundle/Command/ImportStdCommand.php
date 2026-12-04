@@ -6,6 +6,7 @@ use AppBundle\Behavior\Entity\NormalizableInterface;
 use AppBundle\Entity\Card;
 use AppBundle\Entity\Cycle;
 use AppBundle\Entity\MwlCard;
+use AppBundle\Entity\Pack;
 use AppBundle\Entity\Prebuilt;
 use AppBundle\Entity\Prebuiltslot;
 use AppBundle\Entity\Rotation;
@@ -186,6 +187,8 @@ class ImportStdCommand extends ContainerAwareCommand
         }
         $this->entityManager->flush();
         $output->writeln("Done.");
+
+        return 0;
     }
 
     protected function importSidesJsonFile(\SplFileInfo $fileinfo)
@@ -306,7 +309,7 @@ class ImportStdCommand extends ContainerAwareCommand
 
         $code = $fileinfo->getBasename('.json');
 
-        $pack = $this->entityManager->getRepository('AppBundle:Pack')->findOneBy(['code' => $code]);
+        $pack = $this->entityManager->getRepository(Pack::class)->findOneBy(['code' => $code]);
         if (!$pack) {
             throw new \Exception("Unable to find Pack [$code]");
         }
@@ -361,7 +364,7 @@ class ImportStdCommand extends ContainerAwareCommand
                 $this->entityManager->persist($prebuilt);
 
                 foreach ($prebuiltData['cards'] as $card_code => $quantity) {
-                    $card = $this->entityManager->getRepository('AppBundle:Card')->findOneBy(['code' => $card_code]);
+                    $card = $this->entityManager->getRepository(Card::class)->findOneBy(['code' => $card_code]);
                     if (!$card instanceof Card) {
                         continue;
                     }
@@ -405,7 +408,7 @@ class ImportStdCommand extends ContainerAwareCommand
                     $q->execute();
 
                     foreach ($mwlData['cards'] as $card_code => $mwl_entry) {
-                        $card = $this->entityManager->getRepository('AppBundle:Card')->findOneBy(['code' => $card_code]);
+                        $card = $this->entityManager->getRepository(Card::class)->findOneBy(['code' => $card_code]);
                         if (!$card instanceof Card) {
                             $this->output->writeln("<error>Couldn't load card with code $card_code</error>");
                             continue;
@@ -461,7 +464,7 @@ class ImportStdCommand extends ContainerAwareCommand
             if ($rotation) {
                 $result[] = $rotation;
                 foreach ($rotationData['rotated'] as $cycle_code) {
-                    $cycle = $this->entityManager->getRepository('AppBundle:Cycle')->findOneBy(['code' => $cycle_code]);
+                    $cycle = $this->entityManager->getRepository(Cycle::class)->findOneBy(['code' => $cycle_code]);
                     if (!$cycle instanceof Cycle) {
                         continue;
                     }
@@ -596,7 +599,8 @@ class ImportStdCommand extends ContainerAwareCommand
 
             $getter = 'get' . $foreignEntityShortName;
             if (!$entity->$getter() || $entity->$getter()->getId() !== $foreignEntity->getId()) {
-                $this->output->writeln("Changing the <info>$key</info> of <info>" . $entity . "</info>");
+                $entityLabel = method_exists($entity, '__toString') ? $entity->__toString() : $entityName;
+                $this->output->writeln("Changing the <info>$key</info> of <info>" . $entityLabel . "</info>");
                 $setter = 'set' . $foreignEntityShortName;
                 $entity->$setter($foreignEntity);
             }
@@ -634,7 +638,7 @@ class ImportStdCommand extends ContainerAwareCommand
         // difference is in the cycles already in the db for an existing entry,
         // we need to check that manually.  If those are the same, just let the
         // existing handling do its work.
-        if ($entityName === 'AppBundle\Entity\Rotation') {
+        if ($entity instanceof Rotation) {
             $json_cycles = $data['rotated'];
             sort($json_cycles);
             $db_cycles = array();
@@ -874,7 +878,7 @@ class ImportStdCommand extends ContainerAwareCommand
     {
         $this->collections[$entityShortName] = [];
 
-        $entities = $this->entityManager->getRepository('AppBundle:' . $entityShortName)->findAll();
+        $entities = $this->entityManager->getRepository('AppBundle\\Entity\\' . $entityShortName)->findAll();
 
         foreach ($entities as $entity) {
             $this->collections[$entityShortName][$entity->getCode()] = $entity;

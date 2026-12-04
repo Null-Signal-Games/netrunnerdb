@@ -37,7 +37,7 @@ class TagController extends Controller
 
         foreach ($list_uuid as $uuid) {
             /** @var Deck $deck */
-            $deck = $entityManager->getRepository('AppBundle:Deck')->findOneBy(["uuid" => $uuid]);
+            $deck = $entityManager->getRepository(Deck::class)->findOneBy(["uuid" => $uuid]);
             if (!$deck) {
                 continue;
             }
@@ -71,7 +71,7 @@ class TagController extends Controller
 
         foreach ($list_uuid as $uuid) {
             /** @var Deck $deck */
-            $deck = $entityManager->getRepository('AppBundle:Deck')->findOneBy(["uuid" => $uuid]);
+            $deck = $entityManager->getRepository(Deck::class)->findOneBy(["uuid" => $uuid]);
             if (!$deck) {
                 continue;
             }
@@ -102,7 +102,7 @@ class TagController extends Controller
 
         foreach ($list_uuid as $uuid) {
             /** @var Deck $deck */
-            $deck = $entityManager->getRepository('AppBundle:Deck')->findOneBy(["uuid" => $uuid]);
+            $deck = $entityManager->getRepository(Deck::class)->findOneBy(["uuid" => $uuid]);
             if (!$deck) {
                 continue;
             }

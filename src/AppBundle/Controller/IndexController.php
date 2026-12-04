@@ -2,6 +2,7 @@
 
 namespace AppBundle\Controller;
 
+use AppBundle\Entity\Decklist;
 use AppBundle\Service\DecklistManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\Controller;
@@ -34,7 +35,7 @@ class IndexController extends Controller
 
         // TODO(plural): Remove this lookup once the DOTW contains UUID by default.
         if ($decklist != null) {
-            $decklist_object = $entityManager->getRepository('AppBundle:Decklist')->find($decklist->{'id'});
+            $decklist_object = $entityManager->getRepository(Decklist::class)->find($decklist->{'id'});
             $decklist->{'uuid'} = $decklist_object->getUuid();
         }
         // recent decklists

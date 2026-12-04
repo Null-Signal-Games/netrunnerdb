@@ -3,6 +3,7 @@
 namespace AppBundle\Command;
 
 use AppBundle\Entity\Deck;
+use AppBundle\Entity\Mwl;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -40,13 +41,13 @@ class LegalityRemoveMwlCommand extends ContainerAwareCommand
     protected function execute(InputInterface $input, OutputInterface $output)
     {
         $mwl_code = $input->getArgument('mwl_code');
-        $mwl = $this->entityManager->getRepository('AppBundle:Mwl')->findOneBy(['code' => $mwl_code]);
+        $mwl = $this->entityManager->getRepository(Mwl::class)->findOneBy(['code' => $mwl_code]);
         if (!$mwl) {
             throw new \Exception("MWL not found");
         }
 
         /** @var Deck[] $list_deck */
-        $list_deck = $this->entityManager->getRepository('AppBundle:Deck')->findBy([
+        $list_deck = $this->entityManager->getRepository(Deck::class)->findBy([
             'mwl' => $mwl,
         ]);
 
@@ -61,5 +62,7 @@ class LegalityRemoveMwlCommand extends ContainerAwareCommand
         $this->entityManager->flush();
 
         $output->writeln("Done.");
+
+        return 0;
     }
 }

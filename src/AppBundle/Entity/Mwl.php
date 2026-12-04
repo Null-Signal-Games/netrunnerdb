@@ -27,7 +27,7 @@ class Mwl implements NormalizableInterface, TimestampableInterface
     private $name;
 
     /**
-     * @var \DateTime
+     * @var \DateTime|null
      */
     private $dateStart;
 
@@ -42,7 +42,7 @@ class Mwl implements NormalizableInterface, TimestampableInterface
     private $cards;
 
     /**
-     * @var Collection
+     * @var Collection<int, Legality>
      */
     private $legalities;
 

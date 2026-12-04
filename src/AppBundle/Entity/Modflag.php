@@ -22,7 +22,7 @@ class Modflag
     private $reason;
 
     /**
-     * @var Collection
+     * @var Collection<int, Decklist>
      * @Exclude
      */
     private $decklists;

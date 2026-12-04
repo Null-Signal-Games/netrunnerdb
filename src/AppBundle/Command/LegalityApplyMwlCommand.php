@@ -48,21 +48,21 @@ class LegalityApplyMwlCommand extends ContainerAwareCommand
 
         $mwl_code = $input->getOption('mwl_code');
         if ($mwl_code) {
-            $mwl = $this->entityManager->getRepository('AppBundle:Mwl')->findOneBy(['code' => $mwl_code]);
+            $mwl = $this->entityManager->getRepository(Mwl::class)->findOneBy(['code' => $mwl_code]);
 
             if (!$mwl instanceof Mwl) {
                 throw new \Exception("MWL not found");
             }
             $mwlCodes[] = $mwl->getCode();
         } else {
-            $mwlEntities = $this->entityManager->getRepository('AppBundle:Mwl')->findBy([]);
+            $mwlEntities = $this->entityManager->getRepository(Mwl::class)->findBy([]);
             foreach ($mwlEntities as $mwl) {
                 $mwlCodes[] = $mwl->getCode();
             }
         }
 
         foreach ($mwlCodes as $mwlCode) {
-            $mwl = $this->entityManager->getRepository('AppBundle:Mwl')->findOneBy(['code' => $mwlCode]);
+            $mwl = $this->entityManager->getRepository(Mwl::class)->findOneBy(['code' => $mwlCode]);
 
             $output->writeln("<info>Applying legality for MWL $mwlCode...</info>");
 
@@ -91,8 +91,8 @@ class LegalityApplyMwlCommand extends ContainerAwareCommand
             $this->entityManager->getConnection()->getConfiguration()->setSQLLogger(null);
             $i = 0;
             foreach ($rows as $row) {
-                $decklist = $this->entityManager->getRepository('AppBundle:Decklist')->find($row['id']);
-                $mwl = $this->entityManager->getRepository('AppBundle:Mwl')->findOneBy(['code' => $mwlCode]);
+                $decklist = $this->entityManager->getRepository(Decklist::class)->find($row['id']);
+                $mwl = $this->entityManager->getRepository(Mwl::class)->findOneBy(['code' => $mwlCode]);
                 $legality = new Legality();
                 $legality->setDecklist($decklist);
                 $legality->setMwl($mwl);
@@ -112,5 +112,7 @@ class LegalityApplyMwlCommand extends ContainerAwareCommand
 
         $output->writeln("\n<info>Done</info>");
         $this->entityManager->flush();
+
+        return 0;
     }
 }

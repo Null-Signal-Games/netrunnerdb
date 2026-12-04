@@ -43,13 +43,15 @@ class SuggestionsCommand extends ContainerAwareCommand
         $this->entityManager->getConnection()->getConfiguration()->setSQLLogger(null);
 
         $side_code = $input->getArgument('side');
-        $side = $this->entityManager->getRepository('AppBundle:Side')->findOneBy(['code' => $side_code]);
+        $side = $this->entityManager->getRepository(Side::class)->findOneBy(['code' => $side_code]);
         if (!$side instanceof Side) {
             throw new \Exception("Side not found [$side_code]");
         }
         $data = $this->getSuggestions($side);
         file_put_contents($this->publicDir . "/$side_code.json", json_encode($data));
         $output->writeln('done');
+
+        return 0;
     }
 
     private function addToMatrix(array &$matrix, array $cardIndexByTitle, string $card_1, string $card_2)

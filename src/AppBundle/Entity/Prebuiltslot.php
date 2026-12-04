@@ -18,12 +18,12 @@ class Prebuiltslot
     private $quantity;
 
     /**
-     * @var Prebuilt
+     * @var Prebuilt|null
      */
     private $prebuilt;
 
     /**
-     * @var Card
+     * @var Card|null
      */
     private $card;
 

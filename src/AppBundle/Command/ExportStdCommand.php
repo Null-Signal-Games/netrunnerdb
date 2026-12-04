@@ -67,7 +67,7 @@ class ExportStdCommand extends ContainerAwareCommand
             }
         }
 
-        $packs = $this->entityManager->getRepository('AppBundle:Pack')->findAll();
+        $packs = $this->entityManager->getRepository(Pack::class)->findAll();
 
         /** @var Pack $pack */
         foreach ($packs as $pack) {
@@ -87,5 +87,7 @@ class ExportStdCommand extends ContainerAwareCommand
                 throw new \Exception("An error occured (code $returnCode)");
             }
         }
+
+        return 0;
     }
 }

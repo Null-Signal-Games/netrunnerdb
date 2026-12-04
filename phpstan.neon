@@ -1,0 +1,10 @@
+includes:
+    - vendor/phpstan/phpstan-doctrine/extension.neon
+    - vendor/phpstan/phpstan-doctrine/rules.neon
+
+parameters:
+    level: 2
+    paths:
+        - src
+    doctrine:
+        objectManagerLoader: app/phpstan-object-manager.php

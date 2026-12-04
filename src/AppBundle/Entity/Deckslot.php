@@ -20,12 +20,12 @@ class Deckslot implements SlotInterface
     private $quantity;
 
     /**
-     * @var Deck
+     * @var Deck|null
      */
     private $deck;
 
     /**
-     * @var Card
+     * @var Card|null
      */
     private $card;
 

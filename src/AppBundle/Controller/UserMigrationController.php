@@ -2,6 +2,7 @@
 
 namespace AppBundle\Controller;
 
+use AppBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\Controller;
@@ -45,7 +46,7 @@ class UserMigrationController extends Controller
             return new JsonResponse([], $errorResponse);
         }
 
-        $user = $this->entityManager->getRepository('AppBundle:User')->findOneBy(['username' => $username]);
+        $user = $this->entityManager->getRepository(User::class)->findOneBy(['username' => $username]);
         if (!$user) {
             // User not found, return 404 Not Found
             return new JsonResponse([], Response::HTTP_NOT_FOUND);
@@ -93,7 +94,7 @@ class UserMigrationController extends Controller
         }
 
         // Things are good, so let's go find us a user.
-        $user = $this->entityManager->getRepository('AppBundle:User')->findOneBy(['username' => $username]);
+        $user = $this->entityManager->getRepository(User::class)->findOneBy(['username' => $username]);
         if (!$user) {
             // User not found, return 404 Not Found
             return new JsonResponse([], Response::HTTP_NOT_FOUND);

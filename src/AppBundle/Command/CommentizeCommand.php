@@ -45,11 +45,13 @@ class CommentizeCommand extends ContainerAwareCommand
         $review_dest_id = $input->getArgument('review_dest_id');
         $error = $this->review_to_comment($review_orig_id, $review_dest_id);
         $output->writeln(date('c') . " " . (empty($error) ? "Success" : $error));
+
+        return 0;
     }
 
     private function review_to_comment(int $review_orig_id, int $review_dest_id)
     {
-        $repo = $this->entityManager->getRepository('AppBundle:Review');
+        $repo = $this->entityManager->getRepository(Review::class);
 
         /** @var Review $review_orig */
         $review_orig = $repo->find($review_orig_id);

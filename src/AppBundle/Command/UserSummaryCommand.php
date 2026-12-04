@@ -2,6 +2,7 @@
 
 namespace AppBundle\Command;
 
+use AppBundle\Entity\Comment;
 use AppBundle\Entity\Review;
 use AppBundle\Entity\Reviewcomment;
 use AppBundle\Entity\User;
@@ -49,7 +50,7 @@ class UserSummaryCommand extends ContainerAwareCommand
     {
         $username = $input->getArgument('username');
         $url_prefix = $input->getArgument('url_prefix');
-        $userEntity = $this->entityManager->getRepository('AppBundle:User');
+        $userEntity = $this->entityManager->getRepository(User::class);
         $user = $userEntity->findOneBy(['username' => $username]);
         if (!($user instanceof User)) {
             $output->writeln('Could not find user ' . $username);
@@ -75,7 +76,7 @@ class UserSummaryCommand extends ContainerAwareCommand
         $output->writeln("  # decklists: {$decklists->count()}");
 
         $output-> writeln('===== Comments =========');
-        $commentEntity = $this->entityManager->getRepository('AppBundle:Comment');
+        $commentEntity = $this->entityManager->getRepository(Comment::class);
         $comments = $commentEntity->findBy(['author' => $user]);
         $num_comments = count($comments);
         $output->writeln("  # comments: {$num_comments}");
@@ -96,7 +97,7 @@ class UserSummaryCommand extends ContainerAwareCommand
         }
 
         $output-> writeln('===== Review Comments ===');
-        $reviewCommentEntity = $this->entityManager->getRepository('AppBundle:Reviewcomment');
+        $reviewCommentEntity = $this->entityManager->getRepository(Reviewcomment::class);
         $reviewComments = $reviewCommentEntity->findBy(['author' => $user]);
         $num_reviewComments = count($reviewComments);
         $output->writeln("  # reviewComments: {$num_reviewComments}");
@@ -116,5 +117,7 @@ class UserSummaryCommand extends ContainerAwareCommand
         $output->writeln("  # comments: {$num_comments}");
         $output->writeln("  # reviews: {$reviews->count()}");
         $output->writeln("  # reviewComments: {$num_reviewComments}");
+
+        return 0;
     }
 }

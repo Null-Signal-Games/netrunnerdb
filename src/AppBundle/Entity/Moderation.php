@@ -18,22 +18,22 @@ class Moderation
     private $dateCreation;
 
     /**
-     * @var Decklist
+     * @var Decklist|null
      */
     private $decklist;
 
     /**
-     * @var User
+     * @var User|null
      */
     private $moderator;
 
     /**
-     * @var integer
+     * @var integer|null
      */
     private $statusBefore;
 
     /**
-     * @var integer
+     * @var integer|null
      */
     private $statusAfter;
 

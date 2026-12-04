@@ -24,22 +24,22 @@ class Side implements NormalizableInterface, TimestampableInterface, CodeNameInt
     private $name;
 
     /**
-     * @var Collection
+     * @var Collection<int, Card>
      */
     private $cards;
 
     /**
-     * @var Collection
+     * @var Collection<int, Faction>
      */
     private $factions;
 
     /**
-     * @var Collection
+     * @var Collection<int, Deck>
      */
     private $decks;
 
     /**
-     * @var Collection
+     * @var Collection<int, Decklist>
      */
     private $decklists;
 
