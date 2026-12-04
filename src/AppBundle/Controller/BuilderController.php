@@ -1308,7 +1308,7 @@ class BuilderController extends Controller
 
         $diff = (array) json_decode($request->get('diff'));
         if (count($diff) != 2) {
-            throw new BadRequestHttpException("Wrong content " . $diff);
+            throw new BadRequestHttpException("Wrong content " . json_encode($diff));
         }
         if (count((array) $diff[0]) || count((array) $diff[1])) {
             $change = new Deckchange();
