@@ -231,7 +231,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
             $deck_id = $deckManager->saveDeck($user, $deck, $decklist_id, $name, $description, $tags, null, $content, $deck_id ? $deck : null);
         }
 
-        if (isset($deck_id)) {
+        if ($deck_id) {
             return $this->prepareResponse([$deck]);
         } else {
             return $this->prepareFailedResponse("Unknown error.");

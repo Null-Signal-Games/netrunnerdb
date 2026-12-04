@@ -598,7 +598,8 @@ class ImportStdCommand extends ContainerAwareCommand
 
             $getter = 'get' . $foreignEntityShortName;
             if (!$entity->$getter() || $entity->$getter()->getId() !== $foreignEntity->getId()) {
-                $this->output->writeln("Changing the <info>$key</info> of <info>" . $entity . "</info>");
+                $entityLabel = method_exists($entity, '__toString') ? $entity->__toString() : $entityName;
+                $this->output->writeln("Changing the <info>$key</info> of <info>" . $entityLabel . "</info>");
                 $setter = 'set' . $foreignEntityShortName;
                 $entity->$setter($foreignEntity);
             }
@@ -636,7 +637,7 @@ class ImportStdCommand extends ContainerAwareCommand
         // difference is in the cycles already in the db for an existing entry,
         // we need to check that manually.  If those are the same, just let the
         // existing handling do its work.
-        if ($entityName === 'AppBundle\Entity\Rotation') {
+        if ($entity instanceof Rotation) {
             $json_cycles = $data['rotated'];
             sort($json_cycles);
             $db_cycles = array();

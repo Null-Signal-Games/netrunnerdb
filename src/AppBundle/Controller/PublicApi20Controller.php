@@ -80,7 +80,7 @@ class PublicApi20Controller extends AbstractFOSRestController
     }
 
     private function getDateUpdateFromEntities(array $entities) {
-      return array_reduce($entities, function ($carry, TimestampableInterface $item) {
+      return array_reduce($entities, function (?\DateTime $carry, TimestampableInterface $item) {
         if (!$carry || ($item->getDateUpdate() > $carry)) {
           return $item->getDateUpdate();
         } else {
@@ -133,7 +133,7 @@ class PublicApi20Controller extends AbstractFOSRestController
       $response->setPublic();
       $response->setMaxAge($this->shortCache);
 
-      $dateUpdate = array_reduce($entities, function ($carry, TimestampableInterface $item) {
+      $dateUpdate = array_reduce($entities, function (?\DateTime $carry, TimestampableInterface $item) {
         if (!$carry || ($item->getDateUpdate() > $carry)) {
           return $item->getDateUpdate();
         } else {

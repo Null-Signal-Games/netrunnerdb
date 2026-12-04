@@ -283,6 +283,9 @@ class BuilderController extends Controller
 
         $content = [];
         foreach ($cardcrawler as $domElement) {
+            if (!$domElement instanceof \DOMElement) {
+                continue;
+            }
             $quantity = intval($domElement->getAttribute('qty'));
             $matches = [];
             if (preg_match('/bc0f047c-01b1-427f-a439-d451eda(\d{5})/', $domElement->getAttribute('id'), $matches)) {

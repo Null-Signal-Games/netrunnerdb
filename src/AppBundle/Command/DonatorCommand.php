@@ -46,7 +46,7 @@ class DonatorCommand extends ContainerAwareCommand
     {
         $email = $input->getArgument('email');
         $type = $input->getArgument('type');
-        $amount = $input->getArgument('amount');
+        $amount = (float) $input->getArgument('amount');
 
         $repo = $this->entityManager->getRepository('AppBundle:User');
         /** @var User $user */
@@ -58,9 +58,9 @@ class DonatorCommand extends ContainerAwareCommand
         if ($type == 'patreon' or $type == 'paypal') {
             if ($user instanceof User) {
                 if ($type == 'paypal') {
-                    $user->setDonation($amount + $user->getDonation());
+                    $user->setDonation((int) $amount + $user->getDonation());
                 } else {
-                    $user->setPatreonPledgeCents($amount * 100);
+                    $user->setPatreonPledgeCents((int) round($amount * 100));
                 }
                 $this->entityManager->flush();
                 $output->writeln(date('c') . " " . "Success");
