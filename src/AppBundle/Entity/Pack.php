@@ -34,7 +34,7 @@ class Pack implements NormalizableInterface, TimestampableInterface, CodeNameInt
     private $dateRelease;
 
     /**
-     * @var integer
+     * @var integer|null
      */
     private $size;
 
@@ -49,17 +49,17 @@ class Pack implements NormalizableInterface, TimestampableInterface, CodeNameInt
     private $ffgId;
 
     /**
-     * @var Collection
+     * @var Collection<int, Decklist>
      */
     private $decklists;
 
     /**
-     * @var Collection
+     * @var Collection<int, Card>
      */
     private $cards;
 
     /**
-     * @var Cycle
+     * @var Cycle|null
      */
     private $cycle;
 

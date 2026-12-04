@@ -23,7 +23,7 @@ class Deckchange
     private $variation;
 
     /**
-     * @var Deck
+     * @var Deck|null
      */
     private $deck;
 

@@ -13,7 +13,7 @@ class Highlight
     private $id;
 
     /**
-     * @var Decklist
+     * @var string|null
      */
     private $decklist;
 
@@ -26,7 +26,7 @@ class Highlight
     }
 
     /**
-     * @return Decklist
+     * @return string|null
      */
     public function getDecklist()
     {
@@ -34,10 +34,10 @@ class Highlight
     }
 
     /**
-     * @param Decklist $decklist
+     * @param string|null $decklist
      * @return $this
      */
-    public function setDecklist(Decklist $decklist)
+    public function setDecklist(?string $decklist)
     {
         $this->decklist = $decklist;
 

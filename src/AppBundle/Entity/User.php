@@ -17,7 +17,7 @@ class User extends BaseUser
     protected $id;
 
     /**
-     * @var integer
+     * @var integer|null
      */
     private $reputation;
 
@@ -27,17 +27,17 @@ class User extends BaseUser
     private $faction;
 
     /**
-     * @var \DateTime
+     * @var \DateTime|null
      */
     private $creation;
 
     /**
-     * @var string
+     * @var string|null
      */
     private $resume;
 
     /**
-     * @var integer
+     * @var integer|null
      */
     private $status;
 
@@ -46,7 +46,7 @@ class User extends BaseUser
      */
 
     /**
-     * @var string
+     * @var string|null
      */
     private $avatar;
 
@@ -120,12 +120,12 @@ class User extends BaseUser
     private $share_decks = false;
 
     /**
-     * @var Collection
+     * @var Collection<int, Review>
      */
     private $reviewvotes;
 
     /**
-     * @var Collection
+     * @var Collection<int, Review>
      */
     private $reviews;
 
@@ -135,12 +135,12 @@ class User extends BaseUser
     private $soft_ban = false;
 
     /**
-     * @var \DateTime
+     * @var \DateTime|null
      */
     private $last_activity_check;
 
     /**
-     * @var boolean
+     * @var boolean|null
      */
     private $autoload_images;
 
@@ -150,7 +150,7 @@ class User extends BaseUser
     private $use_new_search = false;
 
     /**
-     * @var array
+     * @var array|null
      */
 
     private $introductions;

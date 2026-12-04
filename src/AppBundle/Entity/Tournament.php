@@ -21,7 +21,7 @@ class Tournament
     private $description;
 
     /**
-     * @var Collection
+     * @var Collection<int, Decklist>
      */
     private $decklists;
 

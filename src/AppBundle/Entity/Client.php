@@ -21,7 +21,7 @@ class Client extends BaseClient
     protected $name;
 
     /**
-     * @var Collection
+     * @var Collection<int, Claim>
      */
     private $claims;
 

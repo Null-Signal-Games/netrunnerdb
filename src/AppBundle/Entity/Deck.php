@@ -38,7 +38,7 @@ class Deck implements NormalizableInterface, TimestampableInterface
     private $dateUpdate;
 
     /**
-     * @var string
+     * @var string|null
      */
     private $description;
 
@@ -48,22 +48,22 @@ class Deck implements NormalizableInterface, TimestampableInterface
     private $problem;
 
     /**
-     * @var integer
+     * @var integer|null
      */
     private $deckSize;
 
     /**
-     * @var integer
+     * @var integer|null
      */
     private $influenceSpent;
 
     /**
-     * @var integer
+     * @var integer|null
      */
     private $agendaPoints;
 
     /**
-     * @var string
+     * @var string|null
      */
     private $tags;
 
@@ -78,27 +78,27 @@ class Deck implements NormalizableInterface, TimestampableInterface
     private $slots;
 
     /**
-     * @var User
+     * @var User|null
      */
     private $user;
 
     /**
-     * @var Side
+     * @var Side|null
      */
     private $side;
 
     /**
-     * @var Card
+     * @var Card|null
      */
     private $identity;
 
     /**
-     * @var Pack
+     * @var Pack|null
      */
     private $lastPack;
 
     /**
-     * @var Collection
+     * @var Collection<int, Decklist>
      */
     private $children;
 
@@ -108,7 +108,7 @@ class Deck implements NormalizableInterface, TimestampableInterface
     private $parent;
 
     /**
-     * @var Collection
+     * @var Collection<int, Deckchange>
      */
     private $changes;
 

@@ -28,7 +28,7 @@ class Prebuilt implements NormalizableInterface, TimestampableInterface
     private $name;
 
     /**
-     * @var \DateTime
+     * @var \DateTime|null
      */
     private $dateRelease;
 
@@ -48,22 +48,22 @@ class Prebuilt implements NormalizableInterface, TimestampableInterface
     private $dateUpdate;
 
     /**
-     * @var Collection
+     * @var Collection<int, Prebuiltslot>
      */
     private $slots;
 
     /**
-     * @var Side
+     * @var Side|null
      */
     private $side;
 
     /**
-     * @var Card
+     * @var Card|null
      */
     private $identity;
 
     /**
-     * @var Faction
+     * @var Faction|null
      */
     private $faction;
 

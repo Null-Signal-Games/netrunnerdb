@@ -31,12 +31,12 @@ class Comment implements NormalizableInterface, TimestampableInterface
     private $hidden;
 
     /**
-     * @var User
+     * @var User|null
      */
     private $author;
 
     /**
-     * @var Decklist
+     * @var Decklist|null
      */
     private $decklist;
 

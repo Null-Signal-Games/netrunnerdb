@@ -29,12 +29,12 @@ class Type implements NormalizableInterface, TimestampableInterface, CodeNameInt
     private $name;
 
     /**
-     * @var Side
+     * @var Side|null
      */
     private $side;
 
     /**
-     * @var boolean
+     * @var boolean|null
      */
     private $isSubtype;
 
@@ -54,7 +54,7 @@ class Type implements NormalizableInterface, TimestampableInterface, CodeNameInt
     private $position;
 
     /**
-     * @var Collection
+     * @var Collection<int, Card>
      */
     private $cards;
 

@@ -33,7 +33,7 @@ class Card implements NormalizableInterface, TimestampableInterface
     private $title;
 
     /**
-     * @var string
+     * @var string|null
      */
     private $strippedTitle;
 
@@ -43,27 +43,27 @@ class Card implements NormalizableInterface, TimestampableInterface
     private $keywords;
 
     /**
-     * @var string
+     * @var string|null
      */
     private $text;
 
     /**
-     * @var string
+     * @var string|null
      */
     private $strippedText;
 
     /**
-     * @var integer
+     * @var integer|null
      */
     private $advancementCost;
 
     /**
-     * @var integer
+     * @var integer|null
      */
     private $agendaPoints;
 
     /**
-     * @var integer
+     * @var integer|null
      */
     private $baseLink;
 
@@ -83,7 +83,7 @@ class Card implements NormalizableInterface, TimestampableInterface
     private $flavor;
 
     /**
-     * @var string
+     * @var string|null
      */
     private $illustrator;
 
@@ -93,12 +93,12 @@ class Card implements NormalizableInterface, TimestampableInterface
     private $influenceLimit;
 
     /**
-     * @var integer
+     * @var integer|null
      */
     private $memoryCost;
 
     /**
-     * @var integer
+     * @var integer|null
      */
     private $minimumDeckSize;
 
@@ -113,7 +113,7 @@ class Card implements NormalizableInterface, TimestampableInterface
     private $quantity;
 
     /**
-     * @var integer
+     * @var integer|null
      */
     private $strength;
 
@@ -133,27 +133,27 @@ class Card implements NormalizableInterface, TimestampableInterface
     private $deckLimit;
 
     /**
-     * @var Collection
+     * @var Collection<int, Decklist>
      */
     private $decklists;
 
     /**
-     * @var Pack
+     * @var Pack|null
      */
     private $pack;
 
     /**
-     * @var Type
+     * @var Type|null
      */
     private $type;
 
     /**
-     * @var Faction
+     * @var Faction|null
      */
     private $faction;
 
     /**
-     * @var Side
+     * @var Side|null
      */
     private $side;
 
@@ -163,12 +163,12 @@ class Card implements NormalizableInterface, TimestampableInterface
     private $imageUrl;
 
     /**
-     * @var Collection
+     * @var Collection<int, Review>
      */
     private $reviews;
 
     /**
-     * @var Collection
+     * @var Collection<int, Ruling>
      */
     private $rulings;
 

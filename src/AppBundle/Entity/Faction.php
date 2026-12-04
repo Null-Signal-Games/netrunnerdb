@@ -29,22 +29,22 @@ class Faction implements NormalizableInterface, TimestampableInterface, CodeName
     private $name;
 
     /**
-     * @var boolean
+     * @var boolean|null
      */
     private $isMini;
 
     /**
-     * @var Collection
+     * @var Collection<int, Decklist>
      */
     private $decklists;
 
     /**
-     * @var Side
+     * @var Side|null
      */
     private $side;
 
     /**
-     * @var Collection
+     * @var Collection<int, Card>
      */
     private $cards;
 

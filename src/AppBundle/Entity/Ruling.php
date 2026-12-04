@@ -40,12 +40,12 @@ class Ruling implements TimestampableInterface
     private $nsg_rules_team_verified;
 
     /**
-     * @var Card
+     * @var Card|null
      */
     private $card;
 
     /**
-     * @var User
+     * @var User|null
      */
     private $user;
 
