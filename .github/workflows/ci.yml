@@ -67,8 +67,36 @@ jobs:
       - name: Run PHPStan
         run: docker exec nrdb-dev php vendor/bin/phpstan --memory-limit=-1 --verbose analyze
 
-      - name: Run PHPUnit
-        run: docker exec nrdb-dev php vendor/bin/phpunit
+      - name: Run PHPUnit with coverage
+        id: phpunit
+        run: |
+          docker exec nrdb-dev php -d pcov.enabled=1 vendor/bin/phpunit \
+            --coverage-html build/coverage/html \
+            --coverage-clover build/coverage/clover.xml \
+            --coverage-text=build/coverage/summary.txt
+
+      - name: Publish coverage summary
+        if: always() && steps.phpunit.outcome != 'skipped'
+        run: |
+          if [ -f netrunnerdb/build/coverage/summary.txt ]; then
+            cat netrunnerdb/build/coverage/summary.txt
+            {
+              echo "### PHPUnit Code Coverage"
+              echo ""
+              echo '```text'
+              cat netrunnerdb/build/coverage/summary.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload PHPUnit coverage report
+        if: always() && steps.phpunit.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: phpunit-coverage-report
+          path: netrunnerdb/build/coverage
+          retention-days: 30
+          if-no-files-found: error
 
       - name: Dump container logs on failure
         if: failure()

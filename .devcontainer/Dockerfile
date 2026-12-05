@@ -25,6 +25,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     php7.4-mbstring \
     php7.4-mysql \
     php7.4-opcache \
+    php7.4-pcov \
     php7.4-readline \
     php7.4-xml \
     php7.4-zip \
@@ -40,6 +41,8 @@ RUN { \
     echo 'error_reporting = E_ALL'; \
     echo 'date.timezone = UTC'; \
     echo 'opcache.enable = 1'; \
+    echo 'pcov.enabled = 0'; \
+    echo 'pcov.directory = /var/www/html/nrdb/src'; \
     echo 'auto_prepend_file = /etc/php-dev-bootstrap.php'; \
 } > /etc/php/7.4/mods-available/nrdb.ini \
     && ln -sf /etc/php/7.4/mods-available/nrdb.ini /etc/php/7.4/apache2/conf.d/99-nrdb.ini \
