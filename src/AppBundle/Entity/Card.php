@@ -467,7 +467,7 @@ class Card implements NormalizableInterface, TimestampableInterface
     }
 
     /**
-     * @return int
+     * @return int|null
      */
     public function getAdvancementCost()
     {
@@ -695,7 +695,7 @@ class Card implements NormalizableInterface, TimestampableInterface
     }
 
     /**
-     * @return int
+     * @return int|null
      */
     public function getStrength()
     {

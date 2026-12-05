@@ -91,7 +91,7 @@ class RotationService
 
     /**
      * @param string $code
-     * @return Rotation rotation with the matching code or null if not found.
+     * @return Rotation|null rotation with the matching code or null if not found.
      */
     public function findRotationByCode(string $code)
     {

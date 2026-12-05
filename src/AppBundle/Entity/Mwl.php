@@ -73,8 +73,9 @@ class Mwl implements NormalizableInterface, TimestampableInterface
     {
         return [
             'id'            => $this->id,
-            'date_creation' => $this->dateCreation ? $this->dateCreation->format('c') : null,
-            'date_update'   => $this->dateUpdate ? $this->dateUpdate->format('c') : null,
+            // Gedmo sets timestamps on persist, so unpersisted instances still have null here.
+            'date_creation' => $this->dateCreation ? $this->dateCreation->format('c') : null, // @phpstan-ignore ternary.alwaysTrue
+            'date_update'   => $this->dateUpdate ? $this->dateUpdate->format('c') : null, // @phpstan-ignore ternary.alwaysTrue
             'code'          => $this->code,
             'name'          => $this->name,
             'active'        => $this->active,

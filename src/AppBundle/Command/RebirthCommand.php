@@ -10,7 +10,6 @@ use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class RebirthCommand extends ContainerAwareCommand
@@ -18,13 +17,10 @@ class RebirthCommand extends ContainerAwareCommand
     /** @var EntityManagerInterface $entityManager */
     private $entityManager;
 
-    private $router;
-
-    public function __construct(EntityManagerInterface $entityManager, RouterInterface $router)
+    public function __construct(EntityManagerInterface $entityManager)
     {
         parent::__construct();
         $this->entityManager = $entityManager;
-        $this->router = $router;
     }
 
     protected function configure()

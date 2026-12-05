@@ -14,13 +14,16 @@ class MwlCard implements NormalizableInterface
      */
     private $id;
 
+    // Scalar FK columns populated by Doctrine and queried directly via DQL.
     /**
      * @var integer
+     * @phpstan-ignore property.onlyRead
      */
     private $mwl_id;
 
     /**
      * @var integer
+     * @phpstan-ignore property.onlyRead
      */
     private $card_id;
 

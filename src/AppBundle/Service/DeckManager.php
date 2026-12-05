@@ -13,7 +13,6 @@ use AppBundle\Entity\Pack;
 use AppBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
-use Psr\Log\LoggerInterface;
 use Ramsey\Uuid\Uuid;
 
 class DeckManager
@@ -27,15 +26,11 @@ class DeckManager
     /** @var DiffService $diff */
     private $diff;
 
-    /** @var LoggerInterface $logger */
-    private $logger;
-
-    public function __construct(EntityManagerInterface $entityManager, Judge $judge, DiffService $diff, LoggerInterface $logger)
+    public function __construct(EntityManagerInterface $entityManager, Judge $judge, DiffService $diff)
     {
         $this->entityManager = $entityManager;
         $this->judge = $judge;
         $this->diff = $diff;
-        $this->logger = $logger;
     }
 
 
@@ -300,7 +295,7 @@ class DeckManager
         $cards = [];
         $latestPack = null;
         foreach ($content as $card_code => $qty) {
-            /** @var Card $card */
+            /** @var Card|null $card */
             $card = $this->entityManager->getRepository(Card::class)->findOneBy([
                 "code" => $card_code,
             ]);

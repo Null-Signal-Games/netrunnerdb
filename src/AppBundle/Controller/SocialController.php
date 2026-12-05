@@ -468,7 +468,7 @@ class SocialController extends Controller
 
         $decklist_uuid = $request->get('uuid');
 
-        /** @var Decklist $decklist */
+        /** @var Decklist|null $decklist */
         $decklist = $entityManager->getRepository(Decklist::class)->findOneBy(["uuid" => $decklist_uuid]);
         if (!$decklist) {
             throw $this->createNotFoundException();
@@ -560,9 +560,7 @@ class SocialController extends Controller
             // send emails
             $spool = [];
             if ($decklist->getUser()->getNotifAuthor()) {
-                if (!isset($spool[$decklist->getUser()->getEmail()])) {
-                    $spool[$decklist->getUser()->getEmail()] = '/Emails/newcomment_author.html.twig';
-                }
+                $spool[$decklist->getUser()->getEmail()] = '/Emails/newcomment_author.html.twig';
             }
             foreach ($decklist->getComments() as $comment) {
                 /** @var Comment $comment */
@@ -574,7 +572,7 @@ class SocialController extends Controller
                 }
             }
             foreach ($mentionned_usernames as $mentionned_username) {
-                /** @var User $mentionned_user */
+                /** @var User|null $mentionned_user */
                 $mentionned_user = $entityManager->getRepository(User::class)->findOneBy(['username' => $mentionned_username]);
                 if ($mentionned_user && $mentionned_user->getNotifMention()) {
                     if (!isset($spool[$mentionned_user->getEmail()])) {
@@ -645,7 +643,7 @@ class SocialController extends Controller
 
         $decklist_uuid = $request->get('uuid');
 
-        /** @var Decklist $decklist */
+        /** @var Decklist|null $decklist */
         $decklist = $entityManager->getRepository(Decklist::class)->findOneBy(["uuid" => $decklist_uuid]);
 
         if ($decklist->getUser()->getId() != $user->getId()) {
@@ -909,7 +907,7 @@ class SocialController extends Controller
         if (!$derived_from) {
             $precedent_decklist = null;
         } else {
-            /** @var Decklist $precedent_decklist */
+            /** @var Decklist|null $precedent_decklist */
             $precedent_decklist = $entityManager->getRepository(Decklist::class)->find($derived_from);
             if (!$precedent_decklist || $precedent_decklist->getDateCreation() > $decklist->getDateCreation()) {
                 $precedent_decklist = $decklist->getPrecedent();

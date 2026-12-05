@@ -119,7 +119,7 @@ class BuilderController extends Controller
         $response->setPublic();
         $response->setMaxAge($this->getParameter('long_cache'));
 
-        /** @var Card $card */
+        /** @var Card|null $card */
         $card = $entityManager->getRepository(Card::class)->findOneBy([
             "code" => $card_code,
         ]);
@@ -399,7 +399,7 @@ class BuilderController extends Controller
         foreach ($meteor_data as $meteor_deck) {
             // add a tag for side and faction of deck
             $identity_code = $glossary[$meteor_deck['identity']];
-            /** @var Card $identity */
+            /** @var Card|null $identity */
             $identity = $entityManager->getRepository(Card::class)->findOneBy(['code' => $identity_code]);
             if (!$identity) {
                 continue;
@@ -686,9 +686,7 @@ class BuilderController extends Controller
         $tags = explode(',', filter_var($request->get('tags'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES));
         $mwl_code = $request->get('format_casual') ? null : $request->get('mwl_code');
 
-        if ($deck instanceof Deck) {
-            $deckManager->saveDeck($this->getUser(), $deck, $decklist_id, $name, $description, $tags, $mwl_code, $content, $source_deck ? $source_deck : null);
-        }
+        $deckManager->saveDeck($this->getUser(), $deck, $decklist_id, $name, $description, $tags, $mwl_code, $content, $source_deck ? $source_deck : null);
 
         return $this->redirect($this->generateUrl('decks_list'));
     }
@@ -734,7 +732,7 @@ class BuilderController extends Controller
         $list_uuid = explode(',', $request->get('uuids'));
 
         foreach ($list_uuid as $uuid) {
-            /** @var Deck $deck */
+            /** @var Deck|null $deck */
             $deck = $entityManager->getRepository(Deck::class)->findOneBy(["uuid" => $uuid]);
             if (!$deck) {
                 continue;

@@ -74,7 +74,7 @@ class Pack implements NormalizableInterface, TimestampableInterface, CodeNameInt
     private $dateUpdate;
 
     /**
-     * @var int
+     * @var int|null
      */
     private $cardCount;
 

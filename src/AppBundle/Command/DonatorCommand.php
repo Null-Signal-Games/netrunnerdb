@@ -49,7 +49,7 @@ class DonatorCommand extends ContainerAwareCommand
         $amount = (float) $input->getArgument('amount');
 
         $repo = $this->entityManager->getRepository(User::class);
-        /** @var User $user */
+        /** @var User|null $user */
         $user = $repo->findOneBy(['email' => $email]);
         if (!$user instanceof User) {
             $user = $repo->findOneBy(['username' => $email]);

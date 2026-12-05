@@ -52,9 +52,6 @@ class ClaimsController extends AbstractOauthController
     public function postAction(string $decklist_id_or_uuid, Request $request, EntityManagerInterface $entityManager)
     {
         $client = $this->getOauthClient();
-        if (!$client instanceof Client) {
-            throw $this->createAccessDeniedException();
-        }
 
         $decklist_id = 0;
         $decklist_uuid = "";
@@ -100,9 +97,6 @@ class ClaimsController extends AbstractOauthController
     {
         $user = $this->getUser();
         $client = $this->getOauthClient();
-        if (!$client instanceof Client) {
-            throw $this->createAccessDeniedException();
-        }
 
         $decklist_id = 0;
         $decklist_uuid = "";
@@ -163,10 +157,7 @@ class ClaimsController extends AbstractOauthController
      */
     public function putAction(string $decklist_id_or_uuid, int $id, Request $request, EntityManagerInterface $entityManager)
     {
-        $client = $this->getOauthClient();
-        if (!$client instanceof Client) {
-            throw $this->createAccessDeniedException();
-        }
+        $this->getOauthClient();
 
         $claim = $this->retrieveClaim($decklist_id_or_uuid, $id, $entityManager);
         /** @var Claim $updatingClaim */
@@ -191,10 +182,7 @@ class ClaimsController extends AbstractOauthController
      */
     public function deleteAction(string $decklist_id_or_uuid, int $id, EntityManagerInterface $entityManager)
     {
-        $client = $this->getOauthClient();
-        if (!$client instanceof Client) {
-            throw $this->createAccessDeniedException();
-        }
+        $this->getOauthClient();
 
         $claim = $this->retrieveClaim($decklist_id_or_uuid, $id, $entityManager);
 

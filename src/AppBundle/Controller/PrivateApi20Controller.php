@@ -75,14 +75,14 @@ class PrivateApi20Controller extends AbstractFOSRestController
      */
     public function loadDeckByIdAction(int $deck_id, Request $request, EntityManagerInterface $entityManager)
     {
-        /** @var User $user */
+        /** @var User|null $user */
         $user = $this->getUser();
 
         if (!$user) {
             throw $this->createAccessDeniedException();
         }
 
-        /** @var Deck $deck */
+        /** @var Deck|null $deck */
         $deck = $entityManager->getRepository(Deck::class)->findOneBy(['user' => $user, 'id' => $deck_id]);
 
         return $this->loadDeck($deck, $request, $entityManager);
@@ -102,14 +102,14 @@ class PrivateApi20Controller extends AbstractFOSRestController
      */
     public function loadDeckByUuidAction(string $deck_uuid, Request $request, EntityManagerInterface $entityManager)
     {
-        /** @var User $user */
+        /** @var User|null $user */
         $user = $this->getUser();
 
         if (!$user) {
             throw $this->createAccessDeniedException();
         }
 
-        /** @var Deck $deck */
+        /** @var Deck|null $deck */
         $deck = $entityManager->getRepository(Deck::class)->findOneBy(['user' => $user, 'uuid' => $deck_uuid]);
 
         return $this->loadDeck($deck, $request, $entityManager);
@@ -118,7 +118,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
     /**
      * Get one deck
      */
-    private function loadDeck(Deck $deck, Request $request, EntityManagerInterface $entityManager)
+    private function loadDeck(?Deck $deck, Request $request, EntityManagerInterface $entityManager)
     {
         if (!$deck) {
             throw $this->createNotFoundException();
@@ -180,7 +180,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
      */
     public function saveDeckAction(Request $request, EntityManagerInterface $entityManager, DeckManager $deckManager)
     {
-        /** @var User $user */
+        /** @var User|null $user */
         $user = $this->getUser();
 
         $requestJsonBody = $request->getContent();
@@ -227,9 +227,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
 
         $tags = explode(' ', $tags);
 
-        if ($deck instanceof Deck) {
-            $deck_id = $deckManager->saveDeck($user, $deck, $decklist_id, $name, $description, $tags, null, $content, $deck_id ? $deck : null);
-        }
+        $deck_id = $deckManager->saveDeck($user, $deck, $decklist_id, $name, $description, $tags, null, $content, $deck_id ? $deck : null);
 
         if ($deck_id) {
             return $this->prepareResponse([$deck]);
@@ -361,7 +359,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
      */
     public function decksAction(EntityManagerInterface $entityManager)
     {
-        /** @var User $user */
+        /** @var User|null $user */
         $user = $this->getUser();
 
         if (!$user) {
@@ -386,7 +384,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
      */
     public function decklistsAction(EntityManagerInterface $entityManager)
     {
-        /** @var User $user */
+        /** @var User|null $user */
         $user = $this->getUser();
 
         if (!$user) {
@@ -411,7 +409,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
      */
     public function accountInfoAction()
     {
-        /** @var User $user */
+        /** @var User|null $user */
         $user = $this->getUser();
 
         if (!$user) {

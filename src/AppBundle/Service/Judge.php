@@ -9,19 +9,14 @@ use AppBundle\Entity\Deckslot;
 use AppBundle\Entity\Legality;
 use AppBundle\Entity\Mwl;
 use AppBundle\Entity\Card;
-use Doctrine\ORM\EntityManagerInterface;
 
 class Judge
 {
-    /** @var EntityManagerInterface $entityManager */
-    private $entityManager;
-
     /** @var array $mwlCards */
     private $mwlCards;
 
-    public function __construct(EntityManagerInterface $entityManager)
+    public function __construct()
     {
-        $this->entityManager = $entityManager;
         $this->mwlCards = [];
     }
 
@@ -297,7 +292,7 @@ class Judge
             }
         }
 
-        if (!($influenceLimit == null || $influenceLimit == 0) && $influenceSpent > $influenceLimit) {
+        if ($influenceLimit !== null && $influenceLimit !== 0 && $influenceSpent > $influenceLimit) {
             $problem = 'influence';
         }
 
@@ -364,34 +359,24 @@ class Judge
         switch ($analyse['problem']) {
             case 'identity':
                 return "The deck lacks an Identity card.";
-                break;
             case 'identities':
                 return "The deck has more than 1 Identity card;";
-                break;
             case 'deckSize':
                 return "The deck has less cards than the minimum required by the Identity.";
-                break;
             case 'side':
                 return "The deck mixes Corp and Runner cards.";
-                break;
             case 'forbidden':
                 return "The deck includes forbidden cards.";
-                break;
             case 'agendas':
                 return "The deck uses Agendas from a different faction.";
-                break;
             case 'influence':
                 return "The deck spends more influence than available on the Identity.";
-                break;
             case 'agendapoints':
                 return "The deck has the wrong number of Agenda Points.";
-                break;
             case 'copies':
                 return "The deck has too many copies of a card.";
-                break;
             case 'ampere_agendas':
                 return "More than 2 agendas included from a non-neutral Corp faction.";
-                break;
          }
 
         return null;

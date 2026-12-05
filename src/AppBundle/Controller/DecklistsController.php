@@ -315,9 +315,9 @@ class DecklistsController extends Controller
         $response->setPublic();
         $response->setMaxAge($this->getParameter('short_cache'));
 
-        /** @var Decklist $d1 */
+        /** @var Decklist|null $d1 */
         $d1 = $entityManager->getRepository(Decklist::class)->findOneBy(["uuid" => $decklist1_uuid]);
-        /** @var Decklist $d2 */
+        /** @var Decklist|null $d2 */
         $d2 = $entityManager->getRepository(Decklist::class)->findOneBy(["uuid" => $decklist2_uuid]);
 
         if (!$d1 || !$d2) {
