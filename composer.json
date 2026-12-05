@@ -50,7 +50,8 @@
         "doctrine/doctrine-fixtures-bundle": "^3.0",
         "phpstan/phpstan-doctrine": "^2.0",
         "phpunit/phpunit": "^9.6",
-        "sensio/generator-bundle": "^3.0"
+        "sensio/generator-bundle": "^3.0",
+        "shipmonk/dead-code-detector": "^0.15"
     },
     "scripts": {
         "symfony-scripts": [
