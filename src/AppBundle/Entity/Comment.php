@@ -106,7 +106,7 @@ class Comment implements NormalizableInterface, TimestampableInterface
     }
 
     /**
-     * @return User
+     * @return User|null
      */
     public function getAuthor()
     {

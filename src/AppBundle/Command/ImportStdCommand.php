@@ -455,7 +455,7 @@ class ImportStdCommand extends ContainerAwareCommand
 
         $data = $this->getDataFromFile($fileinfo);
         foreach ($data as $rotationData) {
-            /** @var Rotation $rotation */
+            /** @var Rotation|null $rotation */
             $rotation = $this->getEntityFromData('AppBundle\Entity\Rotation', $rotationData, [
                 'code',
                 'name',
@@ -617,9 +617,6 @@ class ImportStdCommand extends ContainerAwareCommand
             $this->$functionName($entity, $data);
         }
 
-        if (!$entity instanceof NormalizableInterface) {
-            throw new \Exception('Entity non-normalizable');
-        }
         $newer = $entity->normalize();
 
         // special case for Mwl

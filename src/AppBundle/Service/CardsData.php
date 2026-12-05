@@ -9,7 +9,6 @@ use AppBundle\Entity\Pack;
 use AppBundle\Entity\Review;
 use AppBundle\Entity\Ruling;
 use AppBundle\Entity\Rotation;
-use AppBundle\Service\Illustrators;
 use AppBundle\Service\RotationService;
 use AppBundle\Repository\PackRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -57,24 +56,19 @@ class CardsData
     /** @var Packages $packages */
     private $packages;
 
-    /** @var Illustrators $illustrators */
-    private $illustrators;
-
-    /** @var CardAliases $illustrators */
+    /** @var array<string, string> $cardAliases */
     private $cardAliases;
 
     public function __construct(
         EntityManagerInterface $entityManager,
         RepositoryFactory $repositoryFactory,
         RouterInterface $router,
-        Packages $packages,
-        Illustrators $illustrators
+        Packages $packages
     ) {
         $this->entityManager = $entityManager;
         $this->packRepository = $repositoryFactory->getPackRepository();
         $this->router = $router;
         $this->packages = $packages;
-        $this->illustrators = $illustrators;
 
         $file = fopen("card_aliases.txt", "r");
         $this->cardAliases = [];
@@ -939,7 +933,7 @@ class CardsData
         $state = 1;
         while ($query != "") {
             if ($state == 1) {
-                if (isset($cond) && $state != 4 && count($cond) > 2) {
+                if (isset($cond) && count($cond) > 2) {
                     $list[] = $cond;
                 }
                 // we start by looking for a type of condition

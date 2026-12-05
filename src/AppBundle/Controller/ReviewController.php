@@ -43,7 +43,7 @@ class ReviewController extends Controller
         }
 
         $card_id = filter_var($request->get('card_id'), FILTER_SANITIZE_NUMBER_INT);
-        /** @var Card $card */
+        /** @var Card|null $card */
         $card = $entityManager->getRepository(Card::class)->find($card_id);
         if (!$card) {
             throw new BadRequestHttpException("Unable to find card.");
@@ -100,7 +100,7 @@ class ReviewController extends Controller
         $user = $this->getUser();
 
         $review_id = filter_var($request->get('review_id'), FILTER_SANITIZE_NUMBER_INT);
-        /** @var Review $review */
+        /** @var Review|null $review */
         $review = $entityManager->getRepository(Review::class)->find($review_id);
         if (!$review) {
             throw new BadRequestHttpException("Unable to find review.");
@@ -144,7 +144,7 @@ class ReviewController extends Controller
         $user = $this->getUser();
 
         $review_id = filter_var($request->request->get('id'), FILTER_SANITIZE_NUMBER_INT);
-        /** @var Review $review */
+        /** @var Review|null $review */
         $review = $entityManager->getRepository(Review::class)->find($review_id);
         if (!$review) {
             throw $this->createNotFoundException();
@@ -187,7 +187,7 @@ class ReviewController extends Controller
     public function removeAction(Request $request, EntityManagerInterface $entityManager)
     {
         $review_id = filter_var($request->get('id'), FILTER_SANITIZE_NUMBER_INT);
-        /** @var Review $review */
+        /** @var Review|null $review */
         $review = $entityManager->getRepository(Review::class)->find($review_id);
         if (!$review) {
             throw $this->createNotFoundException();
@@ -390,7 +390,7 @@ class ReviewController extends Controller
         }
 
         $review_id = filter_var($request->get('comment_review_id'), FILTER_SANITIZE_NUMBER_INT);
-        /** @var Review $review */
+        /** @var Review|null $review */
         $review = $entityManager->getRepository(Review::class)->find($review_id);
         if (!$review) {
             throw new BadRequestHttpException("Unable to find review.");

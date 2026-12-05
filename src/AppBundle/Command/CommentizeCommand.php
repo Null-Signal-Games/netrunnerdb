@@ -53,10 +53,10 @@ class CommentizeCommand extends ContainerAwareCommand
     {
         $repo = $this->entityManager->getRepository(Review::class);
 
-        /** @var Review $review_orig */
+        /** @var Review|null $review_orig */
         $review_orig = $repo->find($review_orig_id);
 
-        /** @var Review $review_dest */
+        /** @var Review|null $review_dest */
         $review_dest = $repo->find($review_dest_id);
 
         if (!$review_orig) {

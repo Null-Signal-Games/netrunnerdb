@@ -4,20 +4,17 @@ namespace AppBundle\EventListener;
 
 use AppBundle\Entity\Decklist;
 use Doctrine\Persistence\Event\LifecycleEventArgs;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\Cache\Adapter\AdapterInterface;
 
 class DecklistListener
 {
-    private $logger;
     private $cache;
 
     // Since public API requests will cache, even for items that don't exist,
     // we need to clear the cache if a missing decklist exists now.
     // Likewise, we need to return fresh data if the source decklist changes.
-    public function __construct(LoggerInterface $logger, AdapterInterface $cache)
+    public function __construct(AdapterInterface $cache)
     {
-      $this->logger = $logger;
       $this->cache = $cache;
     }
 
