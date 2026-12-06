@@ -22,16 +22,4 @@ class SecurityController extends Controller
             ]
         );
     }
-
-    public function registerAction()
-    {
-        $session = $this->get('session');
-
-        $session->getFlashBag()->add(
-            'warning',
-            'Registration is currently disabled.'
-        );
-
-        return $this->redirectToRoute('netrunnerdb_index');
-    }
 }

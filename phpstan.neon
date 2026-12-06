@@ -1,10 +1,34 @@
 includes:
     - vendor/phpstan/phpstan-doctrine/extension.neon
     - vendor/phpstan/phpstan-doctrine/rules.neon
+    - vendor/shipmonk/dead-code-detector/rules.neon
 
 parameters:
     level: 4
     paths:
         - src
+        - tests
     doctrine:
         objectManagerLoader: app/phpstan-object-manager.php
+    shipmonkDeadCode:
+        usageExcluders:
+            tests:
+                enabled: true
+
+services:
+# Customize dead-code-detector ala https://github.com/shipmonk-rnd/dead-code-detector/blob/0.15.1/README.md#customization
+# Tech talk on this technique: https://docs.google.com/presentation/d/1wyi-zWKC80jk-z8QqNXsZ1mK4HpxPa5J6kO69UFC-rI/view
+    -
+        class: Tests\PHPStan\DoctrineXmlMappingUsageProvider
+        tags:
+            - shipmonk.deadCode.memberUsageProvider
+        arguments:
+            mappingDir: %currentWorkingDirectory%/src/AppBundle/Resources/config/doctrine
+    -
+        class: Tests\PHPStan\Symfony3RoutingUsageProvider
+        tags:
+            - shipmonk.deadCode.memberUsageProvider
+        arguments:
+            routingFiles:
+                - %currentWorkingDirectory%/app/config/routing.yml
+                - %currentWorkingDirectory%/src/AppBundle/Resources/config/routing.yml

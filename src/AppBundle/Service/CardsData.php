@@ -111,27 +111,6 @@ class CardsData
         return str_replace(array_keys($map), array_values($map), $text);
     }
 
-    public function allsetsnocycledata()
-    {
-        $list_packs = $this->packRepository->findBy([], ["dateRelease" => "ASC", "position" => "ASC"]);
-        $packs = [];
-        foreach ($list_packs as $pack) {
-            $real = $pack->getCards()->count();
-            $max = $pack->getSize();
-            $packs[] = [
-                "name"      => $pack->getName(),
-                "code"      => $pack->getCode(),
-                "number"    => $pack->getPosition(),
-                "available" => $pack->getDateRelease() ? $pack->getDateRelease()->format('Y-m-d') : '',
-                "known"     => intval($real),
-                "total"     => $max,
-                "url"       => $this->router->generate('cards_list', ['pack_code' => $pack->getCode()], UrlGeneratorInterface::ABSOLUTE_URL),
-            ];
-        }
-
-        return $packs;
-    }
-
     public function startupCyclesList() {
         return ['elevation', 'vantage-point', 'system-gateway'];
     }
@@ -1184,24 +1163,6 @@ class CardsData
         }
 
         return $response;
-    }
-
-    /**
-     * Searches a Identity card by its partial title
-     * @return \AppBundle\Entity\Card
-     */
-    public function find_identity(string $partialTitle)
-    {
-        $qb = $this->entityManager->createQueryBuilder();
-        $qb->select('c')->from('AppBundle:Card', 'c')->join('AppBundle:Type', 't', 'WITH', 'c.type = t');
-        $qb->where($qb->expr()->eq('t.name', ':typeName'));
-        $qb->andWhere($qb->expr()->like('c.title', ':title'));
-        $query = $qb->getQuery();
-        $query->setParameter('typeName', 'Identity');
-        $query->setParameter('title', '%' . $partialTitle . '%');
-        $card = $query->getSingleResult();
-
-        return $card;
     }
 
     /**

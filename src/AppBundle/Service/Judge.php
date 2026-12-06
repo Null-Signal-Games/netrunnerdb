@@ -325,35 +325,6 @@ class Judge
         return $result;
     }
 
-    public function getInfuenceLimit(Decklist $decklist)
-    {
-        foreach ($decklist->getSlots() as $slot) {
-            $card = $slot->getCard();
-            if ($card->getType()->getName() == "Identity") {
-                return $card->getInfluenceLimit();
-            }
-        }
-
-        return 0;
-    }
-
-    public function getSpentInfluence(Decklist $decklist)
-    {
-        $influenceSpent = 0;
-
-        /** @var Decklistslot $slot */
-        foreach ($decklist->getSlots() as $slot) {
-            $influenceCostOfCard = $this->getInfluenceCostOfCard(
-                $slot,
-                $decklist->getSlots()->toArray(),
-                $decklist->getIdentity()
-            );
-            $influenceSpent += $influenceCostOfCard;
-        }
-
-        return $influenceSpent;
-    }
-
     public function problem($analyse)
     {
         switch ($analyse['problem']) {

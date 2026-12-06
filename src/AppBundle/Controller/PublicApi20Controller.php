@@ -21,7 +21,6 @@ use Doctrine\DBAL\Types\Type;
 use Doctrine\ORM\EntityManagerInterface;
 use FOS\RestBundle\Controller\AbstractFOSRestController;
 use Nelmio\ApiDocBundle\Annotation\ApiDoc;
-use Psr\Log\LoggerInterface;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
 use Symfony\Component\Cache\Adapter\AdapterInterface;
 use Symfony\Component\Cache\Adapter\FilesystemAdapter;
@@ -36,13 +35,11 @@ class PublicApi20Controller extends AbstractFOSRestController
     protected $cache;
     protected $cardImageUrl;
     protected $shortCache;
-    protected $logger;
 
-    public function __construct(EntityManagerInterface $entityManager, AdapterInterface $cache, string $cardImageUrl, string $shortCache, LoggerInterface $logger)
+    public function __construct(EntityManagerInterface $entityManager, AdapterInterface $cache, string $cardImageUrl, string $shortCache)
     {
       $this->entityManager = $entityManager;
       $this->cache = $cache;
-      $this->logger = $logger;
       $this->cardImageUrl = $cardImageUrl;
       $this->shortCache = $shortCache;
     }

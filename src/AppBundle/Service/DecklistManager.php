@@ -368,100 +368,6 @@ class DecklistManager
 
     // TODO(plural): Remove this function if truly unused.
     /**
-     * returns the list of decklists of chosen faction
-     * @param integer $limit
-     * @return array
-     */
-    public function faction(string $faction_code, int $start = 0, int $limit = 30)
-    {
-        $results = $this->getLimitedQueryRowsWithCounts($this->entityManager,
-            "SELECT
-                d.id,
-                d.uuid,
-                d.name,
-                d.prettyname,
-                d.date_creation,
-                d.user_id,
-                d.tournament_id,
-                t.description tournament,
-                r.name rotation,
-                u.username,
-                u.faction usercolor,
-                u.reputation,
-                u.donation,
-                c.code,
-                c.title identity,
-                c.image_url identity_url,
-                p.name lastpack,
-                d.nbvotes,
-                d.nbfavorites,
-                d.nbcomments
-                from decklist d
-                join user u on d.user_id=u.id
-                join card c on d.identity_id=c.id
-                join pack p on d.last_pack_id=p.id
-                join faction f on d.faction_id=f.id
-                left join tournament t on d.tournament_id=t.id
-                left join rotation r on d.rotation_id=r.id
-                where f.code=?
-                and d.moderation_status in (0,1)
-                order by date_creation desc",
-            $start, $limit, []);
-
-        return [
-            "count"     => $results['count'],
-            "decklists" => $results['rows'],
-        ];
-    }
-
-    // TODO(plural): Remove this function if truly unused.
-    /**
-     * returns the list of decklists of chosen datapack
-     * @param integer $limit
-     * @return array
-     */
-    public function lastpack(string $pack_code, int $start = 0, int $limit = 30)
-    {
-        $results = $this->getLimitedQueryRowsWithCounts($this->entityManager,
-            "SELECT
-                d.id,
-                d.uuid,
-                d.name,
-                d.prettyname,
-                d.date_creation,
-                d.user_id,
-                d.tournament_id,
-                t.description tournament,
-                r.name rotation,
-                u.username,
-                u.faction usercolor,
-                u.reputation,
-                u.donation,
-                c.code,
-                c.title identity,
-                c.image_url identity_url,
-                p.name lastpack,
-                d.nbvotes,
-                d.nbfavorites,
-                d.nbcomments
-                from decklist d
-                join user u on d.user_id=u.id
-                join card c on d.identity_id=c.id
-                join pack p on d.last_pack_id=p.id
-                left join tournament t on d.tournament_id=t.id
-                left join rotation r on d.rotation_id=r.id
-                where p.code=?
-                and d.moderation_status in (0,1)
-                order by date_creation desc",
-            $start, $limit, [ $pack_code ]);
-
-        return [
-            "count"     => $results['count'],
-            "decklists" => $results['rows'],
-        ];
-    }
-
-    /**
      * returns the list of recent decklists
      * @param integer $limit
      * @return array
@@ -835,23 +741,6 @@ class DecklistManager
         foreach ($children as $child) {
             $child->setParent(null);
         }
-    }
-
-    public function remove(Decklist $decklist)
-    {
-        $successors = $this->entityManager->getRepository(Decklist::class)->findBy(['precedent' => $decklist]);
-        foreach ($successors as $successor) {
-            /** @var Decklist $successor */
-            $successor->setPrecedent(null);
-        }
-
-        /** @var Deck[] $children */
-        $children = $this->entityManager->getRepository(Deck::class)->findBy(['parent' => $decklist]);
-        foreach ($children as $child) {
-            $child->setParent(null);
-        }
-
-        $this->entityManager->remove($decklist);
     }
 
     public function isDecklistLegal(Decklist $decklist)

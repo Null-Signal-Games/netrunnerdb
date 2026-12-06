@@ -11,10 +11,6 @@ use Symfony\Component\HttpFoundation\Response;
 
 class IndexController extends Controller
 {
-    // For caching the update log
-    var $update_log_timestamp;
-    var $updates;
-
     /**
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
@@ -42,14 +38,8 @@ class IndexController extends Controller
         $decklists_recent = $decklistManager->recent(0, 10, false)['decklists'];
 
         // load site updates
-        if (is_null($this->updates)) {
-            $this->updates = [];
-        }
-        $last_modified = null;
+        $updates = [];
         if (file_exists('update_log.txt')) {
-            $last_modified = filemtime('update_log.txt');
-        }
-        if (!is_null($last_modified) && $last_modified != $this->update_log_timestamp) {
             $file = fopen('update_log.txt', 'r');
             $update = null;
             if ($file) {
@@ -59,7 +49,7 @@ class IndexController extends Controller
                         continue;
                     if ($line[0] !== '-') {
                         if ($update != null) {
-                            $this->updates[] = $update;
+                            $updates[] = $update;
                         }
                         $update = array('date' => $line, 'entries' => []);
                     } else if ($update !== null) {
@@ -67,10 +57,10 @@ class IndexController extends Controller
                     }
                 }
                 if (!is_null($update)) {
-                    $this->updates[] = $update;
+                    $updates[] = $update;
                 }
+                fclose($file);
             }
-            fclose($file);
         }
 
         return $this->render(
@@ -81,7 +71,7 @@ class IndexController extends Controller
                 'decklists'       => $decklists_recent,
                 'decklist'        => $decklist,
                 'url'             => $request->getRequestUri(),
-                'updates'         => $this->updates,
+                'updates'         => $updates,
             ],
             $response
         );
