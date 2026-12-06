@@ -7,7 +7,10 @@ use AppBundle\Entity\Comment;
 use AppBundle\Entity\Deck;
 use AppBundle\Entity\Decklist;
 use AppBundle\Entity\Decklistslot;
+use AppBundle\Entity\Legality;
+use AppBundle\Entity\Mwl;
 use AppBundle\Entity\User;
+use AppBundle\Service\Judge;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -22,6 +25,13 @@ class DecklistFixtures extends Fixture implements DependentFixtureInterface
 
     public const DECKLIST_1_UUID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
     public const DECKLIST_2_UUID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+
+    private Judge $judge;
+
+    public function __construct(Judge $judge)
+    {
+        $this->judge = $judge;
+    }
 
     /**
      * @return list<class-string<Fixture>>
@@ -87,6 +97,18 @@ class DecklistFixtures extends Fixture implements DependentFixtureInterface
             $manager->persist($decklist1);
             $manager->persist($decklist2);
             $manager->persist($comment);
+
+            $mwls = $manager->getRepository(Mwl::class)->findAll();
+            foreach ([$decklist1, $decklist2] as $decklist) {
+                foreach ($mwls as $mwl) {
+                    $legality = new Legality();
+                    $legality->setDecklist($decklist);
+                    $legality->setMwl($mwl);
+                    $this->judge->computeLegality($legality);
+                    $manager->persist($legality);
+                }
+            }
+
             $manager->flush();
         });
     }
