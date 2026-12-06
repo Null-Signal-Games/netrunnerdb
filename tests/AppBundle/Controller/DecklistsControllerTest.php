@@ -6,12 +6,31 @@ use Tests\AppBundle\DataFixtures\DecklistFixtures;
 
 class DecklistsControllerTest extends SmokeTestCase
 {
-    public function testList(): void
+    /**
+     * @dataProvider listTypesProvider
+     */
+    public function testList(string $url, string $expectedTitle): void
     {
-        $this->assertPublicPageLoads(
-            '/en/decklists',
-            'head > title',
-            'Popular Decklists');
+        $this->assertPublicPageLoads($url, 'head > title', $expectedTitle);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public function listTypesProvider(): array
+    {
+        return [
+            'default (popular)' => ['/en/decklists', 'Popular Decklists'],
+            'popular' => ['/en/decklists/popular', 'Popular Decklists'],
+            'recent' => ['/en/decklists/recent', 'Recent Decklists'],
+            'dotw' => ['/en/decklists/dotw', 'Decklist of the week'],
+            'halloffame' => ['/en/decklists/halloffame', 'Hall of Fame'],
+            'hottopics' => ['/en/decklists/hottopics', 'Hot Topics'],
+            'tournament' => ['/en/decklists/tournament', 'Tournaments'],
+            'find' => ['/en/decklists/find', 'Decklist search results'],
+            'favorites (anonymous)' => ['/en/decklists/favorites', 'Favorite Decklists'],
+            'mine (anonymous)' => ['/en/decklists/mine', 'My Decklists'],
+        ];
     }
 
     public function testSearch(): void
