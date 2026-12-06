@@ -36,7 +36,7 @@ class UserMigrationController extends Controller
      */
     public function getAction(string $username, Request $request)
     {
-        $errorResponse = $this->verifyRequest();
+        $errorResponse = $this->verifyRequest($request);
 
         if ($errorResponse > 0) {
             return new JsonResponse([], $errorResponse);
@@ -76,7 +76,7 @@ class UserMigrationController extends Controller
 
     public function postAction(string $username, Request $request)
     {
-        $errorResponse = $this->verifyRequest();
+        $errorResponse = $this->verifyRequest($request);
 
         if ($errorResponse > 0) {
             return new JsonResponse([], $errorResponse);
@@ -110,10 +110,9 @@ class UserMigrationController extends Controller
         return new JsonResponse($data, Response::HTTP_OK);
     }
 
-    private function verifyRequest(): int {
+    private function verifyRequest(Request $request): int {
         // Check for proper Bearer token, return 401 Unauthorized if missing or invalid.
-        $headers = getallheaders();
-        $authorizationHeader = $headers['Authorization'] ?? null;
+        $authorizationHeader = $request->headers->get('Authorization');
 
         if (!$authorizationHeader || !str_starts_with($authorizationHeader, 'Bearer ')) {
             return Response::HTTP_UNAUTHORIZED;
