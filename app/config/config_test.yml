@@ -27,4 +27,5 @@ services:
 
     Tests\AppBundle\DataFixtures\:
         resource: '../../tests/AppBundle/DataFixtures/*'
+        exclude: '../../tests/AppBundle/DataFixtures/AssignedIdTrait.php'
         tags: ['doctrine.fixture.orm']

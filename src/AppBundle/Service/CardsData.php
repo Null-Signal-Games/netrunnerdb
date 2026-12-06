@@ -63,14 +63,15 @@ class CardsData
         EntityManagerInterface $entityManager,
         RepositoryFactory $repositoryFactory,
         RouterInterface $router,
-        Packages $packages
+        Packages $packages,
+        string $publicDir
     ) {
         $this->entityManager = $entityManager;
         $this->packRepository = $repositoryFactory->getPackRepository();
         $this->router = $router;
         $this->packages = $packages;
 
-        $file = fopen("card_aliases.txt", "r");
+        $file = fopen($publicDir . '/card_aliases.txt', 'r');
         $this->cardAliases = [];
         if ($file) {
             while (($line = fgets($file)) !== false) {
@@ -79,8 +80,8 @@ class CardsData
                     $this->cardAliases[$data[0]] = trim($data[1]);
                 }
             }
+            fclose($file);
         }
-        fclose($file);
     }
 
     /**

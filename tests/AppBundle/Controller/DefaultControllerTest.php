@@ -2,17 +2,25 @@
 
 namespace Tests\AppBundle\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-
-class DefaultControllerTest extends WebTestCase
+class DefaultControllerTest extends SmokeTestCase
 {
     public function testIndex(): void
     {
-        $client = static::createClient();
+        $this->assertPublicPageLoads('/', '#index_page h3', 'Last 10 decklists');
+    }
 
-        $crawler = $client->request('GET', '/');
+    public function testAbout(): void
+    {
+        $this->assertPublicPageLoads('/en/about', 'div.container > h1', 'About');
+    }
 
-        $this->assertEquals(200, $client->getResponse()->getStatusCode());
-        $this->assertStringContainsString('Last 10 decklists', $crawler->filter('#index_page h3')->text());
+    public function testSearchSyntax(): void
+    {
+        $this->assertPublicPageLoads('/en/syntax', 'div.container > h1', 'NetrunnerDB Search Syntax');
+    }
+    
+    public function testNewSearchSyntax(): void
+    {
+        $this->assertPublicPageLoads('/en/syntax_new', 'div.container > h1', 'New Search');
     }
 }
