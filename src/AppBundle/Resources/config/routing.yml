@@ -694,7 +694,7 @@ api_public_decklist_by_uuid:
     defaults:
         _controller: AppBundle:PublicApi20:decklistByUuid
     requirements:
-        uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+        decklist_uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
 api_public_decklists_by_date:
     path: /api/2.0/public/decklists/by_date/{date}
@@ -742,7 +742,7 @@ api_public_deck_by_uuid:
     defaults:
         _controller: AppBundle:PublicApi20:deckByUuid
     requirements:
-        uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+        deck_uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
 api_public_prebuilts:
     path: /api/2.0/public/prebuilts
