@@ -1,0 +1,143 @@
+<?php declare(strict_types = 1);
+
+namespace Tests\AppBundle\DataFixtures;
+
+use AppBundle\Entity\Card;
+use AppBundle\Entity\Comment;
+use AppBundle\Entity\Deck;
+use AppBundle\Entity\Decklist;
+use AppBundle\Entity\Decklistslot;
+use AppBundle\Entity\User;
+use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Common\DataFixtures\DependentFixtureInterface;
+use Doctrine\Persistence\ObjectManager;
+
+class DecklistFixtures extends Fixture implements DependentFixtureInterface
+{
+    public const DECKLIST_1_UUID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    public const DECKLIST_2_UUID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+
+    /**
+     * @return list<class-string<Fixture>>
+     */
+    public function getDependencies(): array
+    {
+        return [
+            UserFixtures::class,
+            DeckFixtures::class,
+        ];
+    }
+
+    public function load(ObjectManager $manager): void
+    {
+        /** @var User $plural */
+        $plural = $this->getReference(UserFixtures::REFERENCE_PREFIX . UserFixtures::USER_PLURAL);
+        /** @var User $spiderbro */
+        $spiderbro = $this->getReference(UserFixtures::REFERENCE_PREFIX . UserFixtures::USER_SPIDERBRO);
+        /** @var User $josie */
+        $josie = $this->getReference(UserFixtures::REFERENCE_PREFIX . UserFixtures::USER_JOSIE);
+        /** @var Deck $parentDeck */
+        $parentDeck = $this->getReference(DeckFixtures::REF_SHARED_RUNNER_DECK);
+
+        $decklist1 = $this->createDecklist(
+            $manager,
+            self::DECKLIST_1_UUID,
+            $plural,
+            'Fixture Noise Decklist',
+            'fixture-noise-decklist',
+            'Sample published decklist for tests.',
+            '01001',
+            ['01001' => 1, '01002' => 3, '01050' => 3],
+            1,
+            1,
+            1,
+            $parentDeck
+        );
+
+        $decklist2 = $this->createDecklist(
+            $manager,
+            self::DECKLIST_2_UUID,
+            $spiderbro,
+            'Fixture Noise Variant',
+            'fixture-noise-variant',
+            'Second published decklist for diff tests.',
+            '01001',
+            ['01001' => 1, '01050' => 3, '01007' => 3],
+            0,
+            0,
+            0,
+            null
+        );
+
+        $comment = new Comment();
+        $comment->setDecklist($decklist1);
+        $comment->setAuthor($josie);
+        $comment->setText('<p>Great fixture decklist!</p>');
+        $comment->setHidden(false);
+
+        $manager->persist($decklist1);
+        $manager->persist($decklist2);
+        $manager->persist($comment);
+        $manager->flush();
+    }
+
+    /**
+     * @param array<string, int> $slots
+     */
+    private function createDecklist(
+        ObjectManager $manager,
+        string $uuid,
+        User $user,
+        string $name,
+        string $prettyname,
+        string $rawDescription,
+        string $identityCode,
+        array $slots,
+        int $nbVotes,
+        int $nbFavorites,
+        int $nbComments,
+        ?Deck $parent
+    ): Decklist {
+        $identity = $this->findCard($manager, $identityCode);
+
+        $decklist = new Decklist();
+        $decklist->setUuid($uuid);
+        $decklist->setUser($user);
+        $decklist->setName($name);
+        $decklist->setPrettyname($prettyname);
+        $decklist->setRawdescription($rawDescription);
+        $decklist->setDescription('<p>' . $rawDescription . '</p>');
+        $decklist->setIdentity($identity);
+        $decklist->setSide($identity->getSide());
+        $decklist->setFaction($identity->getFaction());
+        $decklist->setLastPack($identity->getPack());
+        $decklist->setSignature(md5((string) json_encode($slots)));
+        $decklist->setNbvotes($nbVotes);
+        $decklist->setNbfavorites($nbFavorites);
+        $decklist->setNbcomments($nbComments);
+        $decklist->setDotw(0);
+        $decklist->setModerationStatus(Decklist::MODERATION_PUBLISHED);
+        $decklist->setIsLegal(true);
+        $decklist->setParent($parent);
+
+        foreach ($slots as $cardCode => $qty) {
+            $slot = new Decklistslot();
+            $slot->setDecklist($decklist);
+            $slot->setCard($this->findCard($manager, (string) $cardCode));
+            $slot->setQuantity($qty);
+            $decklist->addSlot($slot);
+        }
+
+        return $decklist;
+    }
+
+    private function findCard(ObjectManager $manager, string $code): Card
+    {
+        $card = $manager->getRepository(Card::class)->findOneBy(['code' => $code]);
+        if (!$card instanceof Card) {
+            throw new \RuntimeException(sprintf('Required fixture card "%s" was not found. Did you run app:import:std?', $code));
+        }
+
+        return $card;
+    }
+}

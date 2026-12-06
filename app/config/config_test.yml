@@ -14,3 +14,17 @@ web_profiler:
 
 swiftmailer:
     disable_delivery: true
+
+doctrine:
+    dbal:
+        dbname: nrdb-test
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+
+    Tests\AppBundle\DataFixtures\:
+        resource: '../../tests/AppBundle/DataFixtures/*'
+        tags: ['doctrine.fixture.orm']

@@ -35,6 +35,7 @@ services:
     volumes:
       - dbdata:/var/lib/mysql
       - ./mysql/conf.d:/etc/mysql/conf.d:ro
+      - ../docker/mysql-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "nrdb-dev", "-ppasswd"]
       interval: 10s

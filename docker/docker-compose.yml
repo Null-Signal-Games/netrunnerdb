@@ -28,6 +28,7 @@ services:
     restart: always
     volumes:
       - dbdata:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d:ro
     environment:
       MYSQL_ROOT_PASSWORD: passwd
       MYSQL_DATABASE: nrdb-dev
