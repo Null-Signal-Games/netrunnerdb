@@ -4,7 +4,6 @@ namespace AppBundle\Controller;
 
 use AppBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,15 +22,12 @@ class UserMigrationController extends Controller
 {
     /** @var EntityManagerInterface $entityManager */
     protected $entityManager;
-    /** @var LoggerInterface $logger */
-    protected $logger;
     /** @var EncoderFactoryInterface $factory */
     protected $factory;
 
-    public function __construct(EntityManagerInterface $entityManager, LoggerInterface $logger, EncoderFactoryInterface $factory)
+    public function __construct(EntityManagerInterface $entityManager, EncoderFactoryInterface $factory)
     {
       $this->entityManager = $entityManager;
-      $this->logger = $logger;
       $this->factory = $factory;
     }
 
