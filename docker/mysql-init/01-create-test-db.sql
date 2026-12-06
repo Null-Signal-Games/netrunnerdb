@@ -1,0 +1,3 @@
+CREATE DATABASE IF NOT EXISTS `nrdb-test`;
+GRANT ALL PRIVILEGES ON `nrdb-test`.* TO 'nrdb-dev'@'%';
+FLUSH PRIVILEGES;

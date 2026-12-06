@@ -69,6 +69,7 @@
             "@symfony-scripts"
         ],
         "test": "vendor/bin/phpunit",
+        "test:fixtures": "php bin/console doctrine:fixtures:load --no-interaction --env=test --purge-exclusions=card --purge-exclusions=cycle --purge-exclusions=faction --purge-exclusions=mwl --purge-exclusions=mwl_card --purge-exclusions=pack --purge-exclusions=prebuilt --purge-exclusions=prebuiltslot --purge-exclusions=rotation --purge-exclusions=rotation_cycle --purge-exclusions=side --purge-exclusions=type",
         "test:coverage": "php -d pcov.enabled=1 vendor/bin/phpunit --coverage-html build/coverage/html --coverage-clover build/coverage/clover.xml --coverage-text"
     },
     "config": {

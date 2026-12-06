@@ -1,0 +1,110 @@
+<?php declare(strict_types = 1);
+
+namespace Tests\AppBundle\DataFixtures;
+
+use AppBundle\Entity\User;
+use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Persistence\ObjectManager;
+use FOS\UserBundle\Model\UserManagerInterface;
+
+class UserFixtures extends Fixture
+{
+    public const USER_PLURAL = 'plural';
+    public const USER_SPIDERBRO = 'spiderbro';
+    public const USER_EVIE = 'evie';
+    public const USER_JOSIE = 'josie';
+    public const USER_SINDARIN = 'sindarin';
+    public const USER_LOCKS = 'locks';
+    public const USER_LIA = 'lia';
+    public const USER_STWYDE = 'stwyde';
+    public const REFERENCE_PREFIX = 'user-';
+
+    private UserManagerInterface $userManager;
+
+    public function __construct(UserManagerInterface $userManager)
+    {
+        $this->userManager = $userManager;
+    }
+
+    public function load(ObjectManager $manager): void
+    {
+        $users = [
+            self::USER_PLURAL => [
+                'roles' => ['ROLE_ADMIN', 'ROLE_MODERATOR', 'ROLE_GURU'],
+                'faction' => 'shaper',
+                'shareDecks' => true,
+                'donation' => 100,
+                'reputation' => 500,
+            ],
+            self::USER_SPIDERBRO => [
+                'roles' => ['ROLE_USER'],
+                'faction' => 'anarch',
+                'shareDecks' => true,
+                'donation' => 50,
+                'reputation' => 250,
+            ],
+            self::USER_EVIE => [
+                'roles' => ['ROLE_USER'],
+                'faction' => 'criminal',
+                'shareDecks' => false,
+                'donation' => 0,
+                'reputation' => 150,
+            ],
+            self::USER_JOSIE => [
+                'roles' => ['ROLE_USER'],
+                'faction' => 'haas-bioroid',
+                'shareDecks' => true,
+                'donation' => 25,
+                'reputation' => 100,
+            ],
+            self::USER_SINDARIN => [
+                'roles' => ['ROLE_USER'],
+                'faction' => 'jinteki',
+                'shareDecks' => false,
+                'donation' => 0,
+                'reputation' => 100,
+            ],
+            self::USER_LOCKS => [
+                'roles' => ['ROLE_USER'],
+                'faction' => 'nbn',
+                'shareDecks' => true,
+                'donation' => 0,
+                'reputation' => 100,
+            ],
+            self::USER_LIA => [
+                'roles' => ['ROLE_USER'],
+                'faction' => 'weyland-consortium',
+                'shareDecks' => false,
+                'donation' => 0,
+                'reputation' => 100,
+            ],
+            self::USER_STWYDE => [
+                'roles' => ['ROLE_USER'],
+                'faction' => 'shaper',
+                'shareDecks' => true,
+                'donation' => 25,
+                'reputation' => 200,
+            ],
+        ];
+
+        $creation = new \DateTime('2025-01-01 00:00:00');
+
+        foreach ($users as $username => $config) {
+            /** @var User $user */
+            $user = $this->userManager->createUser();
+            $user->setUsername($username);
+            $user->setEmail($username . '@example.org');
+            $user->setPlainPassword('password');
+            $user->setEnabled(true);
+            $user->setRoles($config['roles']);
+            $user->setFaction($config['faction']);
+            $user->setShareDecks($config['shareDecks']);
+            $user->setDonation($config['donation']);
+            $user->setReputation($config['reputation']);
+            $user->setCreation($creation);
+
+            $this->userManager->updateUser($user);
+            $this->addReference(self::REFERENCE_PREFIX . $username, $user);
+        }
+    }
+}
