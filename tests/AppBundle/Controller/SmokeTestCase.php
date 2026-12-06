@@ -40,4 +40,26 @@ abstract class SmokeTestCase extends WebTestCase
 
         return $crawler;
     }
+
+    // Verifies that an unauthenticated URL redirects with the expected status and Location header.
+    protected function assertPublicPageRedirects(
+        string $url,
+        string $expectedLocation,
+        int $expectedStatus = 302
+    ): void {
+        $client = static::createClient();
+        $client->request('GET', $url);
+        $response = $client->getResponse();
+
+        $this->assertSame(
+            $expectedStatus,
+            $response->getStatusCode(),
+            sprintf('Expected HTTP %d for GET %s', $expectedStatus, $url)
+        );
+        $this->assertSame(
+            $expectedLocation,
+            $response->headers->get('Location'),
+            sprintf('Unexpected redirect Location for GET %s', $url)
+        );
+    }
 }
