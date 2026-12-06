@@ -230,6 +230,11 @@ class Judge
             $problem = 'deckSize';
         }
 
+        // A banned identity has a deck limit of 0, like any other banned card.
+        if ($identity->getDeckLimit() === 0 && $identity->getPack()->getCode() != "draft") {
+            $problem = 'copies';
+        }
+
         $influenceLimit = $identity->getInfluenceLimit();
 
         /** @var SlotInterface $slot */
