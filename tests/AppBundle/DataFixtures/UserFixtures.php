@@ -4,11 +4,23 @@ namespace Tests\AppBundle\DataFixtures;
 
 use AppBundle\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\Persistence\ObjectManager;
 use FOS\UserBundle\Model\UserManagerInterface;
 
 class UserFixtures extends Fixture
 {
+    use AssignedIdTrait;
+
+    public const ID_PLURAL = 1;
+    public const ID_SPIDERBRO = 2;
+    public const ID_EVIE = 3;
+    public const ID_JOSIE = 4;
+    public const ID_SINDARIN = 5;
+    public const ID_LOCKS = 6;
+    public const ID_LIA = 7;
+    public const ID_STWYDE = 8;
+
     public const USER_PLURAL = 'plural';
     public const USER_SPIDERBRO = 'spiderbro';
     public const USER_EVIE = 'evie';
@@ -30,6 +42,7 @@ class UserFixtures extends Fixture
     {
         $users = [
             self::USER_PLURAL => [
+                'id' => self::ID_PLURAL,
                 'roles' => ['ROLE_ADMIN', 'ROLE_MODERATOR', 'ROLE_GURU'],
                 'faction' => 'shaper',
                 'shareDecks' => true,
@@ -37,6 +50,7 @@ class UserFixtures extends Fixture
                 'reputation' => 500,
             ],
             self::USER_SPIDERBRO => [
+                'id' => self::ID_SPIDERBRO,
                 'roles' => ['ROLE_USER'],
                 'faction' => 'anarch',
                 'shareDecks' => true,
@@ -44,6 +58,7 @@ class UserFixtures extends Fixture
                 'reputation' => 250,
             ],
             self::USER_EVIE => [
+                'id' => self::ID_EVIE,
                 'roles' => ['ROLE_USER'],
                 'faction' => 'criminal',
                 'shareDecks' => false,
@@ -51,6 +66,7 @@ class UserFixtures extends Fixture
                 'reputation' => 150,
             ],
             self::USER_JOSIE => [
+                'id' => self::ID_JOSIE,
                 'roles' => ['ROLE_USER'],
                 'faction' => 'haas-bioroid',
                 'shareDecks' => true,
@@ -58,6 +74,7 @@ class UserFixtures extends Fixture
                 'reputation' => 100,
             ],
             self::USER_SINDARIN => [
+                'id' => self::ID_SINDARIN,
                 'roles' => ['ROLE_USER'],
                 'faction' => 'jinteki',
                 'shareDecks' => false,
@@ -65,6 +82,7 @@ class UserFixtures extends Fixture
                 'reputation' => 100,
             ],
             self::USER_LOCKS => [
+                'id' => self::ID_LOCKS,
                 'roles' => ['ROLE_USER'],
                 'faction' => 'nbn',
                 'shareDecks' => true,
@@ -72,6 +90,7 @@ class UserFixtures extends Fixture
                 'reputation' => 100,
             ],
             self::USER_LIA => [
+                'id' => self::ID_LIA,
                 'roles' => ['ROLE_USER'],
                 'faction' => 'weyland-consortium',
                 'shareDecks' => false,
@@ -79,6 +98,7 @@ class UserFixtures extends Fixture
                 'reputation' => 100,
             ],
             self::USER_STWYDE => [
+                'id' => self::ID_STWYDE,
                 'roles' => ['ROLE_USER'],
                 'faction' => 'shaper',
                 'shareDecks' => true,
@@ -89,22 +109,25 @@ class UserFixtures extends Fixture
 
         $creation = new \DateTime('2025-01-01 00:00:00');
 
-        foreach ($users as $username => $config) {
-            /** @var User $user */
-            $user = $this->userManager->createUser();
-            $user->setUsername($username);
-            $user->setEmail($username . '@example.org');
-            $user->setPlainPassword('password');
-            $user->setEnabled(true);
-            $user->setRoles($config['roles']);
-            $user->setFaction($config['faction']);
-            $user->setShareDecks($config['shareDecks']);
-            $user->setDonation($config['donation']);
-            $user->setReputation($config['reputation']);
-            $user->setCreation($creation);
+        $this->withAssignedIds($manager, User::class, function (ClassMetadata $metadata) use ($users, $creation): void {
+            foreach ($users as $username => $config) {
+                /** @var User $user */
+                $user = $this->userManager->createUser();
+                $metadata->setIdentifierValues($user, ['id' => $config['id']]);
+                $user->setUsername($username);
+                $user->setEmail($username . '@example.org');
+                $user->setPlainPassword('password');
+                $user->setEnabled(true);
+                $user->setRoles($config['roles']);
+                $user->setFaction($config['faction']);
+                $user->setShareDecks($config['shareDecks']);
+                $user->setDonation($config['donation']);
+                $user->setReputation($config['reputation']);
+                $user->setCreation($creation);
 
-            $this->userManager->updateUser($user);
-            $this->addReference(self::REFERENCE_PREFIX . $username, $user);
-        }
+                $this->userManager->updateUser($user);
+                $this->addReference(self::REFERENCE_PREFIX . $username, $user);
+            }
+        });
     }
 }

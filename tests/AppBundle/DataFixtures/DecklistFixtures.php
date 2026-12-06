@@ -10,10 +10,16 @@ use AppBundle\Entity\Decklistslot;
 use AppBundle\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
+use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\Persistence\ObjectManager;
 
 class DecklistFixtures extends Fixture implements DependentFixtureInterface
 {
+    use AssignedIdTrait;
+
+    public const DECKLIST_1_ID = 1;
+    public const DECKLIST_2_ID = 2;
+
     public const DECKLIST_1_UUID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
     public const DECKLIST_2_UUID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 
@@ -39,46 +45,50 @@ class DecklistFixtures extends Fixture implements DependentFixtureInterface
         /** @var Deck $parentDeck */
         $parentDeck = $this->getReference(DeckFixtures::REF_SHARED_RUNNER_DECK);
 
-        $decklist1 = $this->createDecklist(
-            $manager,
-            self::DECKLIST_1_UUID,
-            $plural,
-            'Fixture Noise Decklist',
-            'fixture-noise-decklist',
-            'Sample published decklist for tests.',
-            '01001',
-            ['01001' => 1, '01002' => 3, '01050' => 3],
-            1,
-            1,
-            1,
-            $parentDeck
-        );
+        $this->withAssignedIds($manager, Decklist::class, function (ClassMetadata $metadata) use ($manager, $plural, $spiderbro, $josie, $parentDeck): void {
+            $decklist1 = $this->createDecklist(
+                $manager,
+                self::DECKLIST_1_UUID,
+                $plural,
+                'Fixture Noise Decklist',
+                'fixture-noise-decklist',
+                'Sample published decklist for tests.',
+                '01001',
+                ['01001' => 1, '01002' => 3, '01050' => 3],
+                1,
+                1,
+                1,
+                $parentDeck
+            );
+            $metadata->setIdentifierValues($decklist1, ['id' => self::DECKLIST_1_ID]);
 
-        $decklist2 = $this->createDecklist(
-            $manager,
-            self::DECKLIST_2_UUID,
-            $spiderbro,
-            'Fixture Noise Variant',
-            'fixture-noise-variant',
-            'Second published decklist for diff tests.',
-            '01001',
-            ['01001' => 1, '01050' => 3, '01007' => 3],
-            0,
-            0,
-            0,
-            null
-        );
+            $decklist2 = $this->createDecklist(
+                $manager,
+                self::DECKLIST_2_UUID,
+                $spiderbro,
+                'Fixture Noise Variant',
+                'fixture-noise-variant',
+                'Second published decklist for diff tests.',
+                '01001',
+                ['01001' => 1, '01050' => 3, '01007' => 3],
+                0,
+                0,
+                0,
+                null
+            );
+            $metadata->setIdentifierValues($decklist2, ['id' => self::DECKLIST_2_ID]);
 
-        $comment = new Comment();
-        $comment->setDecklist($decklist1);
-        $comment->setAuthor($josie);
-        $comment->setText('<p>Great fixture decklist!</p>');
-        $comment->setHidden(false);
+            $comment = new Comment();
+            $comment->setDecklist($decklist1);
+            $comment->setAuthor($josie);
+            $comment->setText('<p>Great fixture decklist!</p>');
+            $comment->setHidden(false);
 
-        $manager->persist($decklist1);
-        $manager->persist($decklist2);
-        $manager->persist($comment);
-        $manager->flush();
+            $manager->persist($decklist1);
+            $manager->persist($decklist2);
+            $manager->persist($comment);
+            $manager->flush();
+        });
     }
 
     /**

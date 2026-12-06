@@ -8,10 +8,17 @@ use AppBundle\Entity\Deckslot;
 use AppBundle\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
+use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\Persistence\ObjectManager;
 
 class DeckFixtures extends Fixture implements DependentFixtureInterface
 {
+    use AssignedIdTrait;
+
+    public const SHARED_RUNNER_DECK_ID = 1;
+    public const SHARED_CORP_DECK_ID = 2;
+    public const PRIVATE_RUNNER_DECK_ID = 3;
+
     public const SHARED_RUNNER_DECK_UUID = '11111111-1111-4111-8111-111111111111';
     public const SHARED_CORP_DECK_UUID = '22222222-2222-4222-8222-222222222222';
     public const PRIVATE_RUNNER_DECK_UUID = '33333333-3333-4333-8333-333333333333';
@@ -32,6 +39,7 @@ class DeckFixtures extends Fixture implements DependentFixtureInterface
     {
         $definitions = [
             [
+                'id' => self::SHARED_RUNNER_DECK_ID,
                 'uuid' => self::SHARED_RUNNER_DECK_UUID,
                 'reference' => self::REF_SHARED_RUNNER_DECK,
                 'user' => UserFixtures::USER_PLURAL,
@@ -45,6 +53,7 @@ class DeckFixtures extends Fixture implements DependentFixtureInterface
                 'description' => 'Shared runner deck for smoke tests.',
             ],
             [
+                'id' => self::SHARED_CORP_DECK_ID,
                 'uuid' => self::SHARED_CORP_DECK_UUID,
                 'reference' => self::REF_SHARED_CORP_DECK,
                 'user' => UserFixtures::USER_SPIDERBRO,
@@ -58,6 +67,7 @@ class DeckFixtures extends Fixture implements DependentFixtureInterface
                 'description' => 'Shared corp deck for smoke tests.',
             ],
             [
+                'id' => self::PRIVATE_RUNNER_DECK_ID,
                 'uuid' => self::PRIVATE_RUNNER_DECK_UUID,
                 'reference' => null,
                 'user' => UserFixtures::USER_EVIE,
@@ -72,42 +82,45 @@ class DeckFixtures extends Fixture implements DependentFixtureInterface
             ],
         ];
 
-        foreach ($definitions as $def) {
-            /** @var User $owner */
-            $owner = $this->getReference(UserFixtures::REFERENCE_PREFIX . $def['user']);
-            $identity = $this->findCard($manager, $def['identity']);
+        $this->withAssignedIds($manager, Deck::class, function (ClassMetadata $metadata) use ($manager, $definitions): void {
+            foreach ($definitions as $def) {
+                /** @var User $owner */
+                $owner = $this->getReference(UserFixtures::REFERENCE_PREFIX . $def['user']);
+                $identity = $this->findCard($manager, $def['identity']);
 
-            $deck = new Deck();
-            $deck->setUuid($def['uuid']);
-            $deck->setUser($owner);
-            $deck->setName($def['name']);
-            $deck->setIdentity($identity);
-            $deck->setSide($identity->getSide());
-            $deck->setLastPack($identity->getPack());
-            $deck->setDeckSize($def['deckSize']);
-            $deck->setInfluenceSpent($def['influenceSpent']);
-            if ($def['agendaPoints'] !== null) {
-                $deck->setAgendaPoints($def['agendaPoints']);
+                $deck = new Deck();
+                $metadata->setIdentifierValues($deck, ['id' => $def['id']]);
+                $deck->setUuid($def['uuid']);
+                $deck->setUser($owner);
+                $deck->setName($def['name']);
+                $deck->setIdentity($identity);
+                $deck->setSide($identity->getSide());
+                $deck->setLastPack($identity->getPack());
+                $deck->setDeckSize($def['deckSize']);
+                $deck->setInfluenceSpent($def['influenceSpent']);
+                if ($def['agendaPoints'] !== null) {
+                    $deck->setAgendaPoints($def['agendaPoints']);
+                }
+                $deck->setTags($def['tags']);
+                $deck->setDescription($def['description']);
+
+                foreach ($def['slots'] as $cardCode => $qty) {
+                    $slot = new Deckslot();
+                    $slot->setDeck($deck);
+                    $slot->setCard($this->findCard($manager, (string) $cardCode));
+                    $slot->setQuantity($qty);
+                    $deck->addSlot($slot);
+                }
+
+                $manager->persist($deck);
+
+                if ($def['reference'] !== null) {
+                    $this->addReference($def['reference'], $deck);
+                }
             }
-            $deck->setTags($def['tags']);
-            $deck->setDescription($def['description']);
 
-            foreach ($def['slots'] as $cardCode => $qty) {
-                $slot = new Deckslot();
-                $slot->setDeck($deck);
-                $slot->setCard($this->findCard($manager, (string) $cardCode));
-                $slot->setQuantity($qty);
-                $deck->addSlot($slot);
-            }
-
-            $manager->persist($deck);
-
-            if ($def['reference'] !== null) {
-                $this->addReference($def['reference'], $deck);
-            }
-        }
-
-        $manager->flush();
+            $manager->flush();
+        });
     }
 
     private function findCard(ObjectManager $manager, string $code): Card
