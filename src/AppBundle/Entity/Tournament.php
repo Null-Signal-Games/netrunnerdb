@@ -44,7 +44,6 @@ class Tournament
     /**
      * @return string
      */
-    // @phpstan-ignore shipmonk.deadMethod (used as tournament.description in Twig templates)
     public function getDescription()
     {
         return $this->description;

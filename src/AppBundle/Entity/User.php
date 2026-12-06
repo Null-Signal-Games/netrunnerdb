@@ -214,7 +214,6 @@ class User extends BaseUser
     /**
      * @return string
      */
-    // @phpstan-ignore shipmonk.deadMethod (used as user.resume in Twig templates)
     public function getResume()
     {
         return $this->resume;
