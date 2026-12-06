@@ -366,7 +366,6 @@ class DecklistManager
         ];
     }
 
-    // TODO(plural): Remove this function if truly unused.
     /**
      * returns the list of recent decklists
      * @param integer $limit
