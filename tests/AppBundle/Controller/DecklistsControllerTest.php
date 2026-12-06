@@ -2,6 +2,8 @@
 
 namespace Tests\AppBundle\Controller;
 
+use Tests\AppBundle\DataFixtures\DecklistFixtures;
+
 class DecklistsControllerTest extends SmokeTestCase
 {
     public function testList(): void
@@ -14,7 +16,7 @@ class DecklistsControllerTest extends SmokeTestCase
 
     public function testSearch(): void
     {
-        $this->aassertPublicPageLoads(
+        $this->assertPublicPageLoads(
             '/en/decklists/search',
             'div.container.decklists h1',
             'Decklist Search');
