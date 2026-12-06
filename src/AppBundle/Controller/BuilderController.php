@@ -1342,7 +1342,7 @@ class BuilderController extends Controller
 
         $decklist = "";
         if ($deck &&
-            ($this->getUser()->getId() == $deck->getUser()->getId() ||
+            ($this->getUser() && $this->getUser()->getId() == $deck->getUser()->getId() ||
              $deck->getUser()->getShareDecks())) {
             foreach($deck->getSlots() as $slot) {
                 $decklist .= strval($slot->getQuantity()) . " " . $slot->getCard()->getTitle() . PHP_EOL;
