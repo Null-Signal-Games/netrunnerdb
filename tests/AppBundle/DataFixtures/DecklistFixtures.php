@@ -22,9 +22,12 @@ class DecklistFixtures extends Fixture implements DependentFixtureInterface
 
     public const DECKLIST_1_ID = 1;
     public const DECKLIST_2_ID = 2;
+    public const DELETED_DECKLIST_ID = 3;
 
     public const DECKLIST_1_UUID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
     public const DECKLIST_2_UUID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+    public const DELETED_DECKLIST_UUID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+    public const DECKLIST_CREATION_DATE = '2025-01-15';
 
     private Judge $judge;
 
@@ -88,6 +91,24 @@ class DecklistFixtures extends Fixture implements DependentFixtureInterface
             );
             $metadata->setIdentifierValues($decklist2, ['id' => self::DECKLIST_2_ID]);
 
+            $deletedDecklist = $this->createDecklist(
+                $manager,
+                self::DELETED_DECKLIST_UUID,
+                $spiderbro,
+                'Fixture Deleted Decklist',
+                'fixture-deleted-decklist',
+                'Deleted decklist for moderation tests.',
+                '01001',
+                ['01001' => 1, '01050' => 3],
+                0,
+                0,
+                0,
+                null,
+                Decklist::MODERATION_DELETED,
+                '2025-01-14'
+            );
+            $metadata->setIdentifierValues($deletedDecklist, ['id' => self::DELETED_DECKLIST_ID]);
+
             $comment = new Comment();
             $comment->setDecklist($decklist1);
             $comment->setAuthor($josie);
@@ -96,6 +117,7 @@ class DecklistFixtures extends Fixture implements DependentFixtureInterface
 
             $manager->persist($decklist1);
             $manager->persist($decklist2);
+            $manager->persist($deletedDecklist);
             $manager->persist($comment);
 
             $mwls = $manager->getRepository(Mwl::class)->findAll();
@@ -128,7 +150,9 @@ class DecklistFixtures extends Fixture implements DependentFixtureInterface
         int $nbVotes,
         int $nbFavorites,
         int $nbComments,
-        ?Deck $parent
+        ?Deck $parent,
+        int $moderationStatus = Decklist::MODERATION_PUBLISHED,
+        string $creationDate = self::DECKLIST_CREATION_DATE
     ): Decklist {
         $identity = $this->findCard($manager, $identityCode);
 
@@ -148,8 +172,9 @@ class DecklistFixtures extends Fixture implements DependentFixtureInterface
         $decklist->setNbfavorites($nbFavorites);
         $decklist->setNbcomments($nbComments);
         $decklist->setDotw(0);
-        $decklist->setModerationStatus(Decklist::MODERATION_PUBLISHED);
+        $decklist->setModerationStatus($moderationStatus);
         $decklist->setIsLegal(true);
+        $decklist->setDateCreation(new \DateTime($creationDate . ' 12:00:00'));
         $decklist->setParent($parent);
 
         foreach ($slots as $cardCode => $qty) {
