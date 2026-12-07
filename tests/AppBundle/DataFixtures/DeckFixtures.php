@@ -18,10 +18,12 @@ class DeckFixtures extends Fixture implements DependentFixtureInterface
     public const SHARED_RUNNER_DECK_ID = 1;
     public const SHARED_CORP_DECK_ID = 2;
     public const PRIVATE_RUNNER_DECK_ID = 3;
+    public const SHARED_PLURAL_CORP_DECK_ID = 4;
 
     public const SHARED_RUNNER_DECK_UUID = '11111111-1111-4111-8111-111111111111';
     public const SHARED_CORP_DECK_UUID = '22222222-2222-4222-8222-222222222222';
     public const PRIVATE_RUNNER_DECK_UUID = '33333333-3333-4333-8333-333333333333';
+    public const SHARED_PLURAL_CORP_DECK_UUID = '44444444-4444-4444-8444-444444444444';
     public const REF_SHARED_RUNNER_DECK = 'deck-shared-runner';
     public const REF_SHARED_CORP_DECK = 'deck-shared-corp';
 
@@ -79,6 +81,20 @@ class DeckFixtures extends Fixture implements DependentFixtureInterface
                 'agendaPoints' => null,
                 'tags' => 'anarch',
                 'description' => 'Private deck owned by a user with shareDecks=false.',
+            ],
+            [
+                'id' => self::SHARED_PLURAL_CORP_DECK_ID,
+                'uuid' => self::SHARED_PLURAL_CORP_DECK_UUID,
+                'reference' => null,
+                'user' => UserFixtures::USER_PLURAL,
+                'name' => 'Plural Shared HB Deck',
+                'identity' => '01054',
+                'slots' => ['01054' => 1, '01055' => 3, '01110' => 3],
+                'deckSize' => 6,
+                'influenceSpent' => 0,
+                'agendaPoints' => 6,
+                'tags' => 'haas-bioroid',
+                'description' => 'Shared corp deck owned by plural for tournament export tests.',
             ],
         ];
 

@@ -1210,7 +1210,7 @@ class BuilderController extends Controller
 
         $decks = $deckManager->getByUser($user, false);
 
-        $file = tempnam("tmp", "zip");
+        $file = tempnam(sys_get_temp_dir(), "zip");
         $zip = new \ZipArchive();
         $res = $zip->open($file, \ZipArchive::OVERWRITE);
         if ($res === true) {

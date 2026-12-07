@@ -47,6 +47,7 @@
         "twig/twig": "^1.0||^2.0"
     },
     "require-dev": {
+        "dama/doctrine-test-bundle": "^6.0",
         "doctrine/doctrine-fixtures-bundle": "^3.0",
         "phpstan/phpstan-doctrine": "^2.0",
         "phpunit/phpunit": "^9.6",

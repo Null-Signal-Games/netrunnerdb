@@ -38,6 +38,7 @@ class AppKernel extends Kernel
 
             if ('test' === $this->getEnvironment()) {
                 $bundles[] = new Doctrine\Bundle\FixturesBundle\DoctrineFixturesBundle();
+                $bundles[] = new DAMA\DoctrineTestBundle\DAMADoctrineTestBundle();
             }
         }
 

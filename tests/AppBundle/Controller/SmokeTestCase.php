@@ -2,8 +2,15 @@
 
 namespace Tests\AppBundle\Controller;
 
+use AppBundle\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Client;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Tests\AppBundle\DataFixtures\UserFixtures;
 
 abstract class SmokeTestCase extends WebTestCase
 {
@@ -16,6 +23,79 @@ abstract class SmokeTestCase extends WebTestCase
     ): Crawler {
         $client = static::createClient();
         $crawler = $client->request('GET', $url);
+
+        return $this->assertPageResponse($client, $crawler, $url, $selector, $expectedText, $expectedStatus);
+    }
+
+    /**
+     * Creates a test client authenticated on the `main` firewall for the given fixture username.
+     */
+    protected function createAuthenticatedClient(string $username = UserFixtures::USER_PLURAL): Client
+    {
+        $client = static::createClient();
+        $container = $client->getContainer();
+
+        /** @var EntityManagerInterface $entityManager */
+        $entityManager = $container->get('doctrine.orm.entity_manager');
+        $user = $entityManager->getRepository(User::class)->findOneBy(['username' => $username]);
+        $this->assertInstanceOf(User::class, $user, sprintf('Fixture user "%s" was not found', $username));
+
+        /** @var SessionInterface $session */
+        $session = $container->get('session');
+        $token = new UsernamePasswordToken($user, null, 'main', $user->getRoles());
+        $session->set('_security_main', serialize($token));
+        $session->save();
+
+        $client->getCookieJar()->set(new Cookie($session->getName(), $session->getId()));
+
+        return $client;
+    }
+
+    /**
+     * Verifies that an authenticated URL loads with the expected status and content.
+     */
+    protected function assertAuthenticatedPageLoads(
+        string $url,
+        string $username = UserFixtures::USER_PLURAL,
+        ?string $selector = null,
+        ?string $expectedText = null,
+        int $expectedStatus = 200
+    ): Crawler {
+        $client = $this->createAuthenticatedClient($username);
+        $crawler = $client->request('GET', $url);
+
+        return $this->assertPageResponse($client, $crawler, $url, $selector, $expectedText, $expectedStatus);
+    }
+
+    /**
+     * Verifies that an anonymous request redirects to the login page.
+     */
+    protected function assertRequiresLogin(string $url, string $method = 'GET'): void
+    {
+        $client = static::createClient();
+        $client->request($method, $url);
+        $response = $client->getResponse();
+
+        $this->assertSame(
+            302,
+            $response->getStatusCode(),
+            sprintf('Expected HTTP 302 for anonymous %s %s', $method, $url)
+        );
+        $this->assertSame(
+            'http://localhost/login',
+            $response->headers->get('Location'),
+            sprintf('Unexpected redirect Location for anonymous %s %s', $method, $url)
+        );
+    }
+
+    private function assertPageResponse(
+        Client $client,
+        Crawler $crawler,
+        string $url,
+        ?string $selector,
+        ?string $expectedText,
+        int $expectedStatus
+    ): Crawler {
         $response = $client->getResponse();
 
         $this->assertSame(
