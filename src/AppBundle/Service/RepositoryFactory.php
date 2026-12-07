@@ -4,8 +4,9 @@ namespace AppBundle\Service;
 
 use AppBundle\Entity\Pack;
 use AppBundle\Repository\PackRepository;
-use Doctrine\Common\Persistence\ManagerRegistry;
-use Doctrine\Common\Persistence\ObjectManager;
+use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\Persistence\ObjectManager;
+use Doctrine\Persistence\ObjectRepository;
 
 /**
  * Description of RepositoryFactory
@@ -24,7 +25,7 @@ class RepositoryFactory
 
     /**
      * @param string $class
-     * @return \Doctrine\Common\Persistence\ObjectRepository
+     * @return ObjectRepository
      */
     public function getRepository(string $class)
     {
