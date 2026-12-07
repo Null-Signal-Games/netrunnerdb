@@ -5,14 +5,14 @@ namespace AppBundle\Command;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
+use Symfony\Component\Console\Command\Command;
 
 /**
  * Description of LegalityDecklistsMwlCommand
  *
  * @author Alsciende <alsciende@icloud.com>
  */
-class LegalityDecklistsMwlCommand extends ContainerAwareCommand
+class LegalityDecklistsMwlCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
     private $entityManager;

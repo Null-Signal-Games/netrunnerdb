@@ -6,14 +6,14 @@ use AppBundle\Entity\Decklist;
 use AppBundle\Entity\User;
 use AppBundle\Service\ModerationHelper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ChoiceQuestion;
 use Symfony\Component\Console\Question\Question;
 
-class ModerationActionCommand extends ContainerAwareCommand
+class ModerationActionCommand extends Command
 {
     /** @var InputInterface $input */
     private $input;

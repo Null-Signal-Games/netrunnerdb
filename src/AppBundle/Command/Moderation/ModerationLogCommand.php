@@ -5,7 +5,7 @@ namespace AppBundle\Command\Moderation;
 use AppBundle\Entity\Moderation;
 use AppBundle\Service\ModerationHelper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -16,7 +16,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  *
  * @author cedric
  */
-class ModerationLogCommand extends ContainerAwareCommand
+class ModerationLogCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
     private $entityManager;

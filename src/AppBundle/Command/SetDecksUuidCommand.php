@@ -5,14 +5,14 @@ namespace AppBundle\Command;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
+use Symfony\Component\Console\Command\Command;
 
 /**
  * Update UUIDs for any decks that are missing them. 
  *
  * @author Alsciende <alsciende@icloud.com>
  */
-class SetDecksUuidCommand extends ContainerAwareCommand
+class SetDecksUuidCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
     private $entityManager;

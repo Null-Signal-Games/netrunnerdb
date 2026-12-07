@@ -7,14 +7,14 @@ use AppBundle\Entity\Review;
 use AppBundle\Entity\Reviewcomment;
 use AppBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
-class UserSummaryCommand extends ContainerAwareCommand
+class UserSummaryCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
     private $entityManager;

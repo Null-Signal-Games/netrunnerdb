@@ -6,9 +6,9 @@ use AppBundle\Entity\Mwl;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
+use Symfony\Component\Console\Command\Command;
 
-class LegalityActiveMwlCommand extends ContainerAwareCommand
+class LegalityActiveMwlCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
     private $entityManager;
