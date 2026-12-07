@@ -22,6 +22,7 @@
         <one-to-many field="comments" target-entity="Reviewcomment" mapped-by="review" fetch="EXTRA_LAZY">
             <cascade>
                 <cascade-persist/>
+                <cascade-remove/>
             </cascade>
         </one-to-many>
         <many-to-one field="card" target-entity="Card" inversed-by="reviews">
