@@ -3,6 +3,7 @@
 namespace Tests\AppBundle\Controller;
 
 use Tests\AppBundle\DataFixtures\DecklistFixtures;
+use Tests\AppBundle\DataFixtures\UserFixtures;
 
 class DecklistsControllerTest extends SmokeTestCase
 {
@@ -31,6 +32,35 @@ class DecklistsControllerTest extends SmokeTestCase
             'favorites (anonymous)' => ['/en/decklists/favorites', 'Favorite Decklists'],
             'mine (anonymous)' => ['/en/decklists/mine', 'My Decklists'],
         ];
+    }
+
+    /**
+     * @dataProvider authenticatedListTypesProvider
+     */
+    public function testAuthenticatedListTypes(string $url, string $expectedTitle): void
+    {
+        $this->assertAuthenticatedPageLoads($url, UserFixtures::USER_PLURAL, 'head > title', $expectedTitle);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public function authenticatedListTypesProvider(): array
+    {
+        return [
+            'favorites (authenticated)' => ['/en/decklists/favorites', 'Favorite Decklists'],
+            'mine (authenticated)' => ['/en/decklists/mine', 'My Decklists'],
+        ];
+    }
+
+    public function testMineListsOwnDecklist(): void
+    {
+        $this->assertAuthenticatedPageLoads(
+            '/en/decklists/mine',
+            UserFixtures::USER_PLURAL,
+            'body',
+            'Fixture Noise Decklist'
+        );
     }
 
     public function testSearch(): void

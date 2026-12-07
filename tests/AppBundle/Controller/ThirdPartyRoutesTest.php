@@ -2,8 +2,25 @@
 
 namespace Tests\AppBundle\Controller;
 
+use Tests\AppBundle\DataFixtures\UserFixtures;
+
 class ThirdPartyRoutesTest extends SmokeTestCase
 {
+    public function testFosUserProfileShowRequiresLogin(): void
+    {
+        $this->assertRequiresLogin('/profile/');
+    }
+
+    public function testFosUserProfileShow(): void
+    {
+        $this->assertAuthenticatedPageLoads(
+            '/profile/',
+            UserFixtures::USER_PLURAL,
+            '#main .fos_user_user_show',
+            UserFixtures::USER_PLURAL
+        );
+    }
+
     public function testLogin(): void
     {
         $this->assertPublicPageLoads('/login', 'div.container #login h3#title', 'Login');

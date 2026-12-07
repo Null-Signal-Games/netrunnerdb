@@ -2,6 +2,8 @@
 
 namespace Tests\AppBundle\Controller;
 
+use Tests\AppBundle\DataFixtures\UserFixtures;
+
 class DefaultControllerTest extends SmokeTestCase
 {
     public function testIndex(): void
@@ -22,5 +24,21 @@ class DefaultControllerTest extends SmokeTestCase
     public function testNewSearchSyntax(): void
     {
         $this->assertPublicPageLoads('/en/syntax_new', 'div.container > h1', 'New Search');
+    }
+
+    public function testProfileRequiresLogin(): void
+    {
+        $this->assertRequiresLogin('/en/user/profile');
+    }
+
+    public function testProfile(): void
+    {
+        $crawler = $this->assertAuthenticatedPageLoads(
+            '/en/user/profile',
+            UserFixtures::USER_PLURAL,
+            '#title',
+            'Profile'
+        );
+        $this->assertSame(UserFixtures::USER_PLURAL, $crawler->filter('input#username')->attr('value'));
     }
 }

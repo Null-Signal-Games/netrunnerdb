@@ -2,6 +2,7 @@
 
 namespace Tests\AppBundle\Controller;
 
+use Tests\AppBundle\DataFixtures\DeckFixtures;
 use Tests\AppBundle\DataFixtures\DecklistFixtures;
 use Tests\AppBundle\DataFixtures\UserFixtures;
 
@@ -83,6 +84,66 @@ class SocialControllerTest extends SmokeTestCase
             '/en/print/decklist/' . DecklistFixtures::DECKLIST_1_UUID,
             '#pnp-text-area',
             'Noise: Hacker Extraordinaire'
+        );
+    }
+
+    public function testUserCommentsRequiresLogin(): void
+    {
+        $this->assertRequiresLogin('/en/user/comments');
+    }
+
+    public function testUserComments(): void
+    {
+        $crawler = $this->assertAuthenticatedPageLoads(
+            '/en/user/comments',
+            UserFixtures::USER_JOSIE,
+            'div.container h3',
+            'Published comments:'
+        );
+        $this->assertStringContainsString('Great fixture decklist!', $crawler->filter('body')->text());
+    }
+
+    public function testActivityRequiresLogin(): void
+    {
+        $this->assertRequiresLogin('/en/activity');
+    }
+
+    public function testActivity(): void
+    {
+        $this->assertAuthenticatedPageLoads(
+            '/en/activity',
+            UserFixtures::USER_PLURAL,
+            'div.container h1',
+            'Latest activity'
+        );
+    }
+
+    public function testCanPublishRequiresLogin(): void
+    {
+        $this->assertRequiresLogin('/deck/can_publish/' . DeckFixtures::SHARED_RUNNER_DECK_UUID);
+    }
+
+    public function testCanPublishOwnDeck(): void
+    {
+        $client = $this->createAuthenticatedClient(UserFixtures::USER_PLURAL);
+        $client->request('GET', '/deck/can_publish/' . DeckFixtures::SHARED_RUNNER_DECK_UUID);
+        $response = $client->getResponse();
+
+        $this->assertSame(200, $response->getStatusCode());
+        $payload = json_decode((string) $response->getContent(), true);
+        $this->assertIsArray($payload);
+        $this->assertArrayHasKey('allowed', $payload);
+        $this->assertArrayHasKey('message', $payload);
+    }
+
+    public function testCanPublishOtherUsersDeckForbidden(): void
+    {
+        $this->assertAuthenticatedPageLoads(
+            '/deck/can_publish/' . DeckFixtures::SHARED_CORP_DECK_UUID,
+            UserFixtures::USER_PLURAL,
+            null,
+            null,
+            403
         );
     }
 }
