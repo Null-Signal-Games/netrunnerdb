@@ -198,7 +198,7 @@ class BuilderController extends Controller
      */
     public function fileimportAction(Request $request, EntityManagerInterface $entityManager)
     {
-        $filetype = filter_var($request->get('type'), FILTER_SANITIZE_STRING);
+        $filetype = TextProcessor::sanitizeString($request->get('type'));
         $uploadedFile = $request->files->get('upfile');
         if (!isset($uploadedFile)) {
             return new Response('No file');
@@ -362,8 +362,8 @@ class BuilderController extends Controller
 
             $str = str_replace('\'', '', $str);
             $str = strtr(
-                utf8_decode($str),
-                utf8_decode('ŠŒŽšœžŸ¥µÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýÿō'),
+                mb_convert_encoding($str, 'ISO-8859-1', 'UTF-8'),
+                mb_convert_encoding('ŠŒŽšœžŸ¥µÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýÿō', 'ISO-8859-1', 'UTF-8'),
                 'SOZsozYYuAAAAAAACEEEEIIIIDNOOOOOOUUUUYsaaaaaaaceeeeiiiionoooooouuuuyyo'
             );
             $str = strtolower($str);
@@ -373,7 +373,7 @@ class BuilderController extends Controller
 
         $url = $request->request->get('urlmeteor');
         $matches = [];
-        if (!preg_match('~http://netrunner.meteor.com/users/([^/]+)~', $url, $matches)) {
+        if (!is_string($url) || !preg_match('~http://netrunner.meteor.com/users/([^/]+)~', $url, $matches)) {
             $this->addFlash('error', "Wrong URL. Please go to \"Your decks\" on Meteor DeckManager and copy the content of the address bar into the required field.");
 
             return $this->redirect($this->generateUrl('decks_list'));
@@ -438,7 +438,7 @@ class BuilderController extends Controller
      *
      * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      *
-     * @ParamConverter("deck", class="AppBundle:Deck", options={"mapping": {"deck_uuid": "uuid"}})
+     * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"mapping": {"deck_uuid": "uuid"}})
      */
     public function textExportAction(Deck $deck, Judge $judge, CardsData $cardsData)
     {
@@ -578,7 +578,7 @@ class BuilderController extends Controller
      *
      * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      *
-     * @ParamConverter("deck", class="AppBundle:Deck", options={"mapping": {"deck_uuid": "uuid"}})
+     * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"mapping": {"deck_uuid": "uuid"}})
      */
     public function octgnExportAction(Deck $deck)
     {
@@ -680,10 +680,10 @@ class BuilderController extends Controller
         if (!count($content)) {
             return new Response('Cannot import empty deck');
         }
-        $name = filter_var($request->get('name'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
+        $name = TextProcessor::sanitizeString($request->get('name'));
         $decklist_id = intval(filter_var($request->get('decklist_id'), FILTER_SANITIZE_NUMBER_INT));
         $description = $textProcessor->purify(trim($request->get('description')));
-        $tags = explode(',', filter_var($request->get('tags'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES));
+        $tags = explode(',', TextProcessor::sanitizeString($request->get('tags')));
         $mwl_code = $request->get('format_casual') ? null : $request->get('mwl_code');
 
         $deckManager->saveDeck($this->getUser(), $deck, $decklist_id, $name, $description, $tags, $mwl_code, $content, $source_deck ? $source_deck : null);
@@ -1138,7 +1138,7 @@ class BuilderController extends Controller
      *
      * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      *
-     * @ParamConverter("decklist", class="AppBundle:Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
+     * @ParamConverter("decklist", class="AppBundle\Entity\Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
      */
     public function copyAction(Decklist $decklist)
     {
@@ -1165,7 +1165,7 @@ class BuilderController extends Controller
      *
      * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      *
-     * @ParamConverter("deck", class="AppBundle:Deck", options={"mapping": {"deck_uuid": "uuid"}})
+     * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"mapping": {"deck_uuid": "uuid"}})
      */
     public function duplicateAction(Deck $deck)
     {
@@ -1300,7 +1300,7 @@ class BuilderController extends Controller
      *
      * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      *
-     * @ParamConverter("deck", class="AppBundle:Deck", options={"mapping": {"deck_uuid": "uuid"}})
+     * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"mapping": {"deck_uuid": "uuid"}})
      */
     public function autosaveAction(Deck $deck, Request $request, EntityManagerInterface $entityManager)
     {
@@ -1332,7 +1332,7 @@ class BuilderController extends Controller
      * @param Deck $deck
      * @return Response
      *
-     * @ParamConverter("deck", class="AppBundle:Deck", options={"mapping": {"deck_uuid": "uuid"}})
+     * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"mapping": {"deck_uuid": "uuid"}})
      */
     public function printAndPlayAction(?Deck $deck = null)
     {

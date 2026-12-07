@@ -364,21 +364,21 @@ class SearchController extends Controller
      */
     public function displayAction(
         string $q,
-        string $view = "card",
         string $sort,
+        Request $request,
+        EntityManagerInterface $entityManager,
+        CardsData $cardsData,
+        string $view = "card",
         int $page = 1,
         string $title = "",
         string $description = "",
         string $image = "",
         string $meta = "",
-        string $locale = null,
-        array $locales = null,
-        Pack $currentPack = null,
-        Pack $prevPack = null,
-        Pack $nextPack = null,
-        Request $request,
-        EntityManagerInterface $entityManager,
-        CardsData $cardsData
+        ?string $locale = null,
+        ?array $locales = null,
+        ?Pack $currentPack = null,
+        ?Pack $prevPack = null,
+        ?Pack $nextPack = null
     ) {
         $response = new Response();
         $response->setPublic();
@@ -766,7 +766,7 @@ class SearchController extends Controller
      * @param string      $locale
      * @return string
      */
-    public function paginationItem(string $q = null, string $v, string $s, int $ps, int $pi, int $total, string $locale)
+    public function paginationItem(?string $q, string $v, string $s, int $ps, int $pi, int $total, string $locale)
     {
         return $this->renderView('/Search/paginationitem.html.twig', [
             "href" => $q == null ? "" : $this->generateUrl('cards_find', ['q' => $q, 'view' => $v, 'sort' => $s, 'page' => $pi, '_locale' => $locale]),
@@ -793,7 +793,7 @@ class SearchController extends Controller
      * @param string $nextPackName
      * @return string
      */
-    public function pagination(int $pagesize, int $total, int $current, string $q, string $view, string $sort, string $locale, string $currentPackQuery = null, $currentPackName = null, string $prevPackQuery = null, $prevPackName = null, string $nextPackQuery = null, $nextPackName = null)
+    public function pagination(int $pagesize, int $total, int $current, string $q, string $view, string $sort, string $locale, ?string $currentPackQuery = null, $currentPackName = null, ?string $prevPackQuery = null, $prevPackName = null, ?string $nextPackQuery = null, $nextPackName = null)
     {
         if ($total < $pagesize) {
             $pagesize = $total;

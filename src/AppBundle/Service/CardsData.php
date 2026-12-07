@@ -5,6 +5,7 @@ namespace AppBundle\Service;
 use AppBundle\Entity\Card;
 use AppBundle\Entity\Cycle;
 use AppBundle\Entity\Mwl;
+use AppBundle\Entity\MwlCard;
 use AppBundle\Entity\Pack;
 use AppBundle\Entity\Review;
 use AppBundle\Entity\Ruling;
@@ -698,7 +699,7 @@ class CardsData
                     }
                     if ($mwl) {
                         $cond = $operator == "!" ? "in" : "not in";
-                        $clauses[] = "(c.id $cond (SELECT mc.card_id FROM AppBundle:MwlCard mc WHERE mc.mwl_id = ?$i))";
+                        $clauses[] = "(c.id $cond (SELECT mc.card_id FROM " . MwlCard::class . " mc WHERE mc.mwl_id = ?$i))";
                         $parameters[$i++] = $mwl->getId();
                     }
                     $i++;

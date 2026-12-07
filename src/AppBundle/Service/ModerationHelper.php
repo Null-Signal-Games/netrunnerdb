@@ -10,6 +10,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
+use Twig\Environment;
+use Twig\Error\LoaderError;
+use Twig\Error\RuntimeError;
+use Twig\Error\SyntaxError;
 
 /**
  * Description of ModerationHelper
@@ -24,7 +28,7 @@ class ModerationHelper
     /** @var \Swift_Mailer $mailer */
     private $mailer;
 
-    /** @var \Twig_Environment $twig */
+    /** @var Environment $twig */
     private $twig;
 
     /** @var RouterInterface $router */
@@ -33,7 +37,7 @@ class ModerationHelper
     /** @var LoggerInterface $logger */
     private $logger;
 
-    public function __construct(EntityManagerInterface $entityManager, \Swift_Mailer $mailer, \Twig_Environment $twig, RouterInterface $router, LoggerInterface $logger)
+    public function __construct(EntityManagerInterface $entityManager, \Swift_Mailer $mailer, Environment $twig, RouterInterface $router, LoggerInterface $logger)
     {
         $this->entityManager = $entityManager;
         $this->mailer = $mailer;
@@ -64,7 +68,7 @@ class ModerationHelper
      * @param int      $status
      * @param int|null $modflag_id
      */
-    public function changeStatus(User $user, Decklist $decklist, int $status, int $modflag_id = null)
+    public function changeStatus(User $user, Decklist $decklist, int $status, ?int $modflag_id = null)
     {
         $previousStatus = $decklist->getModerationStatus();
 
@@ -94,9 +98,9 @@ class ModerationHelper
 
     /**
      * @param Decklist $decklist
-     * @throws \Twig_Error_Loader
-     * @throws \Twig_Error_Runtime
-     * @throws \Twig_Error_Syntax
+     * @throws LoaderError
+     * @throws RuntimeError
+     * @throws SyntaxError
      */
     public function sendEmail(Decklist $decklist)
     {

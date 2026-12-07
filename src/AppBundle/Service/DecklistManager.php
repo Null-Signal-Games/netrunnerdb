@@ -3,8 +3,13 @@
 namespace AppBundle\Service;
 
 use AppBundle\Entity\Card;
+use AppBundle\Entity\Cycle;
 use AppBundle\Entity\Deck;
 use AppBundle\Entity\Decklist;
+use AppBundle\Entity\Decklistslot;
+use AppBundle\Entity\Legality;
+use AppBundle\Entity\Mwl;
+use AppBundle\Entity\Pack;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Ramsey\Uuid\Uuid;
@@ -510,7 +515,7 @@ class DecklistManager
      * @param integer $limit
      * @return array
      */
-    public function find(int $start = 0, int $limit = 30, Request $request, $cardsData)
+    public function find(int $start, int $limit, Request $request, $cardsData)
     {
         $dbh = $this->entityManager->getConnection();
 
@@ -520,9 +525,9 @@ class DecklistManager
         if (!is_array($cards_code)) {
             $cards_code = [];
         }
-        $faction_code = filter_var($request->query->get('faction'), FILTER_SANITIZE_STRING);
-        $author_name = filter_var($request->query->get('author'), FILTER_SANITIZE_STRING);
-        $decklist_title = filter_var($request->query->get('title'), FILTER_SANITIZE_STRING);
+        $faction_code = TextProcessor::sanitizeString($request->query->get('faction'));
+        $author_name = TextProcessor::sanitizeString($request->query->get('author'));
+        $decklist_title = TextProcessor::sanitizeString($request->query->get('title'));
         $sort = $request->query->get('sort');
         $packs = $request->query->get('packs');
         $mwl_code = $request->query->get('mwl_code');
@@ -746,8 +751,8 @@ class DecklistManager
     {
         // card limits
         $countDql = "SELECT COUNT(DISTINCT s)"
-            . " FROM AppBundle:Decklistslot s"
-            . " JOIN AppBundle:Card c WITH s.card=c"
+            . " FROM " . Decklistslot::class . " s"
+            . " JOIN " . Card::class . " c WITH s.card=c"
             . " WHERE s.quantity>c.deckLimit"
             . " AND s.decklist=?1";
         $countQuery = $this->entityManager->createQuery($countDql)->setParameter(1, $decklist);
@@ -758,10 +763,10 @@ class DecklistManager
 
         // card rotation
         $countDql = "SELECT COUNT(DISTINCT s)"
-            . " FROM AppBundle:Decklistslot s"
-            . " JOIN AppBundle:Card c WITH s.card=c"
-            . " JOIN AppBundle:Pack p WITH c.pack=p"
-            . " JOIN AppBundle:Cycle y WITH p.cycle=y"
+            . " FROM " . Decklistslot::class . " s"
+            . " JOIN " . Card::class . " c WITH s.card=c"
+            . " JOIN " . Pack::class . " p WITH c.pack=p"
+            . " JOIN " . Cycle::class . " y WITH p.cycle=y"
             . " WHERE y.rotated=true"
             . " AND s.decklist=?1";
         $countQuery = $this->entityManager->createQuery($countDql)->setParameter(1, $decklist);
@@ -772,8 +777,8 @@ class DecklistManager
 
         // mwl
         $countDql = "SELECT COUNT(DISTINCT l)"
-            . " FROM AppBundle:Legality l"
-            . " JOIN AppBundle:Mwl m WITH l.mwl=m"
+            . " FROM " . Legality::class . " l"
+            . " JOIN " . Mwl::class . " m WITH l.mwl=m"
             . " WHERE m.active=true"
             . " AND l.isLegal=false"
             . " AND l.decklist=?1";

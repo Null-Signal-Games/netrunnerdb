@@ -6,9 +6,9 @@ use AppBundle\Entity\Mwl;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
+use Symfony\Component\Console\Command\Command;
 
-class LegalityActiveMwlCommand extends ContainerAwareCommand
+class LegalityActiveMwlCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
     private $entityManager;
@@ -33,7 +33,7 @@ class LegalityActiveMwlCommand extends ContainerAwareCommand
 
         $qb = $this->entityManager->createQueryBuilder();
         $qb->select('m')
-                ->from('AppBundle:Mwl', 'm')
+                ->from(Mwl::class, 'm')
                 ->orderBy('m.dateStart', 'DESC');
         $query = $qb->getQuery();
 

@@ -33,12 +33,12 @@ class ActivityHelper
 
         // defining date limit
         $dateinf = new \DateTime();
-        $dateinf->sub(new \DateInterval("P${nb_days}D"));
+        $dateinf->sub(new \DateInterval("P{$nb_days}D"));
 
         // DECKLIST_PUBLISH
         $qb = $this->entityManager->createQueryBuilder();
         $qb->select('d');
-        $qb->from('AppBundle:Decklist', 'd');
+        $qb->from(Decklist::class, 'd');
         $qb->where('d.dateCreation>:date');
         $qb->setParameter('date', $dateinf);
         $qb->andWhere('d.user in (:following)');
@@ -60,7 +60,7 @@ class ActivityHelper
         // DECKLIST_COMMENT
         $qb = $this->entityManager->createQueryBuilder();
         $qb->select('c');
-        $qb->from('AppBundle:Comment', 'c');
+        $qb->from(Comment::class, 'c');
         $qb->where('c.dateCreation>:date');
         $qb->setParameter('date', $dateinf);
         $qb->andWhere('c.author in (:following)');
@@ -82,7 +82,7 @@ class ActivityHelper
         // REVIEW_PUBLISH
         $qb = $this->entityManager->createQueryBuilder();
         $qb->select('r');
-        $qb->from('AppBundle:Review', 'r');
+        $qb->from(Review::class, 'r');
         $qb->where('r.dateCreation>:date');
         $qb->setParameter('date', $dateinf);
         $qb->andWhere('r.user in (:following)');
@@ -104,7 +104,7 @@ class ActivityHelper
         // REVIEW_COMMENT
         $qb = $this->entityManager->createQueryBuilder();
         $qb->select('c');
-        $qb->from('AppBundle:Reviewcomment', 'c');
+        $qb->from(Reviewcomment::class, 'c');
         $qb->where('c.dateCreation>:date');
         $qb->setParameter('date', $dateinf);
         $qb->andWhere('c.author in (:following)');

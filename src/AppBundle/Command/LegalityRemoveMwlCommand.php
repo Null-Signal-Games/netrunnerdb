@@ -8,14 +8,14 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
+use Symfony\Component\Console\Command\Command;
 
 /**
  * Description of RemoveMwlCommand
  *
  * @author Alsciende <alsciende@icloud.com>
  */
-class LegalityRemoveMwlCommand extends ContainerAwareCommand
+class LegalityRemoveMwlCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
     private $entityManager;

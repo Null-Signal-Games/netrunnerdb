@@ -54,10 +54,8 @@ class ExportController extends Controller
         return $organizedCards;
     }
 
-    private function fetchCorpAndRunnerDecks($deck_uuid, $second_deck_uuid)
+    private function fetchCorpAndRunnerDecks($deck_uuid, $second_deck_uuid, EntityManagerInterface $entityManager)
     {
-        $entityManager = $this->getDoctrine()->getManager();
-
         $deck1 = $entityManager->getRepository(Deck::class)->findOneBy(['uuid' => $deck_uuid]);
         $deck2 = $entityManager->getRepository(Deck::class)->findOneBy(['uuid' => $second_deck_uuid]);
 
@@ -115,14 +113,14 @@ class ExportController extends Controller
         return new Response(json_encode($complementary_decks), 200);
     }
 
-    public function tournamentSheetAction($deck_uuid, $second_deck_uuid)
+    public function tournamentSheetAction($deck_uuid, $second_deck_uuid, EntityManagerInterface $entityManager)
     {
         try {
             $response = new Response();
             $response->setPrivate();
             $response->setMaxAge($this->getParameter('long_cache'));
 
-            list($corpDeck, $runnerDeck) = $this->fetchCorpAndRunnerDecks($deck_uuid, $second_deck_uuid);
+            list($corpDeck, $runnerDeck) = $this->fetchCorpAndRunnerDecks($deck_uuid, $second_deck_uuid, $entityManager);
 
             $data = $this->prepareTemplateData($runnerDeck, $corpDeck);
             return $this->render('Export/tournament_sheet.html.twig', $data, $response);

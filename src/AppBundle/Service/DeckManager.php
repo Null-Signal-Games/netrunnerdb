@@ -172,13 +172,13 @@ class DeckManager
     public function saveDeck(
         User $user,
         Deck $deck,
-        int $decklist_id = null,
+        ?int $decklist_id,
         string $name,
         string $description,
-        array $tags = [],
-        string $mwl_code = null,
+        array $tags,
+        ?string $mwl_code,
         array $content,
-        Deck $source_deck = null
+        ?Deck $source_deck = null
     ) {
         $deck_content = [];
         if ($decklist_id) {

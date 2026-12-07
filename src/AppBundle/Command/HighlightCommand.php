@@ -6,9 +6,9 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
+use Symfony\Component\Console\Command\Command;
 
-class HighlightCommand extends ContainerAwareCommand
+class HighlightCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
     private $entityManager;
@@ -19,7 +19,7 @@ class HighlightCommand extends ContainerAwareCommand
         $this->entityManager = $entityManager;
     }
 
-    protected function saveHighlight(string $decklist_uuid = null)
+    protected function saveHighlight(?string $decklist_uuid = null)
     {
         $dbh = $this->entityManager->getConnection();
 

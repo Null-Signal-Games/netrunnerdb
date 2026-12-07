@@ -5,13 +5,13 @@ namespace AppBundle\Command;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
+use Symfony\Component\Console\Command\Command;
 
 /**
  * Display a summary of users with no decks or decklists, but reviews, review comments or card comments.
  * This helps identify spammy users. 
  */
-class CommentOnlyUserSummaryCommand extends ContainerAwareCommand
+class CommentOnlyUserSummaryCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
     private $entityManager;

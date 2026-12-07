@@ -5,11 +5,11 @@ namespace AppBundle\Command;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use AppBundle\Entity\Side;
 
-class SuggestionsCommand extends ContainerAwareCommand
+class SuggestionsCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
     private $entityManager;
@@ -17,9 +17,9 @@ class SuggestionsCommand extends ContainerAwareCommand
     /** @var string $publicDir */
     private $publicDir;
 
-    public function __construct(string $name = null, EntityManagerInterface $entityManager, string $publicDir)
+    public function __construct(EntityManagerInterface $entityManager, string $publicDir)
     {
-        parent::__construct($name);
+        parent::__construct();
         $this->entityManager = $entityManager;
         $this->publicDir = $publicDir;
     }

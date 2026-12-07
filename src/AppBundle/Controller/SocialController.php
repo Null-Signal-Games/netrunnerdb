@@ -44,7 +44,7 @@ class SocialController extends Controller
      *
      * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      *
-     * @ParamConverter("deck", class="AppBundle:Deck", options={"mapping": {"deck_uuid": "uuid"}})
+     * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"mapping": {"deck_uuid": "uuid"}})
      */
     public function publishAction(Deck $deck, EntityManagerInterface $entityManager, Judge $judge)
     {
@@ -122,7 +122,7 @@ class SocialController extends Controller
         $new_content = json_encode($deck->getContent());
         $new_signature = md5($new_content);
 
-        $name = substr(filter_var($request->request->get('name'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES), 0, 60);
+        $name = substr(TextProcessor::sanitizeString($request->request->get('name')), 0, 60);
         if (empty($name)) {
             $name = "Untitled";
         }
@@ -613,7 +613,7 @@ class SocialController extends Controller
      *
      * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      *
-     * @ParamConverter("comment", class="AppBundle:Comment", options={"id" = "comment_id"})
+     * @ParamConverter("comment", class="AppBundle\Entity\Comment", options={"id" = "comment_id"})
      */
     public function hidecommentAction(Comment $comment, int $hidden, EntityManagerInterface $entityManager)
     {
@@ -677,7 +677,7 @@ class SocialController extends Controller
      * @param CardsData $cardsData
      * @return Response
      *
-     * @ParamConverter("decklist", class="AppBundle:Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
+     * @ParamConverter("decklist", class="AppBundle\Entity\Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
      */
     public function textExportAction(Decklist $decklist, Judge $judge, CardsData $cardsData)
     {
@@ -813,7 +813,7 @@ class SocialController extends Controller
      * @param Decklist $decklist
      * @return Response
      *
-     * @ParamConverter("decklist", class="AppBundle:Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
+     * @ParamConverter("decklist", class="AppBundle\Entity\Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
      */
     public function octgnExportAction(Decklist $decklist)
     {
@@ -873,7 +873,7 @@ class SocialController extends Controller
      *
      * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      *
-     * @ParamConverter("decklist", class="AppBundle:Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
+     * @ParamConverter("decklist", class="AppBundle\Entity\Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
      */
     public function editAction(Decklist $decklist, Request $request, EntityManagerInterface $entityManager, TextProcessor $textProcessor, ModerationHelper $moderationHelper)
     {
@@ -883,7 +883,7 @@ class SocialController extends Controller
             throw $this->createAccessDeniedException();
         }
 
-        $name = trim(filter_var($request->request->get('name'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES));
+        $name = trim(TextProcessor::sanitizeString($request->request->get('name')));
         $name = substr($name, 0, 60);
         if (empty($name)) {
             $name = "Untitled";
@@ -896,6 +896,7 @@ class SocialController extends Controller
         $tournament = $entityManager->getRepository(Tournament::class)->find($tournament_id);
 
         $derived_from = $request->request->get('derived');
+        $derived_from = is_scalar($derived_from) ? (string) $derived_from : '';
         $matches = [];
         if (preg_match('/^(\d+)$/', $derived_from, $matches)) {
         } elseif (preg_match('/decklist\/(\d+)\//', $derived_from, $matches)) {
@@ -946,7 +947,7 @@ class SocialController extends Controller
      *
      * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      *
-     * @ParamConverter("decklist", class="AppBundle:Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
+     * @ParamConverter("decklist", class="AppBundle\Entity\Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
      */
     public function deleteAction(Decklist $decklist, EntityManagerInterface $entityManager)
     {
@@ -1010,7 +1011,7 @@ class SocialController extends Controller
      * @param EntityManagerInterface $entityManager
      * @return Response
      *
-     * @ParamConverter("user", class="AppBundle:User", options={"id" = "user_id"})
+     * @ParamConverter("user", class="AppBundle\Entity\User", options={"id" = "user_id"})
      */
     public function profileAction(User $user, EntityManagerInterface $entityManager)
     {
@@ -1053,7 +1054,7 @@ class SocialController extends Controller
      *
      * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      *
-     * @ParamConverter("following", class="AppBundle:User", options={"id" = "user_id"})
+     * @ParamConverter("following", class="AppBundle\Entity\User", options={"id" = "user_id"})
      */
     public function followAction(User $following, Request $request, EntityManagerInterface $entityManager)
     {
@@ -1088,7 +1089,7 @@ class SocialController extends Controller
      *
      * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      *
-     * @ParamConverter("following", class="AppBundle:User", options={"id" = "user_id"})
+     * @ParamConverter("following", class="AppBundle\Entity\User", options={"id" = "user_id"})
      */
     public function unfollowAction(User $following, Request $request, EntityManagerInterface $entityManager)
     {
@@ -1348,9 +1349,9 @@ class SocialController extends Controller
      *
      * @IsGranted("ROLE_MODERATOR")
      *
-     * @ParamConverter("decklist", class="AppBundle:Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
+     * @ParamConverter("decklist", class="AppBundle\Entity\Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
      */
-    public function moderateAction(Decklist $decklist, int $status, int $modflag_id = null, EntityManagerInterface $entityManager, ModerationHelper $moderationHelper)
+    public function moderateAction(Decklist $decklist, int $status, EntityManagerInterface $entityManager, ModerationHelper $moderationHelper, ?int $modflag_id = null)
     {
         $response = new Response();
         $response->setPrivate();
@@ -1367,7 +1368,7 @@ class SocialController extends Controller
      * @param Decklist $decklist
      * @return Response
      *
-     * @ParamConverter("decklist", class="AppBundle:Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
+     * @ParamConverter("decklist", class="AppBundle\Entity\Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
      */
     public function printAndPlayAction(?Decklist $decklist = null)
     {

@@ -2,16 +2,17 @@
 
 namespace AppBundle\Command;
 
+use AppBundle\Entity\Decklist;
 use AppBundle\Service\DecklistManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Question\ConfirmationQuestion;
 
-class CleanupCommand extends ContainerAwareCommand
+class CleanupCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
     private $entityManager;
@@ -71,7 +72,7 @@ class CleanupCommand extends ContainerAwareCommand
 
         $qb = $this->entityManager->createQueryBuilder();
         $qb->select('count(d)')
-            ->from('AppBundle:Decklist', 'd')
+            ->from(Decklist::class, 'd')
             ->where('d.dotw=:dotw');
 
         $totalCount = $qb->getQuery()->setParameters(array_intersect_key($options, array_flip(['dotw'])))->getSingleScalarResult();
