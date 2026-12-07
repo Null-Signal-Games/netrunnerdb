@@ -106,7 +106,7 @@ class ExportController extends Controller
         $complementary_decks = [];
 
         foreach ($all_decks as $deck) {
-            if ($deck['side'] === $side) {
+            if (strtolower($deck['side']) === strtolower($side)) {
                 $deck['identity_image_path'] = $this->getParameter('card_image_url').$entityManager->getRepository(Card::class)->findOneBy(['code' => $deck['identity_code']])->getSmallImagePath();
                 $complementary_decks[] = $deck;
             }
