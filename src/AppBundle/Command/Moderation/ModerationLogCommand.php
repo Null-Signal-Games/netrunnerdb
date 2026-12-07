@@ -36,13 +36,13 @@ class ModerationLogCommand extends ContainerAwareCommand
         $this
             ->setName('app:moderation:log')
             ->setDescription('View the moderation log')
-            ->addArgument('limit', InputArgument::OPTIONAL, "Number of lines to display", 10)
+            ->addArgument('limit', InputArgument::OPTIONAL, "Number of lines to display", '10')
         ;
     }
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        $limit = $input->getArgument('limit');
+        $limit = (int) $input->getArgument('limit');
 
         $moderationList = $this->entityManager->getRepository(Moderation::class)->findBy([], ['dateCreation' => 'DESC'], $limit);
 

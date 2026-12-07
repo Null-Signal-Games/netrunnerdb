@@ -1236,7 +1236,7 @@ class BuilderController extends Controller
         }
         $response = new Response();
         $response->headers->set('Content-Type', 'application/zip');
-        $response->headers->set('Content-Length', filesize($file));
+        $response->headers->set('Content-Length', (string) filesize($file));
         $response->headers->set('Content-Disposition', 'attachment; filename="netrunnerdb.zip"');
         $response->setContent(file_get_contents($file));
         unlink($file);
@@ -1255,7 +1255,7 @@ class BuilderController extends Controller
     public function uploadallAction(Request $request, EntityManagerInterface $entityManager, DeckManager $deckManager)
     {
         // time-consuming task
-        ini_set('max_execution_time', 300);
+        ini_set('max_execution_time', '300');
 
         $uploadedFile = $request->files->get('uparchive');
         if (!isset($uploadedFile)) {
