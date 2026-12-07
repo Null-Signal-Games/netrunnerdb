@@ -462,7 +462,7 @@ class PublicApi20Controller extends AbstractFOSRestController
           return $this->prepareFailedResponse("Date is in the future");
         }
 
-        $qb = $entityManager->createQueryBuilder()->select('d')->from('AppBundle:Decklist', 'd');
+        $qb = $entityManager->createQueryBuilder()->select('d')->from(Decklist::class, 'd');
         $qb->where($qb->expr()->between('d.dateCreation', ':date_from', ':date_to'));
         $qb->setParameter('date_from', $date_from, Type::DATETIME);
         $qb->setParameter('date_to', $date_to, Type::DATETIME);
@@ -633,7 +633,7 @@ class PublicApi20Controller extends AbstractFOSRestController
      *  },
      * )
      *
-     * @ParamConverter("deck", class="AppBundle:Deck", options={"id" = "deck_id"})
+     * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"id" = "deck_id"})
      */
     public function deckByIdAction(Deck $deck, Request $request)
     {
@@ -656,7 +656,7 @@ class PublicApi20Controller extends AbstractFOSRestController
      *  },
      * )
      *
-     * @ParamConverter("deck", class="AppBundle:Deck", options={"mapping": {"deck_uuid": "uuid"}})
+     * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"mapping": {"deck_uuid": "uuid"}})
      */
     public function deckByUuidAction(Deck $deck, Request $request)
     {

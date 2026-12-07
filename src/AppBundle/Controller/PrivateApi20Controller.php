@@ -131,7 +131,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
         if ($includeHistory) {
             $qb = $entityManager->createQueryBuilder();
             $qb->select('h')
-                ->from('AppBundle:Deckchange', 'h')
+                ->from(Deckchange::class, 'h')
                 ->where('h.deck = :deck')
                 ->andWhere('h.saved = :saved')
                 ->orderBy('h.dateCreation', 'DESC')

@@ -2,6 +2,7 @@
 
 namespace AppBundle\Command;
 
+use AppBundle\Entity\Decklist;
 use AppBundle\Service\DecklistManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Helper\ProgressBar;
@@ -71,7 +72,7 @@ class CleanupCommand extends Command
 
         $qb = $this->entityManager->createQueryBuilder();
         $qb->select('count(d)')
-            ->from('AppBundle:Decklist', 'd')
+            ->from(Decklist::class, 'd')
             ->where('d.dotw=:dotw');
 
         $totalCount = $qb->getQuery()->setParameters(array_intersect_key($options, array_flip(['dotw'])))->getSingleScalarResult();

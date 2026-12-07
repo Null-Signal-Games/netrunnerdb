@@ -223,7 +223,7 @@ class ReviewController extends Controller
 
         $pagetitle = "Card Reviews";
 
-        $dql = "SELECT r FROM AppBundle:Review r JOIN r.card c JOIN c.pack p WHERE p.dateRelease IS NOT NULL ORDER BY r.dateCreation DESC";
+        $dql = "SELECT r FROM " . Review::class . " r JOIN r.card c JOIN c.pack p WHERE p.dateRelease IS NOT NULL ORDER BY r.dateCreation DESC";
         $query = $entityManager->createQuery($dql)->setFirstResult($start)->setMaxResults($limit);
 
         $paginator = new Paginator($query, false);
@@ -291,7 +291,7 @@ class ReviewController extends Controller
      * @param EntityManagerInterface $entityManager
      * @return Response
      *
-     * @ParamConverter("user", class="AppBundle:User", options={"id" = "user_id"})
+     * @ParamConverter("user", class="AppBundle\Entity\User", options={"id" = "user_id"})
      */
     public function byauthorAction(User $user, Request $request, EntityManagerInterface $entityManager, int $page = 1)
     {
@@ -307,7 +307,7 @@ class ReviewController extends Controller
 
         $pagetitle = "Card Reviews by " . $user->getUsername();
 
-        $dql = "SELECT r FROM AppBundle:Review r WHERE r.user = :user ORDER BY r.dateCreation DESC";
+        $dql = "SELECT r FROM " . Review::class . " r WHERE r.user = :user ORDER BY r.dateCreation DESC";
         $query = $entityManager->createQuery($dql)->setFirstResult($start)->setMaxResults($limit)->setParameter('user', $user);
 
         $paginator = new Paginator($query, false);

@@ -403,7 +403,7 @@ class ImportStdCommand extends Command
                 try {
                     $this->entityManager->persist($mwl);
                     $this->output->writeln("Wrote MWL with name <info>" . $mwl->getName() . "</info>");
-                    $q = $this->entityManager->createQuery('delete from AppBundle:MwlCard mc where mc.mwl_id = ?1');
+                    $q = $this->entityManager->createQuery('delete from ' . MwlCard::class . ' mc where mc.mwl_id = ?1');
                     $q->setParameter(1, $mwl->getId());
                     $q->execute();
 

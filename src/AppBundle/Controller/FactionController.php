@@ -3,6 +3,7 @@
 namespace AppBundle\Controller;
 
 use AppBundle\Entity\Card;
+use AppBundle\Entity\Decklist;
 use AppBundle\Entity\Faction;
 use AppBundle\Service\CardsData;
 use Doctrine\ORM\EntityManagerInterface;
@@ -47,7 +48,7 @@ class FactionController extends Controller
             foreach (array_values($identitiesGroupsByName) as $identitiesGroup) {
                 $qb = $entityManager->createQueryBuilder();
                 $qb->select('d, (d.nbvotes/(1+DATE_DIFF(CURRENT_TIMESTAMP(),d.dateCreation)/10)) as points')
-                    ->from('AppBundle:Decklist', 'd')
+                    ->from(Decklist::class, 'd')
                     ->where('d.identity in (:identities)')
                     ->setParameter('identities', $identitiesGroup)
                     ->orderBy('points', 'DESC')
