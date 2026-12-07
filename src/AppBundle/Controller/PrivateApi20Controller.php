@@ -210,7 +210,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
         }
 
         $name = filter_var($requestContent['name'], FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
-        $decklist_id = isset($requestContent['decklist_id']) ? filter_var($requestContent['decklist_id'], FILTER_SANITIZE_NUMBER_INT) : null;
+        $decklist_id = isset($requestContent['decklist_id']) ? (int) filter_var($requestContent['decklist_id'], FILTER_SANITIZE_NUMBER_INT) : null;
         $description = isset($requestContent['description']) ? filter_var($requestContent['description'], FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES) : '';
         $tags = isset($requestContent['tags']) ? filter_var($requestContent['tags'], FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES) : '';
         $content = $requestContent['content'];

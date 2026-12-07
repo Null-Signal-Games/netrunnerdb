@@ -41,8 +41,8 @@ class CommentizeCommand extends ContainerAwareCommand
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        $review_orig_id = $input->getArgument('review_orig_id');
-        $review_dest_id = $input->getArgument('review_dest_id');
+        $review_orig_id = (int) $input->getArgument('review_orig_id');
+        $review_dest_id = (int) $input->getArgument('review_dest_id');
         $error = $this->review_to_comment($review_orig_id, $review_dest_id);
         $output->writeln(date('c') . " " . (empty($error) ? "Success" : $error));
 

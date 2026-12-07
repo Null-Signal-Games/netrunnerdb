@@ -799,8 +799,8 @@ class SearchController extends Controller
             $pagesize = $total;
         }
 
-        $pagecount = ceil($total / $pagesize);
-        $pageindex = ceil($current / $pagesize); #1-based
+        $pagecount = (int) ceil($total / $pagesize);
+        $pageindex = (int) ceil($current / $pagesize); #1-based
 
         $first = "";
         if ($pageindex > 2) {
