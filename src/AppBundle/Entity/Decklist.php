@@ -737,7 +737,7 @@ class Decklist implements NormalizableInterface, TimestampableInterface
      * @param Deck|null $parent
      * @return $this
      */
-    public function setParent(Deck $parent = null)
+    public function setParent(?Deck $parent = null)
     {
         $this->parent = $parent;
 
@@ -785,7 +785,7 @@ class Decklist implements NormalizableInterface, TimestampableInterface
      * @param Decklist|null $precedent
      * @return $this
      */
-    public function setPrecedent(Decklist $precedent = null)
+    public function setPrecedent(?Decklist $precedent = null)
     {
         $this->precedent = $precedent;
 
@@ -854,7 +854,7 @@ class Decklist implements NormalizableInterface, TimestampableInterface
      * @param Tournament|null $tournament
      * @return $this
      */
-    public function setTournament(Tournament $tournament = null)
+    public function setTournament(?Tournament $tournament = null)
     {
         $this->tournament = $tournament;
 
@@ -979,7 +979,7 @@ class Decklist implements NormalizableInterface, TimestampableInterface
      * @param Rotation|null $rotation
      * @return $this
      */
-    public function setRotation(Rotation $rotation = null)
+    public function setRotation(?Rotation $rotation = null)
     {
         $this->rotation = $rotation;
 
@@ -998,7 +998,7 @@ class Decklist implements NormalizableInterface, TimestampableInterface
      * @param Mwl|null $mwl
      * @return $this
      */
-    public function setMwl(Mwl $mwl = null)
+    public function setMwl(?Mwl $mwl = null)
     {
         $this->mwl = $mwl;
 

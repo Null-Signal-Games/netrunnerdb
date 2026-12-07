@@ -19,7 +19,7 @@ class HighlightCommand extends ContainerAwareCommand
         $this->entityManager = $entityManager;
     }
 
-    protected function saveHighlight(string $decklist_uuid = null)
+    protected function saveHighlight(?string $decklist_uuid = null)
     {
         $dbh = $this->entityManager->getConnection();
 

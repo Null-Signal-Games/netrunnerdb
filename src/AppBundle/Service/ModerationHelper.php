@@ -64,7 +64,7 @@ class ModerationHelper
      * @param int      $status
      * @param int|null $modflag_id
      */
-    public function changeStatus(User $user, Decklist $decklist, int $status, int $modflag_id = null)
+    public function changeStatus(User $user, Decklist $decklist, int $status, ?int $modflag_id = null)
     {
         $previousStatus = $decklist->getModerationStatus();
 

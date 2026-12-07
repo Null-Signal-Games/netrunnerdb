@@ -421,7 +421,7 @@ class Card implements NormalizableInterface, TimestampableInterface
      * @param string|null $keywords
      * @return $this
      */
-    public function setKeywords(string $keywords = null)
+    public function setKeywords(?string $keywords = null)
     {
         $this->keywords = $keywords;
 
@@ -459,7 +459,7 @@ class Card implements NormalizableInterface, TimestampableInterface
      * @param string|null $text
      * @return $this
      */
-    public function setStrippedText(string $text = null)
+    public function setStrippedText(?string $text = null)
     {
         $this->strippedText = $text;
 
@@ -535,7 +535,7 @@ class Card implements NormalizableInterface, TimestampableInterface
      * @param int|null $cost
      * @return $this
      */
-    public function setCost(int $cost = null)
+    public function setCost(?int $cost = null)
     {
         $this->cost = $cost;
 
@@ -554,7 +554,7 @@ class Card implements NormalizableInterface, TimestampableInterface
      * @param int|null $factionCost
      * @return $this
      */
-    public function setFactionCost(int $factionCost = null)
+    public function setFactionCost(?int $factionCost = null)
     {
         $this->factionCost = $factionCost;
 
@@ -573,7 +573,7 @@ class Card implements NormalizableInterface, TimestampableInterface
      * @param string|null $flavor
      * @return $this
      */
-    public function setFlavor(string $flavor = null)
+    public function setFlavor(?string $flavor = null)
     {
         $this->flavor = $flavor;
 
@@ -611,7 +611,7 @@ class Card implements NormalizableInterface, TimestampableInterface
      * @param int|null $influenceLimit
      * @return $this
      */
-    public function setInfluenceLimit(int $influenceLimit = null)
+    public function setInfluenceLimit(?int $influenceLimit = null)
     {
         $this->influenceLimit = $influenceLimit;
 
@@ -725,7 +725,7 @@ class Card implements NormalizableInterface, TimestampableInterface
      * @param int|null $trashCost
      * @return $this
      */
-    public function setTrashCost(int $trashCost = null)
+    public function setTrashCost(?int $trashCost = null)
     {
         $this->trashCost = $trashCost;
 
@@ -970,7 +970,7 @@ class Card implements NormalizableInterface, TimestampableInterface
      * @param int|null $globalPenalty
      * @return $this
      */
-    public function setGlobalPenalty(int $globalPenalty = null)
+    public function setGlobalPenalty(?int $globalPenalty = null)
     {
         $this->globalPenalty = $globalPenalty;
 
@@ -989,7 +989,7 @@ class Card implements NormalizableInterface, TimestampableInterface
      * @param int|null $universalFactionCost
      * @return $this
      */
-    public function setUniversalFactionCost(int $universalFactionCost = null)
+    public function setUniversalFactionCost(?int $universalFactionCost = null)
     {
         $this->universalFactionCost = $universalFactionCost;
 
@@ -1087,7 +1087,7 @@ class Card implements NormalizableInterface, TimestampableInterface
      * @param string|null $imageUrl
      * @return $this
      */
-    public function setImageUrl(string $imageUrl = null)
+    public function setImageUrl(?string $imageUrl = null)
     {
         $this->imageUrl = $imageUrl;
 

@@ -60,7 +60,7 @@ abstract class AbstractOauthController extends Controller
      * @param string|null $message
      * @return array
      */
-    public function getJsendResponse(string $status, array $data = [], string $message = null): array
+    public function getJsendResponse(string $status, array $data = [], ?string $message = null): array
     {
         $response = [
             "status" => $status,

@@ -272,7 +272,7 @@ class Deck implements NormalizableInterface, TimestampableInterface
      * @param string|null $problem
      * @return $this
      */
-    public function setProblem(string $problem = null)
+    public function setProblem(?string $problem = null)
     {
         $this->problem = $problem;
 
@@ -544,7 +544,7 @@ class Deck implements NormalizableInterface, TimestampableInterface
      * @param Decklist|null $parent
      * @return $this
      */
-    public function setParent(Decklist $parent = null)
+    public function setParent(?Decklist $parent = null)
     {
         $this->parent = $parent;
 
@@ -609,7 +609,7 @@ class Deck implements NormalizableInterface, TimestampableInterface
      * @param Mwl|null $mwl
      * @return $this
      */
-    public function setMwl(Mwl $mwl = null)
+    public function setMwl(?Mwl $mwl = null)
     {
         $this->mwl = $mwl;
 

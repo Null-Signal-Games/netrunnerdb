@@ -209,7 +209,7 @@ class ReviewController extends Controller
      * @param EntityManagerInterface $entityManager
      * @return Response
      */
-    public function listAction(int $page = 1, Request $request, EntityManagerInterface $entityManager)
+    public function listAction(Request $request, EntityManagerInterface $entityManager, int $page = 1)
     {
         $response = new Response();
         $response->setPublic();
@@ -293,7 +293,7 @@ class ReviewController extends Controller
      *
      * @ParamConverter("user", class="AppBundle:User", options={"id" = "user_id"})
      */
-    public function byauthorAction(User $user, int $page = 1, Request $request, EntityManagerInterface $entityManager)
+    public function byauthorAction(User $user, Request $request, EntityManagerInterface $entityManager, int $page = 1)
     {
         $response = new Response();
         $response->setPublic();

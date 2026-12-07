@@ -1350,7 +1350,7 @@ class SocialController extends Controller
      *
      * @ParamConverter("decklist", class="AppBundle:Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
      */
-    public function moderateAction(Decklist $decklist, int $status, int $modflag_id = null, EntityManagerInterface $entityManager, ModerationHelper $moderationHelper)
+    public function moderateAction(Decklist $decklist, int $status, EntityManagerInterface $entityManager, ModerationHelper $moderationHelper, ?int $modflag_id = null)
     {
         $response = new Response();
         $response->setPrivate();

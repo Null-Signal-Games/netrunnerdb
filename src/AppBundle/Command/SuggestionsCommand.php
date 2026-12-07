@@ -17,9 +17,9 @@ class SuggestionsCommand extends ContainerAwareCommand
     /** @var string $publicDir */
     private $publicDir;
 
-    public function __construct(string $name = null, EntityManagerInterface $entityManager, string $publicDir)
+    public function __construct(EntityManagerInterface $entityManager, string $publicDir)
     {
-        parent::__construct($name);
+        parent::__construct();
         $this->entityManager = $entityManager;
         $this->publicDir = $publicDir;
     }

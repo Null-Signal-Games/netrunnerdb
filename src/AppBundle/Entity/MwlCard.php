@@ -77,7 +77,7 @@ class MwlCard implements NormalizableInterface
      * @param integer|null $global_penalty
      * @return MwlCard 
      */
-    public function setGlobalPenalty(int $global_penalty = null)
+    public function setGlobalPenalty(?int $global_penalty = null)
     {
         $this->global_penalty = $global_penalty;
 
@@ -96,7 +96,7 @@ class MwlCard implements NormalizableInterface
      * @param integer|null $universal_faction_cost
      * @return MwlCard
      */
-    public function setUniversalFactionCost(int $universal_faction_cost = null)
+    public function setUniversalFactionCost(?int $universal_faction_cost = null)
     {
         $this->universal_faction_cost = $universal_faction_cost;
 
@@ -115,7 +115,7 @@ class MwlCard implements NormalizableInterface
      * @param bool|null $is_restricted
      * @return MwlCard
      */
-    public function setIsRestricted(bool $is_restricted = null)
+    public function setIsRestricted(?bool $is_restricted = null)
     {
         $this->is_restricted = $is_restricted;
 
@@ -134,7 +134,7 @@ class MwlCard implements NormalizableInterface
      * @param bool|null $is_banned
      * @return MwlCard 
      */
-    public function setIsBanned(bool $is_banned = null)
+    public function setIsBanned(?bool $is_banned = null)
     {
         $this->is_banned = $is_banned;
 

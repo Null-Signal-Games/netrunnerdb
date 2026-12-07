@@ -510,7 +510,7 @@ class DecklistManager
      * @param integer $limit
      * @return array
      */
-    public function find(int $start = 0, int $limit = 30, Request $request, $cardsData)
+    public function find(int $start, int $limit, Request $request, $cardsData)
     {
         $dbh = $this->entityManager->getConnection();
 

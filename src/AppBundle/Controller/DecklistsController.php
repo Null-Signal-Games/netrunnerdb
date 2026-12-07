@@ -28,7 +28,7 @@ class DecklistsController extends Controller
      * @return Response
      * @throws \Doctrine\DBAL\DBALException
      */
-    public function listAction(string $type, int $page = 1, Request $request, EntityManagerInterface $entityManager, DecklistManager $decklistManager, CardsData $cardsData)
+    public function listAction(string $type, Request $request, EntityManagerInterface $entityManager, DecklistManager $decklistManager, CardsData $cardsData, int $page = 1)
     {
         $response = new Response();
         $response->setPublic();
