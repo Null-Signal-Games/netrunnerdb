@@ -33,7 +33,7 @@ class ActivityHelper
 
         // defining date limit
         $dateinf = new \DateTime();
-        $dateinf->sub(new \DateInterval("P${nb_days}D"));
+        $dateinf->sub(new \DateInterval("P{$nb_days}D"));
 
         // DECKLIST_PUBLISH
         $qb = $this->entityManager->createQueryBuilder();
