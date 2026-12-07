@@ -362,8 +362,8 @@ class BuilderController extends Controller
 
             $str = str_replace('\'', '', $str);
             $str = strtr(
-                utf8_decode($str),
-                utf8_decode('ŠŒŽšœžŸ¥µÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýÿō'),
+                mb_convert_encoding($str, 'ISO-8859-1', 'UTF-8'),
+                mb_convert_encoding('ŠŒŽšœžŸ¥µÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýÿō', 'ISO-8859-1', 'UTF-8'),
                 'SOZsozYYuAAAAAAACEEEEIIIIDNOOOOOOUUUUYsaaaaaaaceeeeiiiionoooooouuuuyyo'
             );
             $str = strtolower($str);
