@@ -144,7 +144,7 @@ abstract class SmokeTestCase extends WebTestCase
     }
 
     /**
-     * Verifies a public API 2.0 JSON envelope and returns the decoded payload.
+     * Verifies a public API 2.0 JSON request and returns the JSON payload.
      *
      * @return array<string, mixed>
      */
@@ -248,5 +248,138 @@ abstract class SmokeTestCase extends WebTestCase
             sprintf('Expected HTTP 304 for conditional GET %s', $url)
         );
         $this->assertSame('', (string) $conditionalResponse->getContent());
+    }
+
+    /**
+     * Verifies a private API 2.0 JSON request using a Bearer OAuth token and returns the JSON payload.
+     *
+     * @return array<string, mixed>
+     */
+    protected function assertPrivateApiResponse(
+        string $url,
+        string $token,
+        string $method = 'GET',
+        ?string $body = null,
+        ?int $expectedTotal = null,
+        ?int $minTotal = null
+    ): array {
+        $client = static::createClient();
+        $client->request(
+            $method,
+            $url,
+            [],
+            [],
+            [
+                'HTTP_AUTHORIZATION' => 'Bearer ' . $token,
+                'CONTENT_TYPE' => 'application/json',
+            ],
+            $body
+        );
+        $response = $client->getResponse();
+
+        $this->assertSame(
+            200,
+            $response->getStatusCode(),
+            sprintf('Expected HTTP 200 for %s %s', $method, $url)
+        );
+        $this->assertStringContainsString(
+            'application/json',
+            (string) $response->headers->get('Content-Type'),
+            sprintf('Expected JSON Content-Type for %s %s', $method, $url)
+        );
+        $this->assertStringContainsString(
+            'private',
+            (string) $response->headers->get('Cache-Control'),
+            sprintf('Expected private Cache-Control header for %s %s', $method, $url)
+        );
+
+        $payload = json_decode((string) $response->getContent(), true);
+        $this->assertIsArray($payload, sprintf('Expected JSON object response for %s %s', $method, $url));
+        $this->assertSame('2.0', $payload['version_number'] ?? null);
+        $this->assertTrue($payload['success'] ?? null);
+        $this->assertArrayHasKey('data', $payload);
+        $this->assertIsArray($payload['data']);
+        $this->assertArrayHasKey('total', $payload);
+        $this->assertIsInt($payload['total']);
+        $this->assertSame(count($payload['data']), $payload['total']);
+
+        if ($expectedTotal !== null) {
+            $this->assertSame($expectedTotal, $payload['total']);
+        }
+        if ($minTotal !== null) {
+            $this->assertGreaterThanOrEqual($minTotal, $payload['total']);
+        }
+
+        return $payload;
+    }
+
+    /**
+     * Verifies a private API 2.0 failure payload returned by prepareFailedResponse().
+     */
+    protected function assertPrivateApiFailure(
+        string $url,
+        string $token,
+        string $expectedMessage,
+        string $method = 'POST',
+        ?string $body = null,
+        string $contentType = 'application/json'
+    ): void {
+        $client = static::createClient();
+        $client->request(
+            $method,
+            $url,
+            [],
+            [],
+            [
+                'HTTP_AUTHORIZATION' => 'Bearer ' . $token,
+                'CONTENT_TYPE' => $contentType,
+            ],
+            $body
+        );
+        $response = $client->getResponse();
+
+        $this->assertSame(
+            200,
+            $response->getStatusCode(),
+            sprintf('Expected HTTP 200 for %s %s', $method, $url)
+        );
+        $this->assertStringContainsString(
+            'application/json',
+            (string) $response->headers->get('Content-Type'),
+            sprintf('Expected JSON Content-Type for %s %s', $method, $url)
+        );
+        $this->assertStringContainsString(
+            'private',
+            (string) $response->headers->get('Cache-Control'),
+            sprintf('Expected private Cache-Control header for %s %s', $method, $url)
+        );
+
+        $payload = json_decode((string) $response->getContent(), true);
+        $this->assertIsArray($payload, sprintf('Expected JSON object response for %s %s', $method, $url));
+        $this->assertSame('2.0', $payload['version_number'] ?? null);
+        $this->assertFalse($payload['success'] ?? null);
+        $this->assertSame($expectedMessage, $payload['msg'] ?? null);
+    }
+
+    /**
+     * Verifies a private API endpoint rejects missing, invalid, or expired tokens with HTTP 401.
+     */
+    protected function assertPrivateApiUnauthorized(
+        string $url,
+        string $method = 'GET',
+        ?string $token = null
+    ): void {
+        $client = static::createClient();
+        $server = [];
+        if ($token !== null) {
+            $server['HTTP_AUTHORIZATION'] = 'Bearer ' . $token;
+        }
+        $client->request($method, $url, [], [], $server);
+
+        $this->assertSame(
+            401,
+            $client->getResponse()->getStatusCode(),
+            sprintf('Expected HTTP 401 for %s %s', $method, $url)
+        );
     }
 }
