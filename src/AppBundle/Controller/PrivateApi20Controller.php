@@ -209,10 +209,10 @@ class PrivateApi20Controller extends AbstractFOSRestController
             $deck = new Deck();
         }
 
-        $name = filter_var($requestContent['name'], FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
+        $name = strip_tags((string) ($requestContent['name'] ?? ''));
         $decklist_id = isset($requestContent['decklist_id']) ? (int) filter_var($requestContent['decklist_id'], FILTER_SANITIZE_NUMBER_INT) : null;
-        $description = isset($requestContent['description']) ? filter_var($requestContent['description'], FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES) : '';
-        $tags = isset($requestContent['tags']) ? filter_var($requestContent['tags'], FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES) : '';
+        $description = isset($requestContent['description']) ? strip_tags((string) $requestContent['description']) : '';
+        $tags = isset($requestContent['tags']) ? strip_tags((string) $requestContent['tags']) : '';
         $content = $requestContent['content'];
 
         if (!$name) {
@@ -290,7 +290,7 @@ class PrivateApi20Controller extends AbstractFOSRestController
             }
         }
 
-        $name = isset($requestContent['name']) ? filter_var($requestContent['name'], FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES) : '';
+        $name = isset($requestContent['name']) ? strip_tags((string) $requestContent['name']) : '';
         if (empty($name)) {
             $name = $deck->getName();
         }

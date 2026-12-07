@@ -49,7 +49,7 @@ class DefaultController extends Controller
     {
         $user = $this->getUser();
 
-        $username = filter_var($request->get('username'), FILTER_SANITIZE_STRING);
+        $username = strip_tags((string) $request->get('username'));
         if ($username !== $user->getUsername()) {
             $user_existing = $entityManager->getRepository(User::class)->findOneBy(['username' => $username]);
 
@@ -62,13 +62,13 @@ class DefaultController extends Controller
             $user->setUsername($username);
         }
 
-        $email = filter_var($request->get('email'), FILTER_SANITIZE_STRING);
+        $email = strip_tags((string) $request->get('email'));
         if ($email !== $user->getEmail()) {
             $user->setEmail($email);
         }
 
-        $resume = filter_var($request->get('resume'), FILTER_SANITIZE_STRING);
-        $faction_code = filter_var($request->get('user_faction_code'), FILTER_SANITIZE_STRING);
+        $resume = strip_tags((string) $request->get('resume'));
+        $faction_code = strip_tags((string) $request->get('user_faction_code'));
         $notifAuthor = $request->get('notif_author') ? true : false;
         $notifCommenter = $request->get('notif_commenter') ? true : false;
         $notifMention = $request->get('notif_mention') ? true : false;

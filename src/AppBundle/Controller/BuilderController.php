@@ -198,7 +198,7 @@ class BuilderController extends Controller
      */
     public function fileimportAction(Request $request, EntityManagerInterface $entityManager)
     {
-        $filetype = filter_var($request->get('type'), FILTER_SANITIZE_STRING);
+        $filetype = strip_tags((string) $request->get('type'));
         $uploadedFile = $request->files->get('upfile');
         if (!isset($uploadedFile)) {
             return new Response('No file');
@@ -680,10 +680,10 @@ class BuilderController extends Controller
         if (!count($content)) {
             return new Response('Cannot import empty deck');
         }
-        $name = filter_var($request->get('name'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES);
+        $name = strip_tags((string) $request->get('name'));
         $decklist_id = intval(filter_var($request->get('decklist_id'), FILTER_SANITIZE_NUMBER_INT));
         $description = $textProcessor->purify(trim($request->get('description')));
-        $tags = explode(',', filter_var($request->get('tags'), FILTER_SANITIZE_STRING, FILTER_FLAG_NO_ENCODE_QUOTES));
+        $tags = explode(',', strip_tags((string) $request->get('tags')));
         $mwl_code = $request->get('format_casual') ? null : $request->get('mwl_code');
 
         $deckManager->saveDeck($this->getUser(), $deck, $decklist_id, $name, $description, $tags, $mwl_code, $content, $source_deck ? $source_deck : null);

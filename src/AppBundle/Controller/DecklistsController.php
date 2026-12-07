@@ -242,9 +242,9 @@ class DecklistsController extends Controller
         $dbh = $entityManager->getConnection();
 
         $cards_code = $request->query->get('cards');
-        $faction_code = str_replace('-', '_', strtolower(filter_var($request->query->get('faction'), FILTER_SANITIZE_STRING)));
-        $author_name = filter_var($request->query->get('author'), FILTER_SANITIZE_STRING);
-        $decklist_title = filter_var($request->query->get('title'), FILTER_SANITIZE_STRING);
+        $faction_code = str_replace('-', '_', strtolower(strip_tags((string) $request->query->get('faction'))));
+        $author_name = strip_tags((string) $request->query->get('author'));
+        $decklist_title = strip_tags((string) $request->query->get('title'));
         $sort = $request->query->get('sort');
         $packs = $request->query->get('packs');
         $mwl_code = $request->query->get('mwl_code');
