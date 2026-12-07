@@ -823,10 +823,10 @@ class User extends BaseUser
     }
 
     /**
-     * @param array $introductions
+     * @param array|null $introductions
      * @return User
      */
-    public function setIntroductions(array $introductions)
+    public function setIntroductions(?array $introductions)
     {
         $this->introductions = $introductions;
 
