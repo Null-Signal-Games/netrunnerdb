@@ -4,6 +4,7 @@ namespace Tests\AppBundle\DataFixtures;
 
 use AppBundle\Entity\Card;
 use AppBundle\Entity\Deck;
+use AppBundle\Entity\Deckchange;
 use AppBundle\Entity\Deckslot;
 use AppBundle\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -162,6 +163,14 @@ class DeckFixtures extends Fixture implements DependentFixtureInterface
                 }
 
                 $manager->persist($deck);
+
+                if ($def['id'] === self::SHARED_RUNNER_DECK_ID) {
+                    $change = new Deckchange();
+                    $change->setDeck($deck);
+                    $change->setVariation('[{"01050":1},{}]');
+                    $change->setSaved(true);
+                    $manager->persist($change);
+                }
 
                 if ($def['reference'] !== null) {
                     $this->addReference($def['reference'], $deck);
