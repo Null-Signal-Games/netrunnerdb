@@ -43,7 +43,7 @@ class UserFixtures extends Fixture
         $users = [
             self::USER_PLURAL => [
                 'id' => self::ID_PLURAL,
-                'roles' => ['ROLE_ADMIN', 'ROLE_MODERATOR', 'ROLE_GURU'],
+                'roles' => ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_MODERATOR', 'ROLE_GURU'],
                 'faction' => 'shaper',
                 'shareDecks' => true,
                 'donation' => 100,

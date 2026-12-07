@@ -19,11 +19,13 @@ class DeckFixtures extends Fixture implements DependentFixtureInterface
     public const SHARED_CORP_DECK_ID = 2;
     public const PRIVATE_RUNNER_DECK_ID = 3;
     public const SHARED_PLURAL_CORP_DECK_ID = 4;
+    public const LEGAL_RUNNER_DECK_ID = 5;
 
     public const SHARED_RUNNER_DECK_UUID = '11111111-1111-4111-8111-111111111111';
     public const SHARED_CORP_DECK_UUID = '22222222-2222-4222-8222-222222222222';
     public const PRIVATE_RUNNER_DECK_UUID = '33333333-3333-4333-8333-333333333333';
     public const SHARED_PLURAL_CORP_DECK_UUID = '44444444-4444-4444-8444-444444444444';
+    public const LEGAL_RUNNER_DECK_UUID = '55555555-5555-4555-8555-555555555555';
     public const REF_SHARED_RUNNER_DECK = 'deck-shared-runner';
     public const REF_SHARED_CORP_DECK = 'deck-shared-corp';
 
@@ -95,6 +97,37 @@ class DeckFixtures extends Fixture implements DependentFixtureInterface
                 'agendaPoints' => 6,
                 'tags' => 'haas-bioroid',
                 'description' => 'Shared corp deck owned by plural for tournament export tests.',
+            ],
+            [
+                'id' => self::LEGAL_RUNNER_DECK_ID,
+                'uuid' => self::LEGAL_RUNNER_DECK_UUID,
+                'reference' => null,
+                'user' => UserFixtures::USER_PLURAL,
+                'name' => 'Plural Legal Noise Deck',
+                'identity' => '01001',
+                'slots' => [
+                    '01001' => 1,
+                    '01002' => 3,
+                    '01003' => 3,
+                    '01004' => 3,
+                    '01005' => 3,
+                    '01006' => 3,
+                    '01007' => 3,
+                    '01008' => 3,
+                    '01009' => 3,
+                    '01010' => 3,
+                    '01011' => 3,
+                    '01012' => 3,
+                    '01013' => 3,
+                    '01014' => 3,
+                    '01015' => 3,
+                    '01016' => 3,
+                ],
+                'deckSize' => 45,
+                'influenceSpent' => 0,
+                'agendaPoints' => null,
+                'tags' => 'anarch',
+                'description' => 'Legal 45-card runner deck owned by plural for publish tests.',
             ],
         ];
 
