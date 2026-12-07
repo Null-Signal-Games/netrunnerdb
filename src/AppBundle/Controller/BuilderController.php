@@ -373,7 +373,7 @@ class BuilderController extends Controller
 
         $url = $request->request->get('urlmeteor');
         $matches = [];
-        if (!preg_match('~http://netrunner.meteor.com/users/([^/]+)~', $url, $matches)) {
+        if (!is_string($url) || !preg_match('~http://netrunner.meteor.com/users/([^/]+)~', $url, $matches)) {
             $this->addFlash('error', "Wrong URL. Please go to \"Your decks\" on Meteor DeckManager and copy the content of the address bar into the required field.");
 
             return $this->redirect($this->generateUrl('decks_list'));

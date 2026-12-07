@@ -896,6 +896,7 @@ class SocialController extends Controller
         $tournament = $entityManager->getRepository(Tournament::class)->find($tournament_id);
 
         $derived_from = $request->request->get('derived');
+        $derived_from = is_scalar($derived_from) ? (string) $derived_from : '';
         $matches = [];
         if (preg_match('/^(\d+)$/', $derived_from, $matches)) {
         } elseif (preg_match('/decklist\/(\d+)\//', $derived_from, $matches)) {
