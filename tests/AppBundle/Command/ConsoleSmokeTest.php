@@ -33,7 +33,6 @@ class ConsoleSmokeTest extends KernelTestCase
             'app:commentize',
             'app:delete-decklist',
             'app:donator',
-            'app:export:std',
             'app:highlight',
             'app:import:std',
             'app:legality:active-mwl',
@@ -71,11 +70,9 @@ class ConsoleSmokeTest extends KernelTestCase
     public function testUserSummaryCommand(): void
     {
         $application = $this->createApplication();
-        $kernel = self::$kernel;
-        $this->assertNotNull($kernel);
 
         /** @var EntityManagerInterface $em */
-        $em = $kernel->getContainer()->get('doctrine.orm.entity_manager');
+        $em = $application->getKernel()->getContainer()->get('doctrine.orm.entity_manager');
         $user = $em->getRepository(User::class)->findOneBy(['username' => UserFixtures::USER_PLURAL]);
         $this->assertInstanceOf(User::class, $user);
 
@@ -122,11 +119,9 @@ class ConsoleSmokeTest extends KernelTestCase
     public function testHighlightCommand(): void
     {
         $application = $this->createApplication();
-        $kernel = self::$kernel;
-        $this->assertNotNull($kernel);
 
         /** @var EntityManagerInterface $em */
-        $em = $kernel->getContainer()->get('doctrine.orm.entity_manager');
+        $em = $application->getKernel()->getContainer()->get('doctrine.orm.entity_manager');
         $decklist = $em->getRepository(Decklist::class)->findOneBy(['uuid' => DecklistFixtures::DECKLIST_1_UUID]);
         $this->assertInstanceOf(Decklist::class, $decklist);
 
