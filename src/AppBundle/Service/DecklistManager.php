@@ -520,9 +520,9 @@ class DecklistManager
         if (!is_array($cards_code)) {
             $cards_code = [];
         }
-        $faction_code = strip_tags((string) $request->query->get('faction'));
-        $author_name = strip_tags((string) $request->query->get('author'));
-        $decklist_title = strip_tags((string) $request->query->get('title'));
+        $faction_code = TextProcessor::sanitizeString($request->query->get('faction'));
+        $author_name = TextProcessor::sanitizeString($request->query->get('author'));
+        $decklist_title = TextProcessor::sanitizeString($request->query->get('title'));
         $sort = $request->query->get('sort');
         $packs = $request->query->get('packs');
         $mwl_code = $request->query->get('mwl_code');

@@ -8,6 +8,7 @@ use AppBundle\Entity\Rotation;
 use AppBundle\Service\CardsData;
 use AppBundle\Service\DecklistManager;
 use AppBundle\Service\DiffService;
+use AppBundle\Service\TextProcessor;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\Controller;
@@ -242,9 +243,9 @@ class DecklistsController extends Controller
         $dbh = $entityManager->getConnection();
 
         $cards_code = $request->query->get('cards');
-        $faction_code = str_replace('-', '_', strtolower(strip_tags((string) $request->query->get('faction'))));
-        $author_name = strip_tags((string) $request->query->get('author'));
-        $decklist_title = strip_tags((string) $request->query->get('title'));
+        $faction_code = str_replace('-', '_', strtolower(TextProcessor::sanitizeString($request->query->get('faction'))));
+        $author_name = TextProcessor::sanitizeString($request->query->get('author'));
+        $decklist_title = TextProcessor::sanitizeString($request->query->get('title'));
         $sort = $request->query->get('sort');
         $packs = $request->query->get('packs');
         $mwl_code = $request->query->get('mwl_code');

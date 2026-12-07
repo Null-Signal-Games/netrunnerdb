@@ -122,7 +122,7 @@ class SocialController extends Controller
         $new_content = json_encode($deck->getContent());
         $new_signature = md5($new_content);
 
-        $name = substr(strip_tags((string) $request->request->get('name')), 0, 60);
+        $name = substr(TextProcessor::sanitizeString($request->request->get('name')), 0, 60);
         if (empty($name)) {
             $name = "Untitled";
         }
@@ -883,7 +883,7 @@ class SocialController extends Controller
             throw $this->createAccessDeniedException();
         }
 
-        $name = trim(strip_tags((string) $request->request->get('name')));
+        $name = trim(TextProcessor::sanitizeString($request->request->get('name')));
         $name = substr($name, 0, 60);
         if (empty($name)) {
             $name = "Untitled";

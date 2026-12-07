@@ -61,4 +61,16 @@ class TextProcessor
     {
         return preg_replace('/<img src=/', '<img data-src=', $string);
     }
+
+    /**
+     * Strips HTML tags from scalar input and returns an empty string for non-scalar values.
+     * This encapsulates and formalizes some error handling that was a bit all over the place before.
+     *
+     * @param mixed $value
+     * @return string
+     */
+    public static function sanitizeString($value): string
+    {
+        return is_scalar($value) ? strip_tags((string) $value) : '';
+    }
 }

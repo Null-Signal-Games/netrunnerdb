@@ -9,6 +9,7 @@ use AppBundle\Entity\Pack;
 use AppBundle\Entity\Rotation;
 use AppBundle\Entity\User;
 use AppBundle\Service\CardsData;
+use AppBundle\Service\TextProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
 use Symfony\Component\HttpFoundation\Response;
@@ -49,7 +50,7 @@ class DefaultController extends Controller
     {
         $user = $this->getUser();
 
-        $username = strip_tags((string) $request->get('username'));
+        $username = TextProcessor::sanitizeString($request->get('username'));
         if ($username !== $user->getUsername()) {
             $user_existing = $entityManager->getRepository(User::class)->findOneBy(['username' => $username]);
 
@@ -62,13 +63,13 @@ class DefaultController extends Controller
             $user->setUsername($username);
         }
 
-        $email = strip_tags((string) $request->get('email'));
+        $email = TextProcessor::sanitizeString($request->get('email'));
         if ($email !== $user->getEmail()) {
             $user->setEmail($email);
         }
 
-        $resume = strip_tags((string) $request->get('resume'));
-        $faction_code = strip_tags((string) $request->get('user_faction_code'));
+        $resume = TextProcessor::sanitizeString($request->get('resume'));
+        $faction_code = TextProcessor::sanitizeString($request->get('user_faction_code'));
         $notifAuthor = $request->get('notif_author') ? true : false;
         $notifCommenter = $request->get('notif_commenter') ? true : false;
         $notifMention = $request->get('notif_mention') ? true : false;
