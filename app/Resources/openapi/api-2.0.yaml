@@ -1,0 +1,505 @@
+openapi: '3.0.3'
+info:
+  title: NetrunnerDB API 2.0
+  version: '2.0'
+  description: |
+    Legacy HTTP API for NetrunnerDB cards, packs, cycles, decklists, decks, MWL, reviews, and rulings.
+    
+    See the [API Overview](/api/2.0/doc) for OAuth2 registration, HTTP caching, and CORS details.
+    
+    See <a href="https://api.netrunnerdb.com/">https://api.netrunnerdb.com</a> for the newer v3 API documentation.
+
+    For private endpoints, click the Authorize button or the padlock icon to add an Oauth token.
+servers:
+  # Allows the UI to use the current host. Admittedly it looks a little weird, but i'm gonna roll with it.
+  - url: /
+tags:
+  - name: Account
+  - name: Card
+  - name: Cycle
+  - name: Deck
+  - name: Decklist
+  - name: Faction
+  - name: MWL
+  - name: Pack
+  - name: Prebuilt
+  - name: Reviews
+  - name: Rulings
+  - name: Side
+  - name: Type
+components:
+  securitySchemes:
+    oauth2Bearer:
+      type: http
+      scheme: bearer
+      description: OAuth2 access token required for private `/api/2.0/private/*` endpoints.
+  schemas:
+    ApiResponse:
+      type: object
+      required:
+        - data
+        - total
+        - success
+        - version_number
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        total:
+          type: integer
+        success:
+          type: boolean
+        version_number:
+          type: string
+          example: '2.0'
+        last_updated:
+          type: string
+          format: date-time
+          nullable: true
+    ApiErrorResponse:
+      type: object
+      required:
+        - version_number
+        - success
+        - msg
+      properties:
+        version_number:
+          type: string
+          example: '2.0'
+        success:
+          type: boolean
+          example: false
+        msg:
+          type: string
+  responses:
+    SuccessResponse:
+      description: Successful JSON response
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+    ErrorResponse:
+      description: Error JSON response
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+paths:
+  /api/2.0/public/type/{type_code}:
+    get:
+      tags:
+        - Type
+      summary: Get one type
+      operationId: getPublicType
+      parameters:
+        - name: type_code
+          in: path
+          required: true
+          description: Type code
+          schema:
+            type: string
+            pattern: '^[\w-]+$'
+            example: agenda
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/types:
+    get:
+      tags:
+        - Type
+      summary: Get all the types
+      operationId: getPublicTypes
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/side/{side_code}:
+    get:
+      tags:
+        - Side
+      summary: Get one side
+      operationId: getPublicSide
+      parameters:
+        - name: side_code
+          in: path
+          required: true
+          description: Side code
+          schema:
+            type: string
+            pattern: '^[\w-]+$'
+            example: runner
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/sides:
+    get:
+      tags:
+        - Side
+      summary: Get all the sides
+      operationId: getPublicSides
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/faction/{faction_code}:
+    get:
+      tags:
+        - Faction
+      summary: Get one faction
+      operationId: getPublicFaction
+      parameters:
+        - name: faction_code
+          in: path
+          required: true
+          description: Faction code
+          schema:
+            type: string
+            pattern: '^[\w-]+$'
+            example: shaper
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/factions:
+    get:
+      tags:
+        - Faction
+      summary: Get all the factions
+      operationId: getPublicFactions
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/cycle/{cycle_code}:
+    get:
+      tags:
+        - Cycle
+      summary: Get one cycle
+      operationId: getPublicCycle
+      parameters:
+        - name: cycle_code
+          in: path
+          required: true
+          description: Cycle code
+          schema:
+            type: string
+            pattern: '^[\w-]+$'
+            example: core
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/cycles:
+    get:
+      tags:
+        - Cycle
+      summary: Get all the cycles
+      operationId: getPublicCycles
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/pack/{pack_code}:
+    get:
+      tags:
+        - Pack
+      summary: Get one pack
+      operationId: getPublicPack
+      parameters:
+        - name: pack_code
+          in: path
+          required: true
+          description: Pack code
+          schema:
+            type: string
+            pattern: '^\w+$'
+            example: core
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/packs:
+    get:
+      tags:
+        - Pack
+      summary: Get all the packs
+      operationId: getPublicPacks
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/card/{card_code}:
+    get:
+      tags:
+        - Card
+      summary: Get one card
+      operationId: getPublicCard
+      parameters:
+        - name: card_code
+          in: path
+          required: true
+          description: Five-digit card code
+          schema:
+            type: string
+            pattern: '^\d{5}$'
+            example: '01001'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/cards:
+    get:
+      tags:
+        - Card
+      summary: Get all the cards
+      operationId: getPublicCards
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/decklist/{decklist_id}:
+    get:
+      tags:
+        - Decklist
+      summary: Get one (published) decklist
+      operationId: getPublicDecklist
+      parameters:
+        - name: decklist_id
+          in: path
+          required: true
+          description: Published decklist numeric ID or UUID
+          schema:
+            type: string
+            example: '1'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/decklists/by_date/{date}:
+    get:
+      tags:
+        - Decklist
+      summary: Get all the (published) decklists for a date
+      operationId: getPublicDecklistsByDate
+      parameters:
+        - name: date
+          in: path
+          required: true
+          description: Publication date in YYYY-MM-DD format
+          schema:
+            type: string
+            format: date
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+            example: '2024-01-01'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/decklist/{decklist_id}/comments:
+    get:
+      tags:
+        - Decklist
+      summary: Get all comments for a published decklist
+      operationId: getPublicDecklistComments
+      parameters:
+        - name: decklist_id
+          in: path
+          required: true
+          description: Published decklist numeric ID or UUID
+          schema:
+            type: string
+            example: '1'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/decklists/legality/by_date/{date}:
+    get:
+      tags:
+        - Decklist
+      summary: Get all (published) decklist UUIDs with their MWL legalities for a date
+      operationId: getPublicDecklistsLegalityByDate
+      parameters:
+        - name: date
+          in: path
+          required: true
+          description: Publication date in YYYY-MM-DD format
+          schema:
+            type: string
+            format: date
+            pattern: '^\d{4}-\d{2}-\d{2}$'
+            example: '2024-01-01'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/deck/{deck_id}:
+    get:
+      tags:
+        - Deck
+      summary: Get one (private, shared) deck
+      operationId: getPublicDeck
+      parameters:
+        - name: deck_id
+          in: path
+          required: true
+          description: Shared deck numeric ID or UUID
+          schema:
+            type: string
+            example: '1'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/prebuilts:
+    get:
+      tags:
+        - Prebuilt
+      summary: Get all the prebuilts
+      operationId: getPublicPrebuilts
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/mwl:
+    get:
+      tags:
+        - MWL
+      summary: Get all the mwl data
+      operationId: getPublicMwl
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/reviews:
+    get:
+      tags:
+        - Reviews
+      summary: Get all the reviews data by card title.
+      operationId: getPublicReviews
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/public/rulings:
+    get:
+      tags:
+        - Rulings
+      summary: Get all the ruling data by card title.
+      operationId: getPublicRulings
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/private/decks:
+    get:
+      tags:
+        - Deck
+      summary: Get all (private) decks of authenticated user
+      operationId: getPrivateDecks
+      security:
+        - oauth2Bearer: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/private/deck/{deck_id}:
+    get:
+      tags:
+        - Deck
+      summary: Get one (private) deck of authenticated user
+      operationId: getPrivateDeck
+      security:
+        - oauth2Bearer: []
+      parameters:
+        - name: deck_id
+          in: path
+          required: true
+          description: Private deck numeric ID or UUID
+          schema:
+            type: string
+            example: '1'
+        - name: include_history
+          in: query
+          required: false
+          description: truthy value (eg '1') to include the deck changes
+          schema:
+            type: boolean
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/private/deck/save:
+    post:
+      tags:
+        - Deck
+      summary: Save one (private) deck of authenticated user
+      operationId: savePrivateDeck
+      security:
+        - oauth2Bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - deck_id
+                - name
+                - content
+              properties:
+                deck_id:
+                  type: integer
+                  description: ID (0 to create a new deck)
+                name:
+                  type: string
+                  description: Name
+                content:
+                  type: object
+                  description: Map of card codes to integer quantities
+                  additionalProperties:
+                    type: integer
+                description:
+                  type: string
+                  description: Description of the deck in Markdown
+                tags:
+                  type: string
+                  description: Space- or comma-separated list of tags
+                decklist_id:
+                  type: integer
+                  description: ID of the parent decklist
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/private/deck/publish:
+    post:
+      tags:
+        - Deck
+      summary: Publish one (private) deck of authenticated user
+      operationId: publishPrivateDeck
+      security:
+        - oauth2Bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - deck_id
+              properties:
+                deck_id:
+                  type: integer
+                  description: ID
+                name:
+                  type: string
+                  description: Name. Taken from the deck if absent/empty
+                description:
+                  type: string
+                  description: Description in Markdown. Taken from the deck if absent/empty
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/private/decklists:
+    get:
+      tags:
+        - Decklist
+      summary: Get all (published) decklists created by authenticated user
+      operationId: getPrivateDecklists
+      security:
+        - oauth2Bearer: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/2.0/private/account/info:
+    get:
+      tags:
+        - Account
+      summary: Get the account info of authenticated user
+      operationId: getPrivateAccountInfo
+      security:
+        - oauth2Bearer: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'

@@ -596,6 +596,18 @@ api_doc:
     defaults:
         _controller: AppBundle:ApiDoc:doc
 
+api_doc_swagger:
+    path: /api/doc
+    methods: [GET]
+    defaults:
+        _controller: AppBundle:ApiDoc:swagger
+
+api_doc_openapi:
+    path: /api/2.0/openapi.yaml
+    methods: [GET]
+    defaults:
+        _controller: AppBundle:ApiDoc:openapi
+
 api_public_card:
     path: /api/2.0/public/card/{card_code}
     methods: [GET]

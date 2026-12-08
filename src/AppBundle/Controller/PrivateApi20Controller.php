@@ -14,7 +14,6 @@ use AppBundle\Service\RotationService;
 use AppBundle\Service\TextProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use FOS\RestBundle\Controller\AbstractFOSRestController;
-use Nelmio\ApiDocBundle\Annotation\ApiDoc;
 use Ramsey\Uuid\Uuid;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -63,15 +62,6 @@ class PrivateApi20Controller extends AbstractFOSRestController
 
     /**
      * Get one deck by ID
-     *
-     * @ApiDoc(
-     *  section="Deck",
-     *  resource=true,
-     *  description="Get one (private) deck of authenticated user",
-     *  parameters={
-     *    {"name"="include_history", "dataType"="boolean", "required"=false, "description"="truthy value (eg '1') to include the deck changes"},
-     *  }
-     * )
      */
     public function loadDeckByIdAction(int $deck_id, Request $request, EntityManagerInterface $entityManager)
     {
@@ -90,15 +80,6 @@ class PrivateApi20Controller extends AbstractFOSRestController
 
     /**
      * Get one deck by UUID
-     *
-     * @ApiDoc(
-     *  section="Deck",
-     *  resource=true,
-     *  description="Get one (private) deck of authenticated user",
-     *  parameters={
-     *    {"name"="include_history", "dataType"="boolean", "required"=false, "description"="truthy value (eg '1') to include the deck changes"},
-     *  }
-     * )
      */
     public function loadDeckByUuidAction(string $deck_uuid, Request $request, EntityManagerInterface $entityManager)
     {
@@ -163,19 +144,6 @@ class PrivateApi20Controller extends AbstractFOSRestController
     /**
      * Save one deck
      *
-     * @ApiDoc(
-     *  section="Deck",
-     *  resource=true,
-     *  description="Save one (private) deck of authenticated user",
-     *  parameters={
-     *    {"name"="deck_id", "dataType"="integer", "required"=true, "description"="ID"},
-     *    {"name"="name", "dataType"="string", "required"=true, "description"="Name"},
-     *    {"name"="description", "dataType"="string", "required"=false, "description"="Description of the deck in Markdown"},
-     *    {"name"="tags", "dataType"="string", "required"=true, "description"="Comma-separated list of tags"},
-     *    {"name"="decklist_id", "dataType"="integer", "required"=false, "description"="ID of the parent decklist"}
-     *  },
-     * )
-     *
      * @IsGranted("IS_AUTHENTICATED_FULLY")
      */
     public function saveDeckAction(Request $request, EntityManagerInterface $entityManager, DeckManager $deckManager)
@@ -238,17 +206,6 @@ class PrivateApi20Controller extends AbstractFOSRestController
 
     /**
      * Publish one deck
-     *
-     * @ApiDoc(
-     *  section="Deck",
-     *  resource=true,
-     *  description="Publish one (private) deck of authenticated user",
-     *  parameters={
-     *    {"name"="deck_id", "dataType"="integer", "required"=true, "description"="ID"},
-     *    {"name"="name", "dataType"="string", "required"=false, "description"="Name. Taken from the deck is absent/empty"},
-     *    {"name"="description", "dataType"="string", "required"=false, "description"="Description in Markdown. Taken from the deck if absent/empty"}
-     *  },
-     * )
      */
     public function publishDeckAction(Request $request, EntityManagerInterface $entityManager, Judge $judge, TextProcessor $textProcessor, RotationService $rotationService)
     {
@@ -348,14 +305,6 @@ class PrivateApi20Controller extends AbstractFOSRestController
 
     /**
      * Get all decks
-     *
-     * @ApiDoc(
-     *  section="Deck",
-     *  resource=true,
-     *  description="Get all (private) decks of authenticated user",
-     *  parameters={
-     *  },
-     * )
      */
     public function decksAction(EntityManagerInterface $entityManager)
     {
@@ -373,14 +322,6 @@ class PrivateApi20Controller extends AbstractFOSRestController
 
     /**
      * Get all decklists
-     *
-     * @ApiDoc(
-     *  section="Decklist",
-     *  resource=true,
-     *  description="Get all (published) decklists created by authenticated user",
-     *  parameters={
-     *  },
-     * )
      */
     public function decklistsAction(EntityManagerInterface $entityManager)
     {
@@ -398,14 +339,6 @@ class PrivateApi20Controller extends AbstractFOSRestController
 
     /**
      * Get account info
-     *
-     * @ApiDoc(
-     *  section="Account",
-     *  resource=true,
-     *  description="Get the account info of authenticated user",
-     *  parameters={
-     *  },
-     * )
      */
     public function accountInfoAction()
     {

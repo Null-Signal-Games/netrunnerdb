@@ -115,8 +115,3 @@ fos_rest:
 sensio_framework_extra:
     router:
         annotations: false
-
-nelmio_api_doc:
-    sandbox:
-        request_format:
-              method: accept_header
