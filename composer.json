@@ -28,7 +28,6 @@
         "friendsofsymfony/jsrouting-bundle": "^2.1",
         "friendsofsymfony/oauth-server-bundle": "^1.5",
         "friendsofsymfony/rest-bundle": "^2.3",
-        "friendsofsymfony/user-bundle": "^2.0",
         "guzzlehttp/guzzle": "^7",
         "incenteev/composer-parameter-handler": "^2.0",
         "jms/serializer-bundle": "^2.3",

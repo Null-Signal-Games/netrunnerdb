@@ -86,22 +86,6 @@ swiftmailer:
     password: '%mailer_password%'
     spool: { type: memory }
 
-fos_user:
-    db_driver: orm # other valid values are 'mongodb', 'couchdb' and 'propel'
-    firewall_name: main
-    user_class: AppBundle\Entity\User
-    from_email:
-        address:        '%email_sender_address%'
-        sender_name:    '%email_sender_name%'
-    registration:
-        confirmation:
-            enabled:    false # change to true for required email confirmation
-            template:   FOSUserBundle:Registration:email.txt.twig
-    resetting:
-        token_ttl: 86400
-        email:
-            template:   FOSUserBundle:Resetting:email.txt.twig
-
 fos_oauth_server:
     db_driver: orm
     client_class:        AppBundle\Entity\Client
