@@ -50,7 +50,11 @@ done
 echo "→ Running doctrine:schema:update --force ..."
 php bin/console doctrine:schema:update --force
 
-# ── 5. Import card data (from the sibling netrunner-cards-json repo) ──────────
+# -- 5. Create default local dev v2.0 API oauth client.
+echo "→ Creating local dev oauth client ..."
+php bin/console doctrine:query:sql "$(cat "${NRDB}/docker/seed-dev-oauth-client.sql")"
+
+# ── 6. Import card data (from the sibling netrunner-cards-json repo) ──────────
 CARDS_DIR="/var/www/html/netrunner-cards-json"
 if [ -d "${CARDS_DIR}" ]; then
     echo "→ Importing card data from ${CARDS_DIR} ..."
@@ -63,7 +67,7 @@ else
     echo "    php bin/console app:import:std -f ${CARDS_DIR}"
 fi
 
-# ── 6. Fix permissions ────────────────────────────────────────────────────────
+# ── 7. Fix permissions ────────────────────────────────────────────────────────
 echo "→ Fixing permissions on var/ ..."
 chown -R www-data:www-data "${NRDB}/var" || true
 
