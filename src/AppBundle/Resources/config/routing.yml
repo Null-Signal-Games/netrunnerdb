@@ -967,10 +967,6 @@ claims:
     resource: "@AppBundle/Controller/ClaimsController.php"
     type:     annotation
 
-oauth:
-    resource: "@AppBundle/Controller/OauthController.php"
-    type:     annotation
-
 user_migration_get:
     path: /user_migration/{username}
     methods: [GET]
