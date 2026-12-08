@@ -3,10 +3,11 @@
 namespace Tests\AppBundle\DataFixtures;
 
 use AppBundle\Entity\User;
+use AppBundle\Security\UserProvider;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\Persistence\ObjectManager;
-use FOS\UserBundle\Model\UserManagerInterface;
+use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
 
 class UserFixtures extends Fixture
 {
@@ -31,11 +32,11 @@ class UserFixtures extends Fixture
     public const USER_STWYDE = 'stwyde';
     public const REFERENCE_PREFIX = 'user-';
 
-    private UserManagerInterface $userManager;
+    private UserPasswordEncoderInterface $passwordEncoder;
 
-    public function __construct(UserManagerInterface $userManager)
+    public function __construct(UserPasswordEncoderInterface $passwordEncoder)
     {
-        $this->userManager = $userManager;
+        $this->passwordEncoder = $passwordEncoder;
     }
 
     public function load(ObjectManager $manager): void
@@ -109,15 +110,20 @@ class UserFixtures extends Fixture
 
         $creation = new \DateTime('2025-01-01 00:00:00');
 
-        $this->withAssignedIds($manager, User::class, function (ClassMetadata $metadata) use ($users, $creation): void {
+        $this->withAssignedIds($manager, User::class, function (ClassMetadata $metadata) use ($manager, $users, $creation): void {
             foreach ($users as $username => $config) {
-                /** @var User $user */
-                $user = $this->userManager->createUser();
+                $email = $username . '@example.org';
+                $salt = rtrim(str_replace('+', '.', base64_encode(random_bytes(32))), '=');
+
+                $user = new User();
                 $metadata->setIdentifierValues($user, ['id' => $config['id']]);
                 $user->setUsername($username);
-                $user->setEmail($username . '@example.org');
-                $user->setPlainPassword('password');
+                $user->setUsernameCanonical(UserProvider::canonicalize($username));
+                $user->setEmail($email);
+                $user->setEmailCanonical(UserProvider::canonicalize($email));
                 $user->setEnabled(true);
+                $user->setSalt($salt);
+                $user->setPassword($this->passwordEncoder->encodePassword($user, 'password'));
                 $user->setRoles($config['roles']);
                 $user->setFaction($config['faction']);
                 $user->setShareDecks($config['shareDecks']);
@@ -125,9 +131,11 @@ class UserFixtures extends Fixture
                 $user->setReputation($config['reputation']);
                 $user->setCreation($creation);
 
-                $this->userManager->updateUser($user);
+                $manager->persist($user);
                 $this->addReference(self::REFERENCE_PREFIX . $username, $user);
             }
+
+            $manager->flush();
         });
     }
 }
