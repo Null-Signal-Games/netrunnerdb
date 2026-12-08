@@ -33,6 +33,13 @@ components:
       type: http
       scheme: bearer
       description: OAuth2 access token required for private `/api/2.0/private/*` endpoints.
+    oauth2:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: /oauth/v2/auth
+          tokenUrl: /oauth/v2/token
+          scopes: {}
   schemas:
     ApiResponse:
       type: object
@@ -381,6 +388,7 @@ paths:
       summary: Get all (private) decks of authenticated user
       operationId: getPrivateDecks
       security:
+        - oauth2: []
         - oauth2Bearer: []
       responses:
         '200':
@@ -392,6 +400,7 @@ paths:
       summary: Get one (private) deck of authenticated user
       operationId: getPrivateDeck
       security:
+        - oauth2: []
         - oauth2Bearer: []
       parameters:
         - name: deck_id
@@ -417,6 +426,7 @@ paths:
       summary: Save one (private) deck of authenticated user
       operationId: savePrivateDeck
       security:
+        - oauth2: []
         - oauth2Bearer: []
       requestBody:
         required: true
@@ -459,6 +469,7 @@ paths:
       summary: Publish one (private) deck of authenticated user
       operationId: publishPrivateDeck
       security:
+        - oauth2: []
         - oauth2Bearer: []
       requestBody:
         required: true
@@ -488,6 +499,7 @@ paths:
       summary: Get all (published) decklists created by authenticated user
       operationId: getPrivateDecklists
       security:
+        - oauth2: []
         - oauth2Bearer: []
       responses:
         '200':
@@ -499,6 +511,7 @@ paths:
       summary: Get the account info of authenticated user
       operationId: getPrivateAccountInfo
       security:
+        - oauth2: []
         - oauth2Bearer: []
       responses:
         '200':

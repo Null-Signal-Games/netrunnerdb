@@ -17,7 +17,16 @@ class ApiDocControllerTest extends SmokeTestCase
     {
         $crawler = $this->assertPublicPageLoads('/api/doc', 'head > title', 'API documentation');
         $this->assertGreaterThan(0, $crawler->filter('#swagger-ui')->count());
-        $this->assertStringContainsString('/api/2.0/openapi.yaml', (string) $crawler->html());
+        $html = (string) $crawler->html();
+        $this->assertStringContainsString('/api/2.0/openapi.yaml', $html);
+        $this->assertStringContainsString('/api/doc/oauth2-redirect', $html);
+        $this->assertStringNotContainsString('initOAuth', $html);
+    }
+
+    public function testOauth2RedirectHtml(): void
+    {
+        $crawler = $this->assertPublicPageLoads('/api/doc/oauth2-redirect', 'head > title', 'Swagger UI: OAuth2 Redirect');
+        $this->assertSame(1, $crawler->filter('script[src$="oauth2-redirect.js"]')->count());
     }
 
     public function testOpenApiSpecEndpoint(): void

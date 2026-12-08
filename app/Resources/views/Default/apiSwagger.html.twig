@@ -29,10 +29,19 @@
           url: "{{ path('api_doc_openapi') }}",
           dom_id: '#swagger-ui',
           deepLinking: true,
+          oauth2RedirectUrl: "{{ url('api_doc_oauth2_redirect') }}",
+          persistAuthorization: true,
           presets: [
             SwaggerUIBundle.presets.apis
           ]
         });
+        {% if oauth_client_id %}
+        window.ui.initOAuth({
+          clientId: {{ oauth_client_id|json_encode|raw }},
+          clientSecret: {{ oauth_client_secret|default('')|json_encode|raw }},
+          appName: 'Local V2 API Docs'
+        });
+        {% endif %}
       };
     </script>
   </body>
