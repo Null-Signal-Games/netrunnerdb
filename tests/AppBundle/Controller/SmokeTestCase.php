@@ -382,4 +382,23 @@ abstract class SmokeTestCase extends WebTestCase
             sprintf('Expected HTTP 401 for %s %s', $method, $url)
         );
     }
+
+    /**
+     * Loads /login, verifies the CSRF token field is present, and submits credentials.
+     */
+    protected function submitLoginForm(Client $client, string $username, string $password): void
+    {
+        $crawler = $client->request('GET', '/login');
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+
+        $csrfNode = $crawler->filter('#login form input[name="_csrf_token"]');
+        $this->assertGreaterThan(0, $csrfNode->count());
+        $this->assertNotEmpty($csrfNode->attr('value'));
+
+        $form = $crawler->filter('#login form')->form([
+            '_username' => $username,
+            '_password' => $password,
+        ]);
+        $client->submit($form);
+    }
 }
