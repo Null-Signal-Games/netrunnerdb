@@ -1,0 +1,13 @@
+{% extends '/User/layout.html.twig' %}
+
+{% block user_content %}
+<form action="{{ path('fos_user_resetting_send_email') }}" method="POST" class="fos_user_resetting_request">
+    <div>
+        <label for="username">Username or email address</label>
+        <input type="text" id="username" name="username" required="required" />
+    </div>
+    <div>
+        <input type="submit" value="Reset password" />
+    </div>
+</form>
+{% endblock user_content %}

@@ -9,6 +9,17 @@
         <id name="id" type="integer">
             <generator strategy="AUTO"/>
         </id>
+        <field name="username" column="username" type="string" length="180"/>
+        <field name="usernameCanonical" column="username_canonical" type="string" length="180" unique="true"/>
+        <field name="email" column="email" type="string" length="180"/>
+        <field name="emailCanonical" column="email_canonical" type="string" length="180" unique="true"/>
+        <field name="enabled" column="enabled" type="boolean"/>
+        <field name="salt" column="salt" type="string" nullable="true"/>
+        <field name="password" column="password" type="string"/>
+        <field name="lastLogin" column="last_login" type="datetime" nullable="true"/>
+        <field name="confirmationToken" column="confirmation_token" type="string" length="180" unique="true" nullable="true"/>
+        <field name="passwordRequestedAt" column="password_requested_at" type="datetime" nullable="true"/>
+        <field name="roles" column="roles" type="array"/>
         <field name="reputation" type="integer" nullable="true"/>
         <field name="faction" type="string" nullable="false"/>
         <field name="creation" type="datetime" nullable="true"/>

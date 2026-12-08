@@ -1,0 +1,8 @@
+{% extends '/User/layout.html.twig' %}
+
+{% block user_content %}
+    <p>Congrats {{ user.username }}, your account is now activated.</p>
+    {% if targetUrl %}
+    <p><a href="{{ targetUrl }}">Back to the originating page.</a></p>
+    {% endif %}
+{% endblock user_content %}

@@ -1,15 +1,15 @@
 security:
 
     encoders:
-        FOS\UserBundle\Model\UserInterface: sha512
+        AppBundle\Entity\User: sha512
 
     role_hierarchy:
         ROLE_ADMIN:       ROLE_USER
         ROLE_SUPER_ADMIN: ROLE_ADMIN
 
     providers:
-        fos_userbundle:
-            id: fos_user.user_provider.username
+        app_user_provider:
+            id: AppBundle\Security\UserProvider
 
     firewalls:
         api:
@@ -26,7 +26,7 @@ security:
         oauth_authorize:
             pattern:    ^/oauth/v2/auth
             form_login:
-                provider: fos_userbundle
+                provider: app_user_provider
                 check_path: oauth_server_auth_login_check
                 login_path: oauth_server_auth_login
             anonymous: true
@@ -39,7 +39,7 @@ security:
                 domain:   ~
             pattern: ^/
             form_login:
-                provider: fos_userbundle
+                provider: app_user_provider
                 default_target_path: netrunnerdb_index
                 use_referer: true
             anonymous: ~
