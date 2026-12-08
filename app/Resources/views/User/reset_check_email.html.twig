@@ -1,0 +1,7 @@
+{% extends '/User/layout.html.twig' %}
+
+{% block user_content %}
+<p>
+{{ ("An email has been sent. It contains a link you must click to reset your password.\nNote: You can only request a new password once within " ~ tokenLifetime ~ " hours.\n\nIf you don't get an email check your spam folder or try again.")|nl2br }}
+</p>
+{% endblock user_content %}

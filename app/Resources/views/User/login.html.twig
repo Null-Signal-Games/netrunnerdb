@@ -1,7 +1,5 @@
 {% extends '/layout.html.twig' %}
 
-{% trans_default_domain 'FOSUserBundle' %}
-
 {% block body %}
 
 <div class="container">
@@ -18,22 +16,22 @@
                 <form action="{{ path("fos_user_security_check") }}" method="post">
                         <div class="form-group">
                             <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
-                            <label for="username">{{ 'security.login.username'|trans }}</label>
+                            <label for="username">Username</label>
                             <input type="text" id="username" name="_username" value="{{ last_username }}" required="required" class="form-control">
                         </div>
                         <div class="form-group">
-                            <label for="password">{{ 'security.login.password'|trans }}</label>
+                            <label for="password">Password</label>
                             <input type="password" id="password" name="_password" required="required" class="form-control">
                         </div>
                         <div class="checkbox">
                             <label for="remember_me">
                                 <input type="checkbox" id="remember_me" name="_remember_me" value="on">
-                                {{ 'security.login.remember_me'|trans }}
+                                Remember me
                             </label>
                         </div>
-                        <input type="submit" id="_submit" name="_submit" value="{{ 'security.login.submit'|trans }}" class="btn btn-success">
-                        <a href="{{ path('fos_user_registration_register') }}" class="btn btn-link">Register</button>
-                        <a href="{{ path('fos_user_resetting_request') }}" class="btn btn-link">Forgot your password?</button>
+                        <input type="submit" id="_submit" name="_submit" value="Log in" class="btn btn-success">
+                        <a href="{{ path('fos_user_registration_register') }}" class="btn btn-link">Register</a>
+                        <a href="{{ path('fos_user_resetting_request') }}" class="btn btn-link">Forgot your password?</a>
                     </form>
                 </div>
             </div>

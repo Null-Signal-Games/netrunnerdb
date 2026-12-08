@@ -5,22 +5,65 @@ app:
 fos_js_routing:
     resource: "@FOSJsRoutingBundle/Resources/config/routing/routing.xml"
 
-fos_user_security:
-    resource: "@FOSUserBundle/Resources/config/routing/security.xml"
+fos_user_security_login:
+    path: /login
+    methods: [GET, POST]
+    defaults:
+        _controller: AppBundle:UserAccount:login
+
+fos_user_security_check:
+    path: /login_check
+    methods: [POST]
+    defaults:
+        _controller: AppBundle:UserAccount:check
+
+fos_user_security_logout:
+    path: /logout
+    methods: [GET, POST]
+    defaults:
+        _controller: AppBundle:UserAccount:logout
 
 fos_user_profile_show:
     path: /profile/
     methods: [GET]
     defaults:
-        _controller: fos_user.profile.controller:showAction
+        _controller: AppBundle:UserAccount:profileShow
 
-fos_user_register:
-    resource: "@FOSUserBundle/Resources/config/routing/registration.xml"
-    prefix: /register
+fos_user_registration_register:
+    path: /register/
+    methods: [GET, POST]
+    defaults:
+        _controller: AppBundle:UserAccount:register
 
-fos_user_resetting:
-    resource: "@FOSUserBundle/Resources/config/routing/resetting.xml"
-    prefix: /resetting
+fos_user_registration_confirmed:
+    path: /register/confirmed
+    methods: [GET]
+    defaults:
+        _controller: AppBundle:UserAccount:registrationConfirmed
+
+fos_user_resetting_request:
+    path: /resetting/request
+    methods: [GET]
+    defaults:
+        _controller: AppBundle:UserAccount:resetRequest
+
+fos_user_resetting_send_email:
+    path: /resetting/send-email
+    methods: [POST]
+    defaults:
+        _controller: AppBundle:UserAccount:resetSendEmail
+
+fos_user_resetting_check_email:
+    path: /resetting/check-email
+    methods: [GET]
+    defaults:
+        _controller: AppBundle:UserAccount:resetCheckEmail
+
+fos_user_resetting_reset:
+    path: /resetting/reset/{token}
+    methods: [GET, POST]
+    defaults:
+        _controller: AppBundle:UserAccount:resetPassword
 
 fos_oauth_server_token:
     resource: "@FOSOAuthServerBundle/Resources/config/routing/token.xml"
