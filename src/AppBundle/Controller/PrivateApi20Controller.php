@@ -13,13 +13,13 @@ use AppBundle\Service\Judge;
 use AppBundle\Service\RotationService;
 use AppBundle\Service\TextProcessor;
 use Doctrine\ORM\EntityManagerInterface;
-use FOS\RestBundle\Controller\AbstractFOSRestController;
+use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Ramsey\Uuid\Uuid;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
-class PrivateApi20Controller extends AbstractFOSRestController
+class PrivateApi20Controller extends Controller
 {
     private function prepareResponse(array $data)
     {
