@@ -41,7 +41,7 @@ class LegalityDecklistsMwlCommand extends Command
                 . " AND l.is_legal=0"
                 . " AND d.id=l.decklist_id)";
 
-        $this->entityManager->getConnection()->executeQuery($sql);
+        $this->entityManager->getConnection()->executeStatement($sql);
 
         $output->writeln("<info>Done</info>");
 

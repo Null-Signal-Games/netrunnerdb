@@ -29,9 +29,9 @@ class DecklistManager
 
         $dbh = $entityManager->getConnection();
 
-        $rows = $dbh->executeQuery("$baseQuery LIMIT $start, $limit", $params)->fetchAll(\PDO::FETCH_ASSOC);
+        $rows = $dbh->fetchAllAssociative("$baseQuery LIMIT $start, $limit", $params);
 
-        $count = $dbh->executeQuery("SELECT COUNT(*) FROM ($baseQuery) AS t", $params)->fetch(\PDO::FETCH_NUM)[0];
+        $count = $dbh->fetchOne("SELECT COUNT(*) FROM ($baseQuery) AS t", $params);
 
         return [
             "rows" => $rows,
@@ -46,7 +46,7 @@ class DecklistManager
      * @param int $start
      * @param int $limit
      * @return array
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      */
     public function favorites(int $user_id, int $start = 0, int $limit = 30)
     {
@@ -98,7 +98,7 @@ class DecklistManager
      * @param int $start
      * @param int $limit
      * @return array
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      */
     public function by_author(int $user_id, int $start = 0, int $limit = 30)
     {
@@ -540,7 +540,7 @@ class DecklistManager
         }
 
         if (!is_array($packs)) {
-            $packs = $dbh->executeQuery("SELECT code FROM pack")->fetchAll(\PDO::FETCH_COLUMN);
+            $packs = $dbh->fetchFirstColumn("SELECT code FROM pack");
         }
 
         if ($faction_code === "corp" || $faction_code === "runner") {
@@ -719,12 +719,12 @@ class DecklistManager
 
         $baseQuery = "WITH " . implode(",\n", $ctes);
         // This query isn't as simple as the ones above for the various decklist search entry points, so we can't use getLimitedQueryRowsWithCounts.
-        $rows = $dbh->executeQuery("$baseQuery SELECT * FROM decklist_results order by $order desc, name asc limit $start, $limit",
+        $rows = $dbh->fetchAllAssociative("$baseQuery SELECT * FROM decklist_results order by $order desc, name asc limit $start, $limit",
             $params,
             $types
-        )->fetchAll(\PDO::FETCH_ASSOC);
+        );
 
-        $count = $dbh->executeQuery("$baseQuery SELECT COUNT(*) FROM decklist_results", $params, $types)->fetch(\PDO::FETCH_NUM)[0];
+        $count = $dbh->fetchOne("$baseQuery SELECT COUNT(*) FROM decklist_results", $params, $types);
 
         return [
             "count"     => $count,

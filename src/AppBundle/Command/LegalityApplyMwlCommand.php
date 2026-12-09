@@ -68,7 +68,7 @@ class LegalityApplyMwlCommand extends Command
 
             // Find all decklists that do not have a legality present for the given MWL.
             $countSql = "SELECT COUNT(id) FROM decklist WHERE id NOT IN (SELECT decklist_id FROM legality WHERE mwl_id = ?)";
-            $count = $this->entityManager->getConnection()->executeQuery($countSql, [$mwl->getId()])->fetchColumn(0);
+            $count = (int) $this->entityManager->getConnection()->fetchOne($countSql, [$mwl->getId()]);
             $output->writeln("<comment>Found $count decklists to analyze</comment>");
 
             if (!$count) {
@@ -77,7 +77,7 @@ class LegalityApplyMwlCommand extends Command
 
 
             $fetchDql = "SELECT id FROM decklist WHERE id NOT IN (SELECT decklist_id FROM legality WHERE mwl_id = ?)";
-            $rows = $this->entityManager->getConnection()->executeQuery($fetchDql, [$mwl->getId()])->fetchAll();
+            $rows = $this->entityManager->getConnection()->fetchAllAssociative($fetchDql, [$mwl->getId()]);
 
             if (empty($rows)) {
                 $output->writeln("Decklist id fetch returned no results");

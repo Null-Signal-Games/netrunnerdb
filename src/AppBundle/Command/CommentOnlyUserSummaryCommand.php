@@ -64,7 +64,7 @@ class CommentOnlyUserSummaryCommand extends Command
             SQL;
 
         $dbh = $this->entityManager->getConnection();
-        $query = $dbh->executeQuery($sql)->fetchAll(\PDO::FETCH_ASSOC);
+        $query = $dbh->fetchAllAssociative($sql);
         foreach ($query as $row) {
             $output->writeln("========================================================================");
             $output->writeln("user:                           {$row['username']}");

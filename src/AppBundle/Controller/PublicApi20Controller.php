@@ -17,7 +17,7 @@ use AppBundle\Entity\Review;
 use AppBundle\Entity\Ruling;
 use AppBundle\Entity\Side;
 use DateTime;
-use Doctrine\DBAL\Types\Type;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
@@ -341,8 +341,8 @@ class PublicApi20Controller extends Controller
 
         $qb = $entityManager->createQueryBuilder()->select('d')->from(Decklist::class, 'd');
         $qb->where($qb->expr()->between('d.dateCreation', ':date_from', ':date_to'));
-        $qb->setParameter('date_from', $date_from, Type::DATETIME);
-        $qb->setParameter('date_to', $date_to, Type::DATETIME);
+        $qb->setParameter('date_from', $date_from, Types::DATETIME_MUTABLE);
+        $qb->setParameter('date_to', $date_to, Types::DATETIME_MUTABLE);
 
         $data = $qb->getQuery()->execute();
 
@@ -414,11 +414,10 @@ class PublicApi20Controller extends Controller
                 WHERE d.date_creation >= :date_from AND d.date_creation < :date_to
                 ORDER BY d.id ASC";
 
-        $stmt = $this->entityManager->getConnection()->prepare($sql);
-        $stmt->bindValue('date_from', $date_from->format('Y-m-d 00:00:00'));
-        $stmt->bindValue('date_to', $date_to->format('Y-m-d 00:00:00'));
-        $stmt->execute();
-        $rows = $stmt->fetchAll();
+        $rows = $this->entityManager->getConnection()->fetchAllAssociative($sql, [
+            'date_from' => $date_from->format('Y-m-d 00:00:00'),
+            'date_to' => $date_to->format('Y-m-d 00:00:00'),
+        ]);
 
         $decklists = [];
         /** @var \DateTime|null $maxDateUpdate */

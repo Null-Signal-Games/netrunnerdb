@@ -4,7 +4,6 @@ namespace AppBundle\Repository;
 
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityRepository;
-use Doctrine\DBAL\Logging\EchoSQLLogger;
 
 class MWLRepository extends EntityRepository
 {

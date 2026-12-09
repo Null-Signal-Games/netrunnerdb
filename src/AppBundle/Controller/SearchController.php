@@ -40,7 +40,7 @@ class SearchController extends Controller
      * @param EntityManagerInterface $entityManager
      * @param CardsData              $cardsData
      * @return Response
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      */
     public function formAction(EntityManagerInterface $entityManager, CardsData $cardsData, Illustrators $illustrators)
     {
@@ -82,7 +82,7 @@ class SearchController extends Controller
             return $type->getName();
         }, $list_types);
 
-        $list_keywords = $dbh->executeQuery("SELECT DISTINCT c.keywords FROM card c WHERE c.keywords != ''")->fetchAll();
+        $list_keywords = $dbh->fetchAllAssociative("SELECT DISTINCT c.keywords FROM card c WHERE c.keywords != ''");
         $keywords = [];
         foreach ($list_keywords as $keyword) {
             $subs = explode(' - ', $keyword ["keywords"]);
@@ -94,7 +94,7 @@ class SearchController extends Controller
         sort($keywords);
 
         $illustrator_map = array();
-        $list_illustrators = $dbh->executeQuery("SELECT DISTINCT c.illustrator FROM card c WHERE c.illustrator != '' ORDER BY c.illustrator")->fetchAll();
+        $list_illustrators = $dbh->fetchAllAssociative("SELECT DISTINCT c.illustrator FROM card c WHERE c.illustrator != '' ORDER BY c.illustrator");
         foreach ($list_illustrators as $illustrator) {
             $illustrator_map[$illustrator['illustrator']] = 1;
             foreach ($illustrators->split($illustrator['illustrator']) as $split) {

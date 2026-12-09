@@ -12,7 +12,7 @@ class PrebuiltController extends Controller
      * @param string                 $prebuilt_code
      * @param EntityManagerInterface $entityManager
      * @return Response
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      */
     public function viewAction(string $prebuilt_code, EntityManagerInterface $entityManager)
     {
@@ -22,7 +22,7 @@ class PrebuiltController extends Controller
 
         $dbh = $entityManager->getConnection();
 
-        $rows = $dbh->executeQuery(
+        $rows = $dbh->fetchAllAssociative(
                 "SELECT
                    p.id,
                    p.date_update,
@@ -37,7 +37,7 @@ class PrebuiltController extends Controller
                        ",
 
             [$prebuilt_code]
-        )->fetchAll();
+        );
 
         if (empty($rows)) {
             throw $this->createNotFoundException();
@@ -46,7 +46,7 @@ class PrebuiltController extends Controller
         $prebuilt = $rows[0];
         $prebuilt_id = $prebuilt['id'];
 
-        $cards = $dbh->executeQuery(
+        $cards = $dbh->fetchAllAssociative(
                 "SELECT
                    c.code card_code,
                    s.quantity qty
@@ -56,7 +56,7 @@ class PrebuiltController extends Controller
                  order by c.code asc",
 
             [$prebuilt_id]
-        )->fetchAll();
+        );
 
 
         $prebuilt['cards'] = $cards;

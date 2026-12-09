@@ -204,7 +204,7 @@ class SocialController extends Controller
      * @param int                    $decklist_id
      * @param EntityManagerInterface $entityManager
      * @return Response
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      */
     public function legacyViewAction(int $decklist_id, EntityManagerInterface $entityManager) {
       $decklist = $entityManager->getRepository(Decklist::class)->find($decklist_id);
@@ -221,12 +221,12 @@ class SocialController extends Controller
      * @param string                    $decklist_uuid
      * @param EntityManagerInterface $entityManager
      * @return Response
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      */
     public function viewAction(string $decklist_uuid, EntityManagerInterface $entityManager)
     {
         $dbh = $entityManager->getConnection();
-        $rows = $dbh->executeQuery(
+        $rows = $dbh->fetchAllAssociative(
             "SELECT
                d.id,
                d.uuid,
@@ -262,7 +262,7 @@ class SocialController extends Controller
                 d.uuid = ?
                 AND d.moderation_status IN (0,1,2)",
             [$decklist_uuid]
-        )->fetchAll();
+        );
 
         $response = new Response();
         $response->setPublic();
@@ -277,7 +277,7 @@ class SocialController extends Controller
         $decklist = $rows[0];
         $decklist_id = $decklist['id'];
 
-        $comments = $dbh->executeQuery(
+        $comments = $dbh->fetchAllAssociative(
             "SELECT
                c.id,
                c.date_creation,
@@ -294,13 +294,13 @@ class SocialController extends Controller
             [
                 $decklist_id,
             ]
-        )->fetchAll();
+        );
 
         $commenters = array_values(array_unique(array_merge([$decklist['username']], array_map(function ($item) {
             return $item['author'];
         }, $comments))));
 
-        $cards = $dbh->executeQuery("
+        $cards = $dbh->fetchAllAssociative("
              SELECT
                c.code card_code,
                s.quantity qty
@@ -309,13 +309,13 @@ class SocialController extends Controller
              WHERE s.decklist_id=?
              ORDER BY c.code ASC", [
             $decklist_id,
-        ])->fetchAll();
+        ]);
 
 
         $decklist['comments'] = $comments;
         $decklist['cards'] = $cards;
 
-        $precedent_decklists = $dbh->executeQuery(
+        $precedent_decklists = $dbh->fetchAllAssociative(
             "SELECT
                d.id,
                d.uuid,
@@ -331,9 +331,9 @@ class SocialController extends Controller
             [
                 $decklist['precedent'],
             ]
-        )->fetchAll();
+        );
 
-        $successor_decklists = $dbh->executeQuery(
+        $successor_decklists = $dbh->fetchAllAssociative(
             "SELECT
                d.id,
                d.uuid,
@@ -349,9 +349,9 @@ class SocialController extends Controller
             [
                 $decklist_id,
             ]
-        )->fetchAll();
+        );
 
-        $duplicate = $dbh->executeQuery(
+        $duplicate = $dbh->fetchAssociative(
             "SELECT
                d.id,
                d.uuid,
@@ -367,17 +367,17 @@ class SocialController extends Controller
                 $decklist['signature'],
                 $decklist['date_creation'],
             ]
-        )->fetch();
+        );
 
-        $tournaments = $dbh->executeQuery(
+        $tournaments = $dbh->fetchAllAssociative(
             "SELECT
                t.id,
                t.description
              FROM tournament t
              ORDER BY t.description DESC"
-        )->fetchAll();
+        );
 
-        $legalities = $dbh->executeQuery(
+        $legalities = $dbh->fetchAllAssociative(
             "SELECT
                m.code,
                m.name,
@@ -388,20 +388,18 @@ class SocialController extends Controller
              WHERE l.decklist_id=?
              ORDER BY m.date_start DESC",
             [$decklist_id]
-        )->fetchAll();
+        );
 
-        $mwl = $dbh->executeQuery(
+        $mwl = $dbh->fetchOne(
             "SELECT m.code FROM mwl m WHERE m.active=1"
-        )->fetch();
-        if ($mwl) {
-            $mwl = $mwl['code'];
-        }
+        );
 
-        $rotation = $decklist['rotation_id']
-            ? $dbh->executeQuery("SELECT r.name FROM rotation r WHERE r.id=?", [$decklist['rotation_id']])->fetch()['name']
-            : null;
+        $rotationName = $decklist['rotation_id']
+            ? $dbh->fetchOne("SELECT r.name FROM rotation r WHERE r.id=?", [$decklist['rotation_id']])
+            : false;
+        $rotation = is_string($rotationName) ? $rotationName : null;
 
-        $claims = $dbh->executeQuery("SELECT "
+        $claims = $dbh->fetchAllAssociative("SELECT "
             . "c.url, "
             . "c.rank, "
             . "c.name, "
@@ -411,9 +409,9 @@ class SocialController extends Controller
             . "FROM claim c "
             . "JOIN decklist d ON d.id=c.decklist_id "
             . "JOIN user u ON u.id=c.user_id "
-            . "WHERE d.id=?", [$decklist_id])->fetchAll();
+            . "WHERE d.id=?", [$decklist_id]);
 
-        $packs = $dbh->executeQuery("
+        $packs = $dbh->fetchAllAssociative("
              SELECT DISTINCT
                p.code code,
                p.name name,
@@ -426,7 +424,7 @@ class SocialController extends Controller
                JOIN card c ON c.pack_id=p.id
                JOIN decklistslot s ON s.card_id=c.id
              WHERE s.decklist_id=?
-             ORDER BY y.position ASC, p.position ASC", [$decklist_id])->fetchAll();
+             ORDER BY y.position ASC, p.position ASC", [$decklist_id]);
 
         $description = 'A public decklist by ' . $decklist['username'] . ".";
         if (!empty(trim($decklist['rawdescription']))) {
@@ -458,7 +456,7 @@ class SocialController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return Response
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      *
      * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
@@ -477,7 +475,7 @@ class SocialController extends Controller
         $author = $decklist->getUser();
 
         $dbh = $entityManager->getConnection();
-        $is_favorite = $dbh->executeQuery("SELECT
+        $is_favorite = $dbh->fetchOne("SELECT
                count(*)
                FROM decklist d
                JOIN favorite f ON f.decklist_id=d.id
@@ -485,7 +483,7 @@ class SocialController extends Controller
                AND d.uuid=?", [
             $user->getId(),
             $decklist_uuid,
-        ])->fetch(\PDO::FETCH_NUM)[0];
+        ]);
 
         if ($is_favorite) {
             $decklist->setNbfavorites($decklist->getNbfavorites() - 1);
@@ -1121,9 +1119,9 @@ class SocialController extends Controller
 
         $dbh = $entityManager->getConnection();
 
-        $rows = $dbh->executeQuery("$baseQuery LIMIT $start, $limit", $params)->fetchAll(\PDO::FETCH_ASSOC);
+        $rows = $dbh->fetchAllAssociative("$baseQuery LIMIT $start, $limit", $params);
 
-        $count = $dbh->executeQuery("SELECT COUNT(*) FROM ($baseQuery) AS t", $params)->fetch(\PDO::FETCH_NUM)[0];
+        $count = $dbh->fetchOne("SELECT COUNT(*) FROM ($baseQuery) AS t", $params);
 
         return [
             "rows" => $rows,
@@ -1136,7 +1134,7 @@ class SocialController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return Response
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      */
     public function usercommentsAction(int $page, Request $request, EntityManagerInterface $entityManager)
     {
@@ -1212,7 +1210,7 @@ class SocialController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return Response
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      */
     public function commentsAction(int $page, Request $request, EntityManagerInterface $entityManager)
     {
@@ -1288,7 +1286,7 @@ class SocialController extends Controller
     /**
      * @param EntityManagerInterface $entityManager
      * @return Response
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      */
     public function donatorsAction(EntityManagerInterface $entityManager)
     {
@@ -1298,7 +1296,7 @@ class SocialController extends Controller
 
         $dbh = $entityManager->getConnection();
 
-        $users = $dbh->executeQuery("SELECT * FROM user WHERE donation > 0 OR patreon_pledge_cents > 0 ORDER BY (donation + (patreon_pledge_cents * 100)) DESC, username", [])->fetchAll(\PDO::FETCH_ASSOC);
+        $users = $dbh->fetchAllAssociative("SELECT * FROM user WHERE donation > 0 OR patreon_pledge_cents > 0 ORDER BY (donation + (patreon_pledge_cents * 100)) DESC, username", []);
 
         return $this->render('/Default/donators.html.twig', [
             'pagetitle' => 'The Gracious Donators',

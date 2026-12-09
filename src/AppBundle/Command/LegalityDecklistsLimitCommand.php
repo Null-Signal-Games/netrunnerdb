@@ -40,7 +40,7 @@ class LegalityDecklistsLimitCommand extends Command
                 . " WHERE s.quantity>c.deck_limit"
                 . " AND d.id=s.decklist_id)";
 
-        $this->entityManager->getConnection()->executeQuery($sql);
+        $this->entityManager->getConnection()->executeStatement($sql);
 
         $output->writeln("<info>Done</info>");
 

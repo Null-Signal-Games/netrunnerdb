@@ -757,14 +757,14 @@ class BuilderController extends Controller
      * @param string                    $deck_uuid
      * @param EntityManagerInterface    $entityManager
      * @return Response
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      *
      * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
     public function editAction(string $deck_uuid, EntityManagerInterface $entityManager)
     {
         $dbh = $entityManager->getConnection();
-        $rows = $dbh->executeQuery("
+        $rows = $dbh->fetchAllAssociative("
             SELECT
               d.id,
               d.uuid,
@@ -782,7 +782,7 @@ class BuilderController extends Controller
               LEFT JOIN user u ON d.user_id=u.id
               LEFT JOIN side s ON d.side_id=s.id
             WHERE
-              d.uuid = ?", [$deck_uuid])->fetchAll();
+              d.uuid = ?", [$deck_uuid]);
         $deck = $rows[0];
 
         if ($this->getUser()->getId() != $deck['user_id']) {
@@ -791,7 +791,7 @@ class BuilderController extends Controller
 
         $deck['side_name'] = mb_strtolower($deck['side_name']);
 
-        $rows = $dbh->executeQuery("
+        $rows = $dbh->fetchAllAssociative("
             SELECT
               c.code,
               s.quantity
@@ -799,7 +799,7 @@ class BuilderController extends Controller
               JOIN card c ON s.card_id=c.id
             WHERE s.deck_id=?", [
             $deck['id'],
-        ])->fetchAll();
+        ]);
 
         $cards = [];
         foreach ($rows as $row) {
@@ -808,14 +808,14 @@ class BuilderController extends Controller
 
         $snapshots = [];
 
-        $rows = $dbh->executeQuery("
+        $rows = $dbh->fetchAllAssociative("
             SELECT
               DATE_FORMAT(c.date_creation, '%Y-%m-%dT%TZ') date_creation,
               c.variation,
               c.saved
             FROM deckchange c
             WHERE c.deck_id=? AND c.saved=1
-            ORDER BY date_creation DESC", [$deck['id']])->fetchAll();
+            ORDER BY date_creation DESC", [$deck['id']]);
 
         // recreating the versions with the variation info, starting from $preversion
         $preversion = $cards;
@@ -849,14 +849,14 @@ class BuilderController extends Controller
         $row['variation'] = null;
         array_unshift($snapshots, $row);
 
-        $rows = $dbh->executeQuery("
+        $rows = $dbh->fetchAllAssociative("
             SELECT
               DATE_FORMAT(c.date_creation, '%Y-%m-%dT%TZ') date_creation,
               c.variation,
               c.saved
             FROM deckchange c
             WHERE c.deck_id=? AND c.saved=0
-            ORDER BY date_creation ASC", [$deck['id']])->fetchAll();
+            ORDER BY date_creation ASC", [$deck['id']]);
 
         // recreating the snapshots with the variation info, starting from $postversion
         $postversion = $cards;
@@ -888,7 +888,7 @@ class BuilderController extends Controller
 
         $deck['history'] = $snapshots;
 
-        $published_decklists = $dbh->executeQuery(
+        $published_decklists = $dbh->fetchAllAssociative(
             "SELECT
                d.id,
                d.uuid,
@@ -906,9 +906,9 @@ class BuilderController extends Controller
                 $deck['id'],
             ]
 
-        )->fetchAll();
+        );
 
-        $parent_decklists = $dbh->executeQuery(
+        $parent_decklists = $dbh->fetchAllAssociative(
             "SELECT
                d.id,
                d.uuid,
@@ -926,7 +926,7 @@ class BuilderController extends Controller
                 $deck['id'],
             ]
 
-        )->fetchAll();
+        );
 
         $list_mwl = $entityManager->getRepository(Mwl::class)->findBy([], ['dateStart' => 'DESC']);
 
@@ -947,7 +947,7 @@ class BuilderController extends Controller
      * @param int                    $deck_id
      * @param EntityManagerInterface $entityManager
      * @return Response
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      */
     public function legacyViewAction(int $deck_id, EntityManagerInterface $entityManager) {
       $deck = $entityManager->getRepository(Deck::class)->find($deck_id);
@@ -965,11 +965,11 @@ class BuilderController extends Controller
      * @param EntityManagerInterface $entityManager
      * @param Judge                  $judge
      * @return Response
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      */
     public function viewAction(string $deck_uuid, EntityManagerInterface $entityManager, Judge $judge) {
         $dbh = $entityManager->getConnection();
-        $rows = $dbh->executeQuery("
+        $rows = $dbh->fetchAllAssociative("
             SELECT
               d.id,
               d.uuid,
@@ -995,7 +995,7 @@ class BuilderController extends Controller
                 $this->getUser() ? $this->getUser()->getId() : null,
                 $deck_uuid,
             ]
-        )->fetchAll();
+        );
 
         if (!count($rows)) {
             throw $this->createNotFoundException();
@@ -1005,7 +1005,7 @@ class BuilderController extends Controller
 
         $deck['side_name'] = mb_strtolower($deck['side_name']);
 
-        $rows = $dbh->executeQuery("
+        $rows = $dbh->fetchAllAssociative("
             SELECT
               c.code,
               s.quantity
@@ -1013,7 +1013,7 @@ class BuilderController extends Controller
               JOIN card c ON s.card_id=c.id
             WHERE s.deck_id=?", [
             $deck['id'],
-        ])->fetchAll();
+        ]);
 
         $cards = [];
         foreach ($rows as $row) {
@@ -1021,7 +1021,7 @@ class BuilderController extends Controller
         }
         $deck['slots'] = $cards;
 
-        $published_decklists = $dbh->executeQuery("
+        $published_decklists = $dbh->fetchAllAssociative("
             SELECT
               d.id,
               d.uuid,
@@ -1038,9 +1038,9 @@ class BuilderController extends Controller
                 $deck['id'],
             ]
 
-        )->fetchAll();
+        );
 
-        $parent_decklists = $dbh->executeQuery("
+        $parent_decklists = $dbh->fetchAllAssociative("
             SELECT
               d.id,
               d.uuid,
@@ -1057,15 +1057,15 @@ class BuilderController extends Controller
                 $deck['id'],
             ]
 
-        )->fetchAll();
+        );
 
-        $tournaments = $dbh->executeQuery("
+        $tournaments = $dbh->fetchAllAssociative("
           SELECT
             t.id,
             t.description
           FROM tournament t
           ORDER BY t.description DESC"
-        )->fetchAll();
+        );
 
         $problem = $deck['problem'];
         $deck['message'] = isset($problem) ? $judge->problem($deck) : '';
@@ -1095,7 +1095,7 @@ class BuilderController extends Controller
      * @param EntityManagerInterface $entityManager
      * @param DeckManager            $deckManager
      * @return Response
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      *
      * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
@@ -1105,13 +1105,13 @@ class BuilderController extends Controller
 
         $decks = $deckManager->getByUser($user, false);
 
-        $tournaments = $entityManager->getConnection()->executeQuery(
+        $tournaments = $entityManager->getConnection()->fetchAllAssociative(
             "SELECT
                t.id,
                t.description
              FROM tournament t
              ORDER BY t.description DESC"
-        )->fetchAll();
+        );
 
         $list_mwl = $entityManager->getRepository(Mwl::class)->findBy([], ['dateStart' => 'DESC']);
 
