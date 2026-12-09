@@ -92,9 +92,15 @@ class ClaimsControllerTest extends SmokeTestCase
         $createdPayload = json_decode((string) $postResponse->getContent(), true);
         $this->assertIsArray($createdPayload);
         $this->assertSame('success', $createdPayload['status'] ?? null);
-        $claimId = $createdPayload['data']['claim']['id'] ?? null;
+        $claim = $createdPayload['data']['claim'] ?? null;
+        $this->assertIsArray($claim);
+        $this->assertSame(['id', 'name', 'url', 'rank', 'participants'], array_keys($claim));
+        $claimId = $claim['id'] ?? null;
         $this->assertIsInt($claimId);
-        $this->assertSame('Smoke SC', $createdPayload['data']['claim']['name'] ?? null);
+        $this->assertSame('Smoke SC', $claim['name'] ?? null);
+        $this->assertSame('https://alwaysberunning.net/tournaments/1', $claim['url'] ?? null);
+        $this->assertSame(1, $claim['rank'] ?? null);
+        $this->assertSame(16, $claim['participants'] ?? null);
 
         $claimUrl = $baseUrl . '/' . $claimId;
 

@@ -28,7 +28,6 @@
         "friendsofsymfony/jsrouting-bundle": "^2.1",
         "friendsofsymfony/oauth-server-bundle": "^1.5",
         "incenteev/composer-parameter-handler": "^2.0",
-        "jms/serializer-bundle": "^2.3",
         "michelf/php-markdown": "^1.8",
         "phpstan/phpstan": "^2.1",
         "ramsey/uuid": "^3.9",

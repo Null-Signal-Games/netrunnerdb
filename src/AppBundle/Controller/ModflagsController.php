@@ -4,9 +4,9 @@ namespace AppBundle\Controller;
 
 use AppBundle\Entity\Modflag;
 use Doctrine\ORM\EntityManagerInterface;
-use JMS\Serializer\SerializerBuilder;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -24,17 +24,15 @@ class ModflagsController extends Controller
     public function getAction(EntityManagerInterface $entityManager)
     {
         $modflags = $entityManager->getRepository(Modflag::class)->findAll();
+        $data = array_map(function (Modflag $modflag): array {
+            return $modflag->normalize();
+        }, $modflags);
 
         $content = [
-            'count' => count($modflags),
-            'data' => $modflags
+            'count' => count($data),
+            'data' => $data,
         ];
 
-        $serializer = SerializerBuilder::create()->build();
-
-        $response = new Response();
-        $response->setContent($serializer->serialize($content, 'json'));
-        $response->headers->set('Content-Type', 'application/json');
-        return $response;
+        return new JsonResponse($content);
     }
 }
