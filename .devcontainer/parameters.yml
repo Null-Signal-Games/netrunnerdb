@@ -36,9 +36,8 @@ parameters:
         zh: 中文
     supported_locales:
         - en
-    oauth_test_client_id: ~
-    oauth_test_client_secret: ~
-    oauth_test_redirect_uri: ~
+    oauth_test_client_id: '1_4j2w0q3bwjcwkskgcg4gwcc84gs8k44gwooo0k4sgsg8k8o4ck'
+    oauth_test_client_secret: '4tpcf73xvdesos0o0o8kg8c0cs84g4ggosows4g4scsk48sccg'
     images_path: ~
     v3_api_url: 'https://api.netrunnerdb.com'
     card_image_url: 'https://card-images.netrunnerdb.com/v2'

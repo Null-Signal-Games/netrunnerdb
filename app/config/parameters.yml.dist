@@ -40,7 +40,6 @@ parameters:
         - en
     oauth_test_client_id: ~
     oauth_test_client_secret: ~
-    oauth_test_redirect_uri: ~
     images_path: ~
     card_image_url: 'https://card-images.netrunnerdb.com/v2'
     v3_api_url: 'https://api-preview.netrunnerdb.com/'

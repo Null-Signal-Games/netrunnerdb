@@ -20,7 +20,6 @@ use DateTime;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\ORM\EntityManagerInterface;
 use FOS\RestBundle\Controller\AbstractFOSRestController;
-use Nelmio\ApiDocBundle\Annotation\ApiDoc;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
 use Symfony\Component\Cache\Adapter\AdapterInterface;
 use Symfony\Component\Cache\Adapter\FilesystemAdapter;
@@ -188,14 +187,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get a type
-     *
-     * @ApiDoc(
-     *  section="Type",
-     *  resource=true,
-     *  description="Get one type",
-     *  parameters={
-     *  },
-     * )
      */
     public function typeAction(string $type_code, Request $request)
     {
@@ -206,14 +197,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get all the types
-     *
-     * @ApiDoc(
-     *  section="Type",
-     *  resource=true,
-     *  description="Get all the types",
-     *  parameters={
-     *  },
-     * )
      */
     public function typesAction(Request $request)
     {
@@ -224,14 +207,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get a side
-     *
-     * @ApiDoc(
-     *  section="Side",
-     *  resource=true,
-     *  description="Get one side",
-     *  parameters={
-     *  },
-     * )
      */
     public function sideAction(string $side_code, Request $request)
     {
@@ -242,14 +217,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get all the sides
-     *
-     * @ApiDoc(
-     *  section="Side",
-     *  resource=true,
-     *  description="Get all the sides",
-     *  parameters={
-     *  },
-     * )
      */
     public function sidesAction(Request $request)
     {
@@ -260,14 +227,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get a faction
-     *
-     * @ApiDoc(
-     *  section="Faction",
-     *  resource=true,
-     *  description="Get one faction",
-     *  parameters={
-     *  },
-     * )
      */
     public function factionAction(string $faction_code, Request $request)
     {
@@ -278,14 +237,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get all the factions
-     *
-     * @ApiDoc(
-     *  section="Faction",
-     *  resource=true,
-     *  description="Get all the factions",
-     *  parameters={
-     *  },
-     * )
      */
     public function factionsAction(Request $request)
     {
@@ -296,14 +247,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get a cycle
-     *
-     * @ApiDoc(
-     *  section="Cycle",
-     *  resource=true,
-     *  description="Get one cycle",
-     *  parameters={
-     *  },
-     * )
      */
     public function cycleAction(string $cycle_code, Request $request)
     {
@@ -314,14 +257,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get all the cycles
-     *
-     * @ApiDoc(
-     *  section="Cycle",
-     *  resource=true,
-     *  description="Get all the cycles",
-     *  parameters={
-     *  },
-     * )
      */
     public function cyclesAction(Request $request)
     {
@@ -332,14 +267,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get a pack
-     *
-     * @ApiDoc(
-     *  section="Pack",
-     *  resource=true,
-     *  description="Get one pack",
-     *  parameters={
-     *  },
-     * )
      */
     public function packAction(string $pack_code, Request $request)
     {
@@ -350,14 +277,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get all the packs as an array of JSON objects.
-     *
-     * @ApiDoc(
-     *  section="Pack",
-     *  resource=true,
-     *  description="Get all the packs",
-     *  parameters={
-     *  },
-     * )
      */
     public function packsAction(Request $request) {
       return $this->getFromCache("public-api-packs", function() {
@@ -367,14 +286,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get a card
-     *
-     * @ApiDoc(
-     *  section="Card",
-     *  resource=true,
-     *  description="Get one card",
-     *  parameters={
-     *  },
-     * )
      */
     public function cardAction(string $card_code, Request $request)
     {
@@ -385,14 +296,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get all the cards as an array of JSON objects.
-     *
-     * @ApiDoc(
-     *  section="Card",
-     *  resource=true,
-     *  description="Get all the cards",
-     *  parameters={
-     *  },
-     * )
      */
     public function cardsAction(Request $request)
     {
@@ -403,15 +306,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get a decklist
-     *
-     * @ApiDoc(
-     *  section="Decklist",
-     *  resource=true,
-     *  description="Get one (published) decklist",
-     *  parameters={
-     *  },
-     * )
-     *
      */
     public function decklistByIdAction(int $decklist_id, Request $request)
     {
@@ -422,15 +316,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get a decklist by UUID
-     *
-     * @ApiDoc(
-     *  section="Decklist",
-     *  resource=true,
-     *  description="Get one (published) decklist",
-     *  parameters={
-     *  },
-     * )
-     *
      */
     public function decklistByUuidAction(string $decklist_uuid, Request $request)
     {
@@ -441,14 +326,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get all the decklists for a date
-     *
-     * @ApiDoc(
-     *  section="Decklist",
-     *  resource=true,
-     *  description="Get all the (published) decklists for a date",
-     *  parameters={
-     *  },
-     * )
      */
     public function decklistsByDateAction(string $date, Request $request, EntityManagerInterface $entityManager)
     {
@@ -474,14 +351,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get all comments for a decklist by id
-     *
-     * @ApiDoc(
-     *  section="Decklist",
-     *  resource=true,
-     *  description="Get all comments for a published decklist",
-     *  parameters={
-     *  },
-     * )
      */
     public function commentsByDecklistAction(int $decklist_id, Request $request)
     {
@@ -494,14 +363,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get all comments for a decklist by UUID
-     *
-     * @ApiDoc(
-     *  section="Decklist",
-     *  resource=true,
-     *  description="Get all comments for a published decklist",
-     *  parameters={
-     *  },
-     * )
      */
     public function commentsByDecklistUuidAction(string $decklist_uuid, Request $request)
     {
@@ -534,14 +395,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get legalities for all decklists for a date
-     *
-     * @ApiDoc(
-     *  section="Decklist",
-     *  resource=true,
-     *  description="Get all (published) decklist UUIDs with their MWL legalities for a date",
-     *  parameters={
-     *  },
-     * )
      */
     public function decklistsLegalityAction(string $date, Request $request)
     {
@@ -625,14 +478,6 @@ class PublicApi20Controller extends AbstractFOSRestController
     /**
      * Get a deck
      *
-     * @ApiDoc(
-     *  section="Deck",
-     *  resource=true,
-     *  description="Get one (private, shared) deck",
-     *  parameters={
-     *  },
-     * )
-     *
      * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"id" = "deck_id"})
      */
     public function deckByIdAction(Deck $deck, Request $request)
@@ -648,14 +493,6 @@ class PublicApi20Controller extends AbstractFOSRestController
     /**
      * Get a deck by UUID
      *
-     * @ApiDoc(
-     *  section="Deck",
-     *  resource=true,
-     *  description="Get one (private, shared) deck",
-     *  parameters={
-     *  },
-     * )
-     *
      * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"mapping": {"deck_uuid": "uuid"}})
      */
     public function deckByUuidAction(Deck $deck, Request $request)
@@ -670,14 +507,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get all prebuilts
-     *
-     * @ApiDoc(
-     *  section="Prebuilt",
-     *  resource=true,
-     *  description="Get all the prebuilts",
-     *  parameters={
-     *  },
-     * )
      */
     public function prebuiltsAction(Request $request)
     {
@@ -688,14 +517,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get all MWL data
-     *
-     * @ApiDoc(
-     *  section="MWL",
-     *  resource=true,
-     *  description="Get all the mwl data",
-     *  parameters={
-     *  },
-     * )
      */
     public function mwlAction(Request $request)
     {
@@ -706,14 +527,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get all Review data
-     *
-     * @ApiDoc(
-     *  section="Reviews",
-     *  resource=true,
-     *  description="Get all the reviews data by card title.",
-     *  parameters={
-     *  },
-     * )
      */
     public function reviewsAction(Request $request)
     {
@@ -746,14 +559,6 @@ class PublicApi20Controller extends AbstractFOSRestController
 
     /**
      * Get all Ruling data
-     *
-     * @ApiDoc(
-     *  section="Rulings",
-     *  resource=true,
-     *  description="Get all the ruling data by card title.",
-     *  parameters={
-     *  },
-     * )
      */
     public function rulingsAction(Request $request)
     {

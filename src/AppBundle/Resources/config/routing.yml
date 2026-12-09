@@ -596,6 +596,24 @@ api_doc:
     defaults:
         _controller: AppBundle:ApiDoc:doc
 
+api_doc_swagger:
+    path: /api/doc
+    methods: [GET]
+    defaults:
+        _controller: AppBundle:ApiDoc:swagger
+
+api_doc_oauth2_redirect:
+    path: /api/doc/oauth2-redirect
+    methods: [GET]
+    defaults:
+        _controller: AppBundle:ApiDoc:oauth2Redirect
+
+api_doc_openapi:
+    path: /api/2.0/openapi.yaml
+    methods: [GET]
+    defaults:
+        _controller: AppBundle:ApiDoc:openapi
+
 api_public_card:
     path: /api/2.0/public/card/{card_code}
     methods: [GET]
@@ -947,10 +965,6 @@ illustrators:
 
 claims:
     resource: "@AppBundle/Controller/ClaimsController.php"
-    type:     annotation
-
-oauth:
-    resource: "@AppBundle/Controller/OauthController.php"
     type:     annotation
 
 user_migration_get:

@@ -80,7 +80,3 @@ oauth_server_auth_login_check:
     path:  /oauth/v2/auth_login_check
     defaults:
         _controller: AppBundle:Security:loginCheck
-
-NelmioApiDocBundle:
-    resource: "@NelmioApiDocBundle/Resources/config/routing.yml"
-    prefix:   /api/doc
