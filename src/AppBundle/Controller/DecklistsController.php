@@ -27,7 +27,7 @@ class DecklistsController extends Controller
      * @param EntityManagerInterface $entityManager
      * @param DecklistManager        $decklistManager
      * @return Response
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      */
     public function listAction(string $type, Request $request, EntityManagerInterface $entityManager, DecklistManager $decklistManager, CardsData $cardsData, int $page = 1)
     {
@@ -121,15 +121,15 @@ class DecklistsController extends Controller
         $maxcount = $result['count'];
 
         $dbh = $entityManager->getConnection();
-        $factions = $dbh->executeQuery(
+        $factions = $dbh->fetchAllAssociative(
             "SELECT
                 f.name,
                 f.code
                 FROM faction f
                 ORDER BY f.side_id ASC, f.name ASC"
-        )->fetchAll();
+        );
 
-        $packs = $dbh->executeQuery(
+        $packs = $dbh->fetchAllAssociative(
             "SELECT
                 p.name,
                 p.code
@@ -137,7 +137,7 @@ class DecklistsController extends Controller
                 WHERE p.date_release IS NOT NULL
                 ORDER BY p.date_release DESC
                 LIMIT 0,5"
-        )->fetchAll();
+        );
 
         // pagination : calcul de nbpages // currpage // prevpage // nextpage
         // à partir de $start, $limit, $count, $maxcount, $page
@@ -188,7 +188,7 @@ class DecklistsController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return Response
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      */
     public function searchAction(Request $request, EntityManagerInterface $entityManager, CardsData $cardsData)
     {
@@ -197,13 +197,13 @@ class DecklistsController extends Controller
         $response->setMaxAge($this->getParameter('long_cache'));
 
         $dbh = $entityManager->getConnection();
-        $factions = $dbh->executeQuery(
+        $factions = $dbh->fetchAllAssociative(
             "SELECT
                 f.name,
                 f.code
                 FROM faction f
                 ORDER BY f.side_id ASC, f.name ASC"
-        )->fetchAll();
+        );
 
         $cycles_and_packs = $cardsData->getCyclesAndPacks();
 
@@ -236,7 +236,7 @@ class DecklistsController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return string
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      */
     private function searchForm(Request $request, EntityManagerInterface $entityManager, CardsData $cardsData)
     {
@@ -279,7 +279,7 @@ class DecklistsController extends Controller
         }
 
         if (!empty($cards_code) && is_array($cards_code)) {
-            $cards = $dbh->executeQuery(
+            $cards = $dbh->fetchAllAssociative(
                 "SELECT
                     c.title,
                     c.code,
@@ -292,7 +292,7 @@ class DecklistsController extends Controller
                     ORDER BY c.code DESC",
                 [$cards_code],
                 [Connection::PARAM_INT_ARRAY]
-            )->fetchAll();
+            );
 
             $params['cards'] = '';
             foreach ($cards as $card) {

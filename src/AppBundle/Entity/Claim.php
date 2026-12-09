@@ -2,58 +2,50 @@
 
 namespace AppBundle\Entity;
 
-use JMS\Serializer\Annotation as Serializer;
+use AppBundle\Behavior\Entity\NormalizableInterface;
 
 /**
  * Claim
  */
-class Claim
+class Claim implements NormalizableInterface
 {
     /**
      * @var integer
-     * @Serializer\Expose
      */
     private $id;
 
     /**
      * @var string
-     * @Serializer\Expose
      */
     private $name;
 
     /**
      * @var string
-     * @Serializer\Expose
      */
     private $url;
 
     /**
      * @var integer
-     * @Serializer\Expose
      */
     private $rank;
 
     /**
      * @var integer
-     * @Serializer\Expose
      */
     private $participants;
 
     /**
      * @var Decklist|null
-     * @Serializer\Exclude
      */
     private $decklist;
 
     /**
      * @var Client|null
-     * @Serializer\Exclude
      */
     private $client;
 
     /**
      * @var User|null
-     * @Serializer\Exclude
      */
     private $user;
 
@@ -196,5 +188,16 @@ class Claim
         $this->user = $user;
 
         return $this;
+    }
+
+    public function normalize()
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'url' => $this->url,
+            'rank' => $this->rank,
+            'participants' => $this->participants,
+        ];
     }
 }

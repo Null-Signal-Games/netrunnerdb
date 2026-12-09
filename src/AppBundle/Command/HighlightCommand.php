@@ -25,7 +25,7 @@ class HighlightCommand extends Command
 
         if (null !== $decklist_uuid) {
             $rows = $dbh
-                ->executeQuery(
+                ->fetchAllAssociative(
                     "SELECT
                        d.id,
                        d.uuid,
@@ -55,10 +55,10 @@ class HighlightCommand extends Command
                      WHERE d.uuid=?
                        ",
                     [$decklist_uuid]
-                )->fetchAll();
+                );
         } else {
             $rows = $dbh
-                ->executeQuery(
+                ->fetchAllAssociative(
                     "SELECT
                        d.id,
                        d.uuid,
@@ -92,7 +92,7 @@ class HighlightCommand extends Command
                      LIMIT 0,1
                            ",
                     []
-                )->fetchAll();
+                );
         }
 
         if (empty($rows)) {
@@ -102,7 +102,7 @@ class HighlightCommand extends Command
         $decklist = $rows[0];
 
         $cards = $dbh
-            ->executeQuery(
+            ->fetchAllAssociative(
                 "SELECT
                    c.code card_code,
                    s.quantity qty
@@ -111,16 +111,16 @@ class HighlightCommand extends Command
                  WHERE s.decklist_id=?
                  ORDER BY c.code ASC",
                 [$decklist['id']]
-            )->fetchAll();
+            );
 
         $decklist['cards'] = $cards;
 
         $json = json_encode($decklist);
-        $dbh->executeQuery("INSERT INTO highlight (id, decklist) VALUES (?,?) ON DUPLICATE KEY UPDATE decklist=values(decklist)", [1, $json]);
+        $dbh->executeStatement("INSERT INTO highlight (id, decklist) VALUES (?,?) ON DUPLICATE KEY UPDATE decklist=values(decklist)", [1, $json]);
 
-        $dotw = $dbh->executeQuery("SELECT max(dotw) FROM decklist")->fetchColumn(0);
+        $dotw = $dbh->fetchOne("SELECT max(dotw) FROM decklist");
         $next_dotw = intval($dotw) + 1;
-        $dbh->executeQuery("UPDATE decklist SET dotw=? WHERE ID=?", [$next_dotw, $decklist['id']]);
+        $dbh->executeStatement("UPDATE decklist SET dotw=? WHERE ID=?", [$next_dotw, $decklist['id']]);
 
         return true;
     }

@@ -16,7 +16,7 @@ class IndexController extends Controller
      * @param EntityManagerInterface $entityManager
      * @param DecklistManager        $decklistManager
      * @return Response
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      */
     public function indexAction(Request $request, EntityManagerInterface $entityManager, DecklistManager $decklistManager)
     {
@@ -26,7 +26,7 @@ class IndexController extends Controller
 
         // decklist of the week
         $dbh = $entityManager->getConnection();
-        $rows = $dbh->executeQuery("SELECT decklist FROM highlight WHERE id=?", [1])->fetchAll();
+        $rows = $dbh->fetchAllAssociative("SELECT decklist FROM highlight WHERE id=?", [1]);
         $decklist = count($rows) ? json_decode($rows[0]['decklist']) : null;
 
         // TODO(plural): Remove this lookup once the DOTW contains UUID by default.

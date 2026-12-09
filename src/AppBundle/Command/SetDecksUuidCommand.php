@@ -56,7 +56,7 @@ class SetDecksUuidCommand extends Command
             // Only for decks missing a UUID already.
             . " WHERE uuid IS NULL";
 
-        $this->entityManager->getConnection()->executeQuery($sql);
+        $this->entityManager->getConnection()->executeStatement($sql);
 
         $output->writeln("<info>Done</info>");
 

@@ -2,14 +2,14 @@
 
 namespace AppBundle\Entity;
 
+use AppBundle\Behavior\Entity\NormalizableInterface;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use JMS\Serializer\Annotation\Exclude;
 
 /**
  * Modflag
  */
-class Modflag
+class Modflag implements NormalizableInterface
 {
     /**
      * @var integer
@@ -23,7 +23,6 @@ class Modflag
 
     /**
      * @var Collection<int, Decklist>
-     * @Exclude
      */
     private $decklists;
 
@@ -89,5 +88,13 @@ class Modflag
     public function getDecklists()
     {
         return $this->decklists;
+    }
+
+    public function normalize()
+    {
+        return [
+            'id' => $this->id,
+            'reason' => $this->reason,
+        ];
     }
 }

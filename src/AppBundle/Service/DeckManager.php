@@ -37,7 +37,7 @@ class DeckManager
     public function getByUser(User $user, bool $decode_variation = false)
     {
         $dbh = $this->entityManager->getConnection();
-        $decks = $dbh->executeQuery("
+        $decks = $dbh->fetchAllAssociative("
             SELECT
               d.id,
               d.uuid,
@@ -69,8 +69,7 @@ class DeckManager
             [
                 $user->getId(),
             ]
-        )
-                     ->fetchAll();
+        );
 
         foreach ($decks as $i => $deck) {
             $decks[$i]['id'] = intval($deck['id']);
@@ -78,7 +77,7 @@ class DeckManager
 
         // slots
 
-        $rows = $dbh->executeQuery("
+        $rows = $dbh->fetchAllAssociative("
             SELECT
               s.deck_id,
               c.code card_code,
@@ -92,8 +91,7 @@ class DeckManager
                 $user->getId(),
             ]
 
-        )
-                    ->fetchAll();
+        );
 
         $cards = [];
         foreach ($rows as $row) {
@@ -108,7 +106,7 @@ class DeckManager
 
         // changes
 
-        $rows = $dbh->executeQuery("
+        $rows = $dbh->fetchAllAssociative("
             SELECT
               DATE_FORMAT(c.date_creation, '%Y-%m-%dT%TZ') date_creation,
               c.variation,
@@ -121,8 +119,7 @@ class DeckManager
                 $user->getId(),
             ]
 
-        )
-                    ->fetchAll();
+        );
 
         $changes = [];
         foreach ($rows as $row) {

@@ -20,15 +20,24 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  */
 class ClaimsController extends AbstractOauthController
 {
-    private function deserializeClaim(Request $request)
+    private function deserializeClaim(Request $request): Claim
     {
-        $data = json_decode($request->getContent(), true);
-        if ($data === null) {
+        $data = json_decode((string) $request->getContent(), true);
+        if (!is_array($data)) {
             throw new BadRequestHttpException("Malformed JSON");
         }
 
-        /** @var Claim $claim */
-        $claim = $this->arrayTransformer->fromArray($data, 'AppBundle\Entity\Claim');
+        foreach (['name', 'url', 'rank', 'participants'] as $field) {
+            if (!array_key_exists($field, $data) || !is_scalar($data[$field])) {
+                throw new BadRequestHttpException(sprintf("Missing or invalid field '%s'", $field));
+            }
+        }
+
+        $claim = new Claim();
+        $claim->setName((string) $data['name']);
+        $claim->setUrl((string) $data['url']);
+        $claim->setRank((int) $data['rank']);
+        $claim->setParticipants((int) $data['participants']);
 
         return $claim;
     }
@@ -79,7 +88,7 @@ class ClaimsController extends AbstractOauthController
         $entityManager->persist($claim);
         $entityManager->flush();
 
-        $jsend = $this->getJsendResponse('success', ['claim' => $claim]);
+        $jsend = $this->getJsendResponse('success', ['claim' => $claim->normalize()]);
         // TODO(plural): Update claims code with necro to send UUID
         $url = $this->generateUrl('app_claims_get', ['decklist_id_or_uuid' => $decklist_id_or_uuid, 'id' => $claim->getId()], UrlGeneratorInterface::ABSOLUTE_URL);
 
@@ -142,7 +151,7 @@ class ClaimsController extends AbstractOauthController
     public function getAction(string $decklist_id_or_uuid, $id, EntityManagerInterface $entityManager)
     {
         $claim = $this->retrieveClaim($decklist_id_or_uuid, $id, $entityManager);
-        $jsend = $this->getJsendResponse('success', ['claim' => $claim]);
+        $jsend = $this->getJsendResponse('success', ['claim' => $claim->normalize()]);
         return $this->createJsonResponse($jsend);
     }
 
@@ -165,7 +174,7 @@ class ClaimsController extends AbstractOauthController
 
         $entityManager->flush();
 
-        $jsend = $this->getJsendResponse('success', ['claim' => $claim]);
+        $jsend = $this->getJsendResponse('success', ['claim' => $claim->normalize()]);
 
         return $this->createJsonResponse($jsend);
     }

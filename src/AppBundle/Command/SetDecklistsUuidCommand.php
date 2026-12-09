@@ -56,7 +56,7 @@ class SetDecklistsUuidCommand extends Command
             // Only for decklists missing a UUID already.
             . " WHERE uuid IS NULL";
 
-        $this->entityManager->getConnection()->executeQuery($sql);
+        $this->entityManager->getConnection()->executeStatement($sql);
 
         $output->writeln("<info>Done</info>");
 

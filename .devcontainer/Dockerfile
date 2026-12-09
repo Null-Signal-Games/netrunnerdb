@@ -36,7 +36,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN echo "<?php \$_SERVER['REMOTE_ADDR'] = '127.0.0.1'; unset(\$_SERVER['HTTP_CLIENT_IP'], \$_SERVER['HTTP_X_FORWARDED_FOR']);" > /etc/php-dev-bootstrap.php
 RUN { \
     echo 'memory_limit = -1'; \
-    echo 'mbstring.internal_encoding = UTF-8'; \
     echo 'display_errors = On'; \
     echo 'error_reporting = E_ALL'; \
     echo 'date.timezone = UTC'; \

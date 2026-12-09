@@ -57,7 +57,7 @@ class LegalityDecklistsRotationCommand extends Command
                 AND np.id >= p.id
                 AND ny.rotated = 0);";
 
-        $this->entityManager->getConnection()->executeQuery($sql);
+        $this->entityManager->getConnection()->executeStatement($sql);
         
         $rotations = $this->entityManager->getRepository(Rotation::class)->findBy([], ["dateStart" => "DESC"]);
         $decklists = $this->entityManager->getRepository(Decklist::class)->findBy([]);

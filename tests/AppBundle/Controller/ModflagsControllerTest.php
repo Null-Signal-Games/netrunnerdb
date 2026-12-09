@@ -28,6 +28,7 @@ class ModflagsControllerTest extends SmokeTestCase
         $payload = json_decode((string) $response->getContent(), true);
         $this->assertIsArray($payload);
         $this->assertGreaterThanOrEqual(1, $payload['count'] ?? 0);
+        $this->assertSame(['id', 'reason'], array_keys($payload['data'][0]));
         $this->assertSame(ModflagFixtures::MODFLAG_REASON, $payload['data'][0]['reason'] ?? null);
     }
 }

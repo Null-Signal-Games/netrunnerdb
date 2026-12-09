@@ -65,19 +65,19 @@ class PersonalizationHelper
 
         $content = [];
 
-        $content['is_liked'] = (boolean) $dbh->executeQuery("SELECT
+        $content['is_liked'] = (boolean) $dbh->fetchOne("SELECT
                             count(*)
                             FROM decklist d
                             JOIN vote v ON v.decklist_id=d.id
                             WHERE v.user_id=?
-                            AND d.id=?", [$user->getId(), $decklist->getId()])->fetch(\PDO::FETCH_NUM)[0];
+                            AND d.id=?", [$user->getId(), $decklist->getId()]);
 
-        $content['is_favorite'] = (boolean) $dbh->executeQuery("SELECT
+        $content['is_favorite'] = (boolean) $dbh->fetchOne("SELECT
                             count(*)
                             FROM decklist d
                             JOIN favorite f ON f.decklist_id=d.id
                             WHERE f.user_id=?
-                            AND d.id=?", [$user->getId(), $decklist->getId()])->fetch(\PDO::FETCH_NUM)[0];
+                            AND d.id=?", [$user->getId(), $decklist->getId()]);
 
         $content['is_author'] = ($user->getId() == $decklist->getUser()->getId());
 

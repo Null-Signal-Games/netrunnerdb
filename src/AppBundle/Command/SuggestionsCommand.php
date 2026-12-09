@@ -72,15 +72,16 @@ class SuggestionsCommand extends Command
         $dbh = $this->entityManager->getConnection();
 
         // a numeric array of all the decklists
-        $decklists = $dbh->executeQuery(
+        $decklists = $dbh->fetchAllAssociative(
                 "SELECT d.id
                 from deck d
                 where d.side_id=?
                 order by d.id",
             [ $side_id ]
-        )->fetchAll();
+        );
 
         // for each decklist, will give the cards included in this decklist
+        /** @var \Doctrine\DBAL\Statement $stmt */
         $stmt = $dbh->prepare(
                 "SELECT c.title
                 from deckslot d
@@ -90,9 +91,8 @@ class SuggestionsCommand extends Command
         );
 
         foreach ($decklists as $decklist_id) {
-            $stmt->execute([$decklist_id['id']]);
             // numeric array of card ids found in the decklist
-            $slots = $stmt->fetchAll();
+            $slots = $stmt->executeQuery([$decklist_id['id']])->fetchAllAssociative();
 
             // for each pair of card id found in $slots, we add 1 in the correct spot in $matrix
             for ($i = 0; $i < count($slots); $i++) {
@@ -133,7 +133,7 @@ class SuggestionsCommand extends Command
     {
         $dbh = $this->entityManager->getConnection();
 
-        return $dbh->executeQuery(
+        return $dbh->fetchAllAssociative(
                 "SELECT c.title,
                 count(*) nbdecklists
                 from card c
@@ -142,7 +142,7 @@ class SuggestionsCommand extends Command
                 group by c.title
                 order by c.title",
             [ $side_id ]
-        )->fetchAll();
+        );
     }
 
     /**
