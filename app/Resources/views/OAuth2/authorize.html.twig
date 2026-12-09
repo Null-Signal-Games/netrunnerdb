@@ -1,0 +1,51 @@
+{% extends '/layout.html.twig' %}
+
+{% block navbar %}{% endblock %}
+
+{% block body %}
+
+<div class="container">
+
+<div class="row">
+<div class="col-md-6 col-md-offset-3">
+
+<div class="panel panel-default">
+<div class="panel-heading">
+<h3 class="panel-title" style="line-height:2em"><img src="/apple-touch-icon.png" style="height:2em"> NetrunnerDB Authorization</h3>
+</div>
+<div class="panel-body">
+  <p>
+   The application <strong><em>{{ client.name }}</em></strong> would like to connect to your account, <strong><em>{{ app.user.username }}</em></strong>.
+  </p>
+  <p>
+  If you want to authorize a different account than <strong><em>{{ app.user.username }}</em></strong>, please <a href="{{ path('fos_user_security_logout') }}?redirect_to={{ app.request.requesturi | url_encode }}">log out and log back in</a>.
+  </p>
+  <p>
+    If you agree, <strong><em>{{ client.name }}</em></strong> will be able to perform the following operations on your behalf:
+  </p>
+  <ul>
+    <li>Read your decks saved on NetrunnerDB</li>
+    <li>Modify a deck or create a new one on NetrunnerDB</li>
+  </ul>
+  <div class="form">
+  <form method="post" action="{{ path('fos_oauth_server_authorize') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('oauth2_authorize') }}" />
+    <input type="hidden" name="client_id" value="{{ client_id }}" />
+    <input type="hidden" name="response_type" value="{{ response_type }}" />
+    <input type="hidden" name="redirect_uri" value="{{ redirect_uri }}" />
+    <input type="hidden" name="state" value="{{ state }}" />
+    <input type="hidden" name="scope" value="{{ scope }}" />
+    <input type="submit" class="btn btn-primary" name="accepted" value="Allow" />
+    <input type="submit" class="btn btn-danger" name="rejected" value="Deny" />
+  </form>
+  </div>
+</div>
+</div>
+
+</div>
+</div>
+</div>
+
+{% endblock %}
+
+{% block footer %}{% endblock %}
