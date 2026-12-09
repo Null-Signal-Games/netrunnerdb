@@ -190,6 +190,43 @@ class OAuth2FlowTest extends SmokeTestCase
         $this->assertSame(UserFixtures::USER_PLURAL, $accountPayload['data'][0]['username'] ?? null);
     }
 
+    public function testTokenExchangeSupportsAuthorizationBasicHeader(): void
+    {
+        $redirectUri = 'http://localhost:8080/api/doc/oauth2-redirect';
+        $client = static::createClient();
+        $oauthClient = $this->createOAuthClient($client, [$redirectUri], ['authorization_code']);
+        $this->loginOnOAuthFirewall($client, UserFixtures::USER_PLURAL, 'password');
+
+        $params = $this->authorizeAndExtractRedirect($client, $oauthClient, $redirectUri, 'raw-basic-state', 'accepted');
+        $code = $params['code'] ?? '';
+        $this->assertNotSame('', $code);
+
+        $basicCredentials = base64_encode($oauthClient->getPublicId() . ':' . $oauthClient->getSecret());
+        $client->request(
+            'POST',
+            '/oauth/v2/token',
+            [
+                'grant_type' => 'authorization_code',
+                'code' => $code,
+                'redirect_uri' => $redirectUri,
+            ],
+            [],
+            [
+                'HTTP_AUTHORIZATION' => 'Basic ' . $basicCredentials,
+            ]
+        );
+
+        $response = $client->getResponse();
+        $this->assertSame(200, $response->getStatusCode());
+        $payload = json_decode((string) $response->getContent(), true);
+        $this->assertIsArray($payload);
+        $accessToken = $payload['access_token'] ?? null;
+        $this->assertIsString($accessToken);
+
+        $accountPayload = $this->assertPrivateApiResponse('/api/2.0/private/account/info', $accessToken, 'GET', null, 1);
+        $this->assertSame(UserFixtures::USER_PLURAL, $accountPayload['data'][0]['username'] ?? null);
+    }
+
     public function testTokenEndpointRejectsInvalidClientCredentials(): void
     {
         $redirectUri = 'http://localhost:8080/api/doc/oauth2-redirect';
