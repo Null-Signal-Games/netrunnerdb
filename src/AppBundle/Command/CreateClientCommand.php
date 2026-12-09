@@ -3,7 +3,7 @@
 namespace AppBundle\Command;
 
 use AppBundle\Entity\Client;
-use FOS\OAuthServerBundle\Entity\ClientManager;
+use AppBundle\Service\OAuth2Manager;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputInterface;
@@ -11,13 +11,13 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class CreateClientCommand extends Command
 {
-    /** @var ClientManager $clientManager */
-    private $clientManager;
+    /** @var OAuth2Manager $oauth2Manager */
+    private $oauth2Manager;
 
-    public function __construct(ClientManager $clientManager)
+    public function __construct(OAuth2Manager $oauth2Manager)
     {
         parent::__construct();
-        $this->clientManager = $clientManager;
+        $this->oauth2Manager = $oauth2Manager;
     }
 
     protected function configure()
@@ -58,12 +58,11 @@ EOT
 
     protected function execute(InputInterface $input, OutputInterface $output)
     {
-        /** @var Client $client */
-        $client = $this->clientManager->createClient();
-        $client->setRedirectUris($input->getOption('redirect-uri'));
-        $client->setAllowedGrantTypes($input->getOption('grant-type'));
-        $client->setName($input->getOption('client-name'));
-        $this->clientManager->updateClient($client);
+        $client = $this->oauth2Manager->createClient(
+            (string) $input->getOption('client-name'),
+            (array) $input->getOption('redirect-uri'),
+            (array) $input->getOption('grant-type')
+        );
         $output->writeln(
             sprintf(
                 'Added a new client with public id <info>%s</info>, secret <info>%s</info>',

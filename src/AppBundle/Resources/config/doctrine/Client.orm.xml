@@ -6,6 +6,10 @@
         <id name="id" type="integer">
             <generator strategy="AUTO"/>
         </id>
+        <field name="randomId" column="random_id" type="string"/>
+        <field name="redirectUris" column="redirect_uris" type="array"/>
+        <field name="secret" column="secret" type="string"/>
+        <field name="allowedGrantTypes" column="allowed_grant_types" type="array"/>
         <field name="name" type="string"/>
         <one-to-many field="claims" target-entity="Claim" mapped-by="client">
             <cascade>

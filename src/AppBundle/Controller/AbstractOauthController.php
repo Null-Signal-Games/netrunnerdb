@@ -4,9 +4,10 @@ namespace AppBundle\Controller;
 
 use AppBundle\Entity\AccessToken;
 use AppBundle\Entity\Client;
-use FOS\OAuthServerBundle\Entity\AccessTokenManager;
+use AppBundle\Service\OAuth2Manager;
 use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -16,12 +17,16 @@ use Symfony\Component\HttpFoundation\Response;
  */
 abstract class AbstractOauthController extends Controller
 {
-    /** @var AccessTokenManager $accessTokenManager */
-    private $accessTokenManager;
+    /** @var OAuth2Manager $oauth2Manager */
+    private $oauth2Manager;
 
-    public function __construct(AccessTokenManager $accessTokenManager)
+    /** @var RequestStack $requestStack */
+    private $requestStack;
+
+    public function __construct(OAuth2Manager $oauth2Manager, RequestStack $requestStack)
     {
-        $this->accessTokenManager = $accessTokenManager;
+        $this->oauth2Manager = $oauth2Manager;
+        $this->requestStack = $requestStack;
     }
 
     /**
@@ -29,16 +34,19 @@ abstract class AbstractOauthController extends Controller
      */
     public function getOauthClient(): Client
     {
-        $token = $this
-            ->accessTokenManager
-            ->findTokenBy([
-                'user' => $this->getUser(),
-            ]);
+        $request = $this->requestStack->getCurrentRequest();
+        $tokenString = $request !== null ? $this->oauth2Manager->extractBearerToken($request) : null;
+        $token = $tokenString !== null ? $this->oauth2Manager->findValidAccessToken($tokenString) : null;
         if (!$token instanceof AccessToken) {
             throw $this->createAccessDeniedException();
         }
 
-        return $token->getClient();
+        $client = $token->getClient();
+        if (!$client instanceof Client) {
+            throw $this->createAccessDeniedException();
+        }
+
+        return $client;
     }
 
     /**

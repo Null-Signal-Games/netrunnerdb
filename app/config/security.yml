@@ -14,12 +14,18 @@ security:
     firewalls:
         api:
             pattern:    ^/api_oauth2
-            fos_oauth:  true
             stateless:  true
+            provider:   app_user_provider
+            guard:
+                authenticators:
+                    - AppBundle\Security\OAuth2TokenAuthenticator
         api_20:
             pattern:    ^/api/\d+.\d+/private
-            fos_oauth:  true
             stateless:  true
+            provider:   app_user_provider
+            guard:
+                authenticators:
+                    - AppBundle\Security\OAuth2TokenAuthenticator
         oauth_token:
             pattern:    ^/oauth/v2/token
             security:   false

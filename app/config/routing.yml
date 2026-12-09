@@ -66,10 +66,16 @@ fos_user_resetting_reset:
         _controller: AppBundle:UserAccount:resetPassword
 
 fos_oauth_server_token:
-    resource: "@FOSOAuthServerBundle/Resources/config/routing/token.xml"
+    path: /oauth/v2/token
+    methods: [GET, POST]
+    defaults:
+        _controller: AppBundle:OAuth2:token
 
 fos_oauth_server_authorize:
-    resource: "@FOSOAuthServerBundle/Resources/config/routing/authorize.xml"
+    path: /oauth/v2/auth
+    methods: [GET, POST]
+    defaults:
+        _controller: AppBundle:OAuth2:authorize
 
 oauth_server_auth_login:
     path:  /oauth/v2/auth_login

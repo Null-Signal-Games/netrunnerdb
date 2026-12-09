@@ -6,6 +6,10 @@
         <id name="id" type="integer">
             <generator strategy="AUTO"/>
         </id>
+        <field name="token" column="token" type="string" unique="true"/>
+        <field name="redirectUri" column="redirect_uri" type="text"/>
+        <field name="expiresAt" column="expires_at" type="integer" nullable="true"/>
+        <field name="scope" column="scope" type="string" nullable="true"/>
         <many-to-one field="client" target-entity="Client">
             <join-column name="client_id" referenced-column-name="id"/>
         </many-to-one>
