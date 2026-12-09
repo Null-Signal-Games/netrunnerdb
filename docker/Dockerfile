@@ -31,7 +31,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 RUN { \
     echo 'memory_limit = -1'; \
-    echo 'mbstring.internal_encoding = UTF-8'; \
     echo 'date.timezone = UTC'; \
     echo 'opcache.enable = 1'; \
     echo 'pcov.enabled = 0'; \
