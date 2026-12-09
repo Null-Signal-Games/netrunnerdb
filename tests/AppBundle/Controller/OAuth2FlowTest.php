@@ -139,6 +139,18 @@ class OAuth2FlowTest extends SmokeTestCase
 
         $refreshedAccount = $this->assertPrivateApiResponse('/api/2.0/private/account/info', $newAccessToken, 'GET', null, 1);
         $this->assertSame(UserFixtures::USER_PLURAL, $refreshedAccount['data'][0]['username'] ?? null);
+
+        // Rotated refresh token should fail
+        $client->request('POST', '/oauth/v2/token', [
+            'grant_type' => 'refresh_token',
+            'refresh_token' => $refreshToken,
+            'client_id' => $oauthClient->getPublicId(),
+            'client_secret' => $oauthClient->getSecret(),
+        ]);
+        $reusedRefreshResponse = $client->getResponse();
+        $this->assertSame(400, $reusedRefreshResponse->getStatusCode());
+        $reusedRefreshPayload = json_decode((string) $reusedRefreshResponse->getContent(), true);
+        $this->assertSame('invalid_grant', $reusedRefreshPayload['error'] ?? null);
     }
 
     public function testTokenExchangeSupportsHttpBasicAuth(): void
