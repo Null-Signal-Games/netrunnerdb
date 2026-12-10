@@ -19,12 +19,12 @@
 !var/SymfonyRequirements.php
 /var/HTML
 /vendor/
-/web/bundles/
+/public/bundles/
 .php_cs.cache
 # Both entries for card image are here to ignore symlinks as well as real folders.
-/web/card_image/
-/web/card_image
-/web/corp.json
-/web/runner.json
-/web/update_log.txt
+/public/card_image/
+/public/card_image
+/public/corp.json
+/public/runner.json
+/public/update_log.txt
 .DS_Store

@@ -24,12 +24,12 @@ The data used by NetrunnerDB is at https://github.com/NetrunnerDB/netrunner-card
 - If the above command fails, edit app/config/parameters.yml and try again
 - Create the tables: `php bin/console doctrine:schema:update --force`
 - Import all the data from the data repository: `php bin/console app:import:std -f path_to_json_repository`
-- [Configure your web server with the correct DocumentRoot](http://symfony.com/doc/current/cookbook/configuration/web_server_configuration.html). Alternatively, [use PHP's built-in Web Server](http://symfony.com/doc/current/cookbook/web_server/built_in.html). Set your DocumentRoot to `netrunnerdb/web`
+- [Configure your web server with the correct DocumentRoot](http://symfony.com/doc/current/cookbook/configuration/web_server_configuration.html). Alternatively, [use PHP's built-in Web Server](http://symfony.com/doc/current/cookbook/web_server/built_in.html). Set your DocumentRoot to `netrunnerdb/public`
 - Point your browser to `/app_dev.php`
 
 ## How to add card images
 
-- Put the card images in `web/card_image/` (`web/card_image/01001.png`, etc.)
+- Put the card images in `public/card_image/` (`public/card_image/01001.png`, etc.)
 
 ## How to update
 
@@ -50,7 +50,7 @@ where `decklist_id` is the numeric id of the deck you want to highlight.
 
 ## Update log
 
-If you want to show site updates on the home page, copy `web/update_log.example.txt` to `web/update_log.txt` and copy the format with your own data. The update log shows dates, each with a list of updates. The update log should be kept fairly concise, with only information that is relevant to users of the website, not developers.
+If you want to show site updates on the home page, copy `public/update_log.example.txt` to `public/update_log.txt` and copy the format with your own data. The update log shows dates, each with a list of updates. The update log should be kept fairly concise, with only information that is relevant to users of the website, not developers.
 
 ## Setup an admin account
 
