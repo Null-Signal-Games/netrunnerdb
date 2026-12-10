@@ -27,7 +27,7 @@ class RulingFixtures extends Fixture implements DependentFixtureInterface
     public function load(ObjectManager $manager): void
     {
         /** @var User $plural */
-        $plural = $this->getReference(UserFixtures::REFERENCE_PREFIX . UserFixtures::USER_PLURAL);
+        $plural = $this->getReference(UserFixtures::REFERENCE_PREFIX . UserFixtures::USER_PLURAL, User::class);
         $card = $manager->getRepository(Card::class)->findOneBy(['code' => self::RULING_CARD_CODE]);
         if (!$card instanceof Card) {
             throw new \RuntimeException(sprintf('Required fixture card "%s" was not found. Did you run app:import:std?', self::RULING_CARD_CODE));

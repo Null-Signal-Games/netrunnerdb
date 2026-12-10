@@ -4,14 +4,15 @@ namespace AppBundle\Controller;
 
 use AppBundle\Entity\Card;
 use AppBundle\Entity\Decklist;
+use AppBundle\Entity\User;
 use AppBundle\Service\PersonalizationHelper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
-class InfoController extends Controller
+class InfoController extends AbstractController
 {
     /**
      * @param Request                       $request
@@ -31,6 +32,9 @@ class InfoController extends Controller
         }
 
         $user = $this->getUser();
+        if (!$user instanceof User) {
+            return new JsonResponse(['is_authenticated' => false]);
+        }
 
         $content = $helper->defaultBlock($user);
 

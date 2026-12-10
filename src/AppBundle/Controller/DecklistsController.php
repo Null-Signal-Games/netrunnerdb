@@ -11,13 +11,14 @@ use AppBundle\Service\DiffService;
 use AppBundle\Service\TextProcessor;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use AppBundle\Entity\Decklist;
 use AppBundle\Entity\Mwl;
+use AppBundle\Entity\User;
 use Symfony\Component\HttpFoundation\Request;
 
-class DecklistsController extends Controller
+class DecklistsController extends AbstractController
 {
 
     /**
@@ -53,7 +54,7 @@ class DecklistsController extends Controller
             case 'favorites':
                 $response->setPrivate();
                 $user = $this->getUser();
-                if (!$user) {
+                if (!$user instanceof User) {
                     $result = ['decklists' => [], 'count' => 0];
                 } else {
                     $result = $decklistManager->favorites($user->getId(), $start, $limit);
@@ -64,7 +65,7 @@ class DecklistsController extends Controller
             case 'mine':
                 $response->setPrivate();
                 $user = $this->getUser();
-                if (!$user) {
+                if (!$user instanceof User) {
                     $result = ['decklists' => [], 'count' => 0];
                 } else {
                     $result = $decklistManager->by_author($user->getId(), $start, $limit);
@@ -242,12 +243,12 @@ class DecklistsController extends Controller
     {
         $dbh = $entityManager->getConnection();
 
-        $cards_code = $request->query->get('cards');
+        $cards_code = $request->query->all()['cards'] ?? null;
         $faction_code = str_replace('-', '_', strtolower(TextProcessor::sanitizeString($request->query->get('faction'))));
         $author_name = TextProcessor::sanitizeString($request->query->get('author'));
         $decklist_title = TextProcessor::sanitizeString($request->query->get('title'));
         $sort = $request->query->get('sort');
-        $packs = $request->query->get('packs');
+        $packs = $request->query->all()['packs'] ?? null;
         $mwl_code = $request->query->get('mwl_code');
         $rotation_id = $request->query->get('rotation_id');
         $is_legal = $request->query->get('is_legal');

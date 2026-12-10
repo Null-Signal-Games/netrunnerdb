@@ -5,11 +5,11 @@ namespace AppBundle\Controller;
 use AppBundle\Entity\Decklist;
 use AppBundle\Service\DecklistManager;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class IndexController extends Controller
+class IndexController extends AbstractController
 {
     /**
      * @param Request                $request

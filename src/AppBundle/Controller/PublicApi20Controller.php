@@ -19,15 +19,13 @@ use AppBundle\Entity\Side;
 use DateTime;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
-use Symfony\Component\Cache\Adapter\AdapterInterface;
-use Symfony\Component\Cache\Adapter\FilesystemAdapter;
+use Psr\Cache\CacheItemPoolInterface;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Contracts\Cache\ItemInterface;
 
-class PublicApi20Controller extends Controller
+class PublicApi20Controller extends AbstractController
 {
     /** @var EntityManagerInterface $entityManager */
     protected $entityManager;
@@ -35,7 +33,7 @@ class PublicApi20Controller extends Controller
     protected $cardImageUrl;
     protected $shortCache;
 
-    public function __construct(EntityManagerInterface $entityManager, AdapterInterface $cache, string $cardImageUrl, string $shortCache)
+    public function __construct(EntityManagerInterface $entityManager, CacheItemPoolInterface $cache, string $cardImageUrl, string $shortCache)
     {
       $this->entityManager = $entityManager;
       $this->cache = $cache;
@@ -476,10 +474,8 @@ class PublicApi20Controller extends Controller
 
     /**
      * Get a deck
-     *
-     * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"id" = "deck_id"})
      */
-    public function deckByIdAction(Deck $deck, Request $request)
+    public function deckByIdAction(#[MapEntity(id: 'deck_id')] Deck $deck, Request $request)
     {
         // Not currently caching because this is currently very rarely used.
         if (!$deck->getUser()->getShareDecks()) {
@@ -491,10 +487,8 @@ class PublicApi20Controller extends Controller
 
     /**
      * Get a deck by UUID
-     *
-     * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"mapping": {"deck_uuid": "uuid"}})
      */
-    public function deckByUuidAction(Deck $deck, Request $request)
+    public function deckByUuidAction(#[MapEntity(mapping: ['deck_uuid' => 'uuid'])] Deck $deck, Request $request)
     {
         // Not currently caching because this is currently very rarely used.
         if (!$deck->getUser()->getShareDecks()) {

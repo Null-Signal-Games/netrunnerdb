@@ -6,25 +6,24 @@ use AppBundle\Entity\Card;
 use AppBundle\Entity\Ruling;
 use AppBundle\Service\TextProcessor;
 use Doctrine\ORM\EntityManagerInterface;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Description of RulingController
  *
  * @author Alsciende <alsciende@icloud.com>
  */
-class RulingController extends Controller
+class RulingController extends AbstractController
 {
     /**
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @param TextProcessor          $textProcessor
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     *
-     * @IsGranted("ROLE_GURU")
      */
+    #[IsGranted('ROLE_GURU')]
     public function postAction(Request $request, EntityManagerInterface $entityManager, TextProcessor $textProcessor)
     {
         $card = $entityManager->getRepository(Card::class)->find($request->request->get('card_id'));
@@ -52,9 +51,8 @@ class RulingController extends Controller
      * @param EntityManagerInterface $entityManager
      * @param TextProcessor          $textProcessor
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     *
-     * @IsGranted("ROLE_GURU")
      */
+    #[IsGranted('ROLE_GURU')]
     public function editAction(Request $request, EntityManagerInterface $entityManager, TextProcessor $textProcessor)
     {
         $ruling = $entityManager->getRepository(Ruling::class)->find($request->request->get('ruling_id'));
@@ -78,9 +76,8 @@ class RulingController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     *
-     * @IsGranted("ROLE_GURU")
      */
+    #[IsGranted('ROLE_GURU')]
     public function deleteAction(Request $request, EntityManagerInterface $entityManager)
     {
         $ruling = $entityManager->getRepository(Ruling::class)->find($request->request->get('ruling_id'));

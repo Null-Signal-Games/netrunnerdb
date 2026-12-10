@@ -8,6 +8,9 @@ use AppBundle\Entity\Modflag;
 use AppBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Twig\Environment;
@@ -25,8 +28,7 @@ class ModerationHelper
     /** @var EntityManagerInterface $entityManager */
     private $entityManager;
 
-    /** @var \Swift_Mailer $mailer */
-    private $mailer;
+    private MailerInterface $mailer;
 
     /** @var Environment $twig */
     private $twig;
@@ -37,7 +39,7 @@ class ModerationHelper
     /** @var LoggerInterface $logger */
     private $logger;
 
-    public function __construct(EntityManagerInterface $entityManager, \Swift_Mailer $mailer, Environment $twig, RouterInterface $router, LoggerInterface $logger)
+    public function __construct(EntityManagerInterface $entityManager, MailerInterface $mailer, Environment $twig, RouterInterface $router, LoggerInterface $logger)
     {
         $this->entityManager = $entityManager;
         $this->mailer = $mailer;
@@ -131,11 +133,11 @@ class ModerationHelper
             ]
         );
         $this->logger->debug($body);
-        $message = \Swift_Message::newInstance()
-                                ->setSubject("Your decklist on NetrunnerDB")
-                                ->setFrom("moderation@netrunnerdb.com", "NetrunnerDB Moderation Team")
-                                ->setTo($decklist->getUser()->getEmail())
-                                ->setBody($body, 'text/html');
+        $message = (new Email())
+            ->subject('Your decklist on NetrunnerDB')
+            ->from(new Address('moderation@netrunnerdb.com', 'NetrunnerDB Moderation Team'))
+            ->to((string) $decklist->getUser()->getEmail())
+            ->html($body);
 
         $this->mailer->send($message);
     }

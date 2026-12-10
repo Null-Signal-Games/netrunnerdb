@@ -3,8 +3,11 @@
 namespace Tests\PHPStan;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr\BinaryOp\Concat;
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Scalar\String_;
 use PHPStan\Analyser\Scope;
 use ReflectionMethod;
 use ShipMonk\PHPStan\DeadCode\Graph\ClassMethodRef;
@@ -12,18 +15,19 @@ use ShipMonk\PHPStan\DeadCode\Graph\ClassMethodUsage;
 use ShipMonk\PHPStan\DeadCode\Graph\UsageOrigin;
 use ShipMonk\PHPStan\DeadCode\Provider\ReflectionBasedMemberUsageProvider;
 use ShipMonk\PHPStan\DeadCode\Provider\VirtualUsageData;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * Marks Symfony 3 YAML/annotation-routed controller actions and forward() targets as used.
+ * Marks Symfony YAML/attribute-routed controller actions and forward() targets as used.
  */
 final class Symfony3RoutingUsageProvider extends ReflectionBasedMemberUsageProvider
 {
     /** @var array<string, array<string, string>> class => [method => routeName] */
     private array $routedActions = [];
 
-    /** @var array<string, true> controller classes imported with type: annotation */
-    private array $annotationControllers = [];
+    /** @var array<string, true> controller file paths imported with type: attribute */
+    private array $attributeControllerFiles = [];
 
     /**
      * @param list<string> $routingFiles
@@ -45,15 +49,15 @@ final class Symfony3RoutingUsageProvider extends ReflectionBasedMemberUsageProvi
                     continue;
                 }
 
-                if (($config['type'] ?? null) === 'annotation' && isset($config['resource'])) {
-                    if (preg_match('#^@AppBundle/Controller/(.+)\.php$#', (string) $config['resource'], $m)) {
-                        $class = 'AppBundle\\Controller\\' . str_replace('/', '\\', $m[1]);
-                        $this->annotationControllers[$class] = true;
+                if (($config['type'] ?? null) === 'attribute' && isset($config['resource'])) {
+                    $resolvedPath = realpath(dirname($file) . '/' . (string) $config['resource']);
+                    if ($resolvedPath !== false) {
+                        $this->attributeControllerFiles[$resolvedPath] = true;
                     }
                     continue;
                 }
 
-                $controller = $config['defaults']['_controller'] ?? null;
+                $controller = $config['controller'] ?? $config['defaults']['_controller'] ?? null;
                 if (is_string($controller)) {
                     $resolved = $this->resolveController($controller);
                     if ($resolved !== null) {
@@ -85,10 +89,13 @@ final class Symfony3RoutingUsageProvider extends ReflectionBasedMemberUsageProvi
             return VirtualUsageData::withNote("Symfony route '{$routeName}'");
         }
 
-        if (isset($this->annotationControllers[$className])) {
-            $doc = $method->getDocComment();
-            if ($doc !== false && strpos($doc, '@Route') !== false) {
-                return VirtualUsageData::withNote('Symfony @Route annotation');
+        $fileName = $method->getDeclaringClass()->getFileName();
+        if ($fileName !== false) {
+            $realFile = realpath($fileName);
+            if ($realFile !== false && isset($this->attributeControllerFiles[$realFile])) {
+                if ($method->getAttributes(Route::class) !== []) {
+                    return VirtualUsageData::withNote('Symfony #[Route] attribute');
+                }
             }
         }
 
@@ -121,6 +128,22 @@ final class Symfony3RoutingUsageProvider extends ReflectionBasedMemberUsageProvi
             }
         }
 
+        if ($usages === [] && $args[0]->value instanceof Concat) {
+            $concat = $args[0]->value;
+            if ($concat->left instanceof ClassConstFetch && $concat->right instanceof String_) {
+                $className = $concat->left->class instanceof Node\Name && $concat->left->class->toString() === 'self'
+                    ? $scope->getClassReflection()?->getName()
+                    : null;
+                $suffix = $concat->right->value;
+                if ($className !== null && str_starts_with($suffix, '::')) {
+                    $usages[] = new ClassMethodUsage(
+                        UsageOrigin::createRegular($node, $scope),
+                        new ClassMethodRef($className, substr($suffix, 2), false)
+                    );
+                }
+            }
+        }
+
         return $usages;
     }
 
@@ -129,10 +152,6 @@ final class Symfony3RoutingUsageProvider extends ReflectionBasedMemberUsageProvi
      */
     private function resolveController(string $controller): ?array
     {
-        if (preg_match('/^AppBundle:([^:]+):([^:]+)$/', $controller, $m)) {
-            return ['AppBundle\\Controller\\' . $m[1] . 'Controller', $m[2] . 'Action'];
-        }
-
         if (strpos($controller, '::') !== false) {
             [$class, $method] = explode('::', $controller, 2);
 

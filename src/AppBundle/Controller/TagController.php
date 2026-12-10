@@ -3,21 +3,21 @@
 namespace AppBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use AppBundle\Entity\Deck;
+use AppBundle\Entity\User;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-class TagController extends Controller
+class TagController extends AbstractController
 {
     /**
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function addAction(Request $request, EntityManagerInterface $entityManager)
     {
         $list_uuid = $request->get('uuids');
@@ -34,6 +34,8 @@ class TagController extends Controller
         }, $list_tag);
 
         $response = ["success" => true];
+        /** @var User $user */
+        $user = $this->getUser();
 
         foreach ($list_uuid as $uuid) {
             /** @var Deck|null $deck */
@@ -41,7 +43,7 @@ class TagController extends Controller
             if (!$deck) {
                 continue;
             }
-            if ($this->getUser()->getId() != $deck->getUser()->getId()) {
+            if ($user->getId() != $deck->getUser()->getId()) {
                 continue;
             }
             $tags = array_values(array_filter(array_unique(array_merge(explode(' ', $deck->getTags()), $list_tag)), function ($tag) {
@@ -59,15 +61,16 @@ class TagController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function removeAction(Request $request, EntityManagerInterface $entityManager)
     {
         $list_uuid = $request->get('uuids');
         $list_tag = $request->get('tags');
 
         $response = ["success" => true];
+        /** @var User $user */
+        $user = $this->getUser();
 
         foreach ($list_uuid as $uuid) {
             /** @var Deck|null $deck */
@@ -75,7 +78,7 @@ class TagController extends Controller
             if (!$deck) {
                 continue;
             }
-            if ($this->getUser()->getId() != $deck->getUser()->getId()) {
+            if ($user->getId() != $deck->getUser()->getId()) {
                 continue;
             }
             $tags = array_values(array_diff(explode(' ', $deck->getTags()), $list_tag));
@@ -91,14 +94,15 @@ class TagController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function clearAction(Request $request, EntityManagerInterface $entityManager)
     {
         $list_uuid = $request->get('uuids');
 
         $response = ["success" => true];
+        /** @var User $user */
+        $user = $this->getUser();
 
         foreach ($list_uuid as $uuid) {
             /** @var Deck|null $deck */
@@ -106,7 +110,7 @@ class TagController extends Controller
             if (!$deck) {
                 continue;
             }
-            if ($this->getUser()->getId() != $deck->getUser()->getId()) {
+            if ($user->getId() != $deck->getUser()->getId()) {
                 continue;
             }
             $response['tags'][$deck->getUuid()] = [];

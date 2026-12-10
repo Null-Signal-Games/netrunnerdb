@@ -1,0 +1,73 @@
+fos_js_routing:
+    resource: "@FOSJsRoutingBundle/Resources/config/routing/routing-sf4.xml"
+
+fos_user_security_login:
+    path: /login
+    methods: [GET, POST]
+    controller: AppBundle\Controller\UserAccountController::loginAction
+
+fos_user_security_check:
+    path: /login_check
+    methods: [POST]
+    controller: AppBundle\Controller\UserAccountController::checkAction
+
+fos_user_security_logout:
+    path: /logout
+    methods: [GET, POST]
+    controller: AppBundle\Controller\UserAccountController::logoutAction
+
+fos_user_profile_show:
+    path: /profile/
+    methods: [GET]
+    controller: AppBundle\Controller\UserAccountController::profileShowAction
+
+fos_user_registration_register:
+    path: /register/
+    methods: [GET, POST]
+    controller: AppBundle\Controller\UserAccountController::registerAction
+
+fos_user_registration_confirmed:
+    path: /register/confirmed
+    methods: [GET]
+    controller: AppBundle\Controller\UserAccountController::registrationConfirmedAction
+
+fos_user_resetting_request:
+    path: /resetting/request
+    methods: [GET]
+    controller: AppBundle\Controller\UserAccountController::resetRequestAction
+
+fos_user_resetting_send_email:
+    path: /resetting/send-email
+    methods: [POST]
+    controller: AppBundle\Controller\UserAccountController::resetSendEmailAction
+
+fos_user_resetting_check_email:
+    path: /resetting/check-email
+    methods: [GET]
+    controller: AppBundle\Controller\UserAccountController::resetCheckEmailAction
+
+fos_user_resetting_reset:
+    path: /resetting/reset/{token}
+    methods: [GET, POST]
+    controller: AppBundle\Controller\UserAccountController::resetPasswordAction
+
+fos_oauth_server_token:
+    path: /oauth/v2/token
+    methods: [GET, POST]
+    controller: AppBundle\Controller\OAuth2Controller::tokenAction
+
+fos_oauth_server_authorize:
+    path: /oauth/v2/auth
+    methods: [GET, POST]
+    controller: AppBundle\Controller\OAuth2Controller::authorizeAction
+
+oauth_server_auth_login:
+    path: /oauth/v2/auth_login
+    controller: AppBundle\Controller\SecurityController::loginAction
+
+oauth_server_auth_login_check:
+    path: /oauth/v2/auth_login_check
+
+app:
+    resource: ../src/AppBundle/Resources/config/routing.yml
+    prefix: /

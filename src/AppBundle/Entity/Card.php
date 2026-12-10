@@ -286,7 +286,7 @@ class Card implements NormalizableInterface, TimestampableInterface
                 $mandatoryFields[] = 'cost';
                 $mandatoryFields[] = 'faction_cost';
                 $mandatoryFields[] = 'memory_cost';
-                if (strstr($this->keywords, 'Icebreaker') !== false) {
+                if (strstr((string) $this->keywords, 'Icebreaker') !== false) {
                     $mandatoryFields[] = 'strength';
                 }
                 break;

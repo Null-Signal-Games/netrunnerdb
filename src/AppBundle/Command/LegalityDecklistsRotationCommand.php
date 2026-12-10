@@ -7,6 +7,7 @@ use AppBundle\Entity\Rotation;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use AppBundle\Service\RotationService;
 
@@ -14,6 +15,7 @@ use AppBundle\Service\RotationService;
  *
  * @author Alsciende <alsciende@icloud.com>
  */
+#[AsCommand(name: 'app:legality:decklists-rotation')]
 class LegalityDecklistsRotationCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
@@ -29,7 +31,7 @@ class LegalityDecklistsRotationCommand extends Command
         $this->rotationService = $rotationService;
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
                 ->setName('app:legality:decklists-rotation')
@@ -37,7 +39,7 @@ class LegalityDecklistsRotationCommand extends Command
         ;
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $sql = "UPDATE decklist d
             JOIN decklistslot s ON d.id = s.decklist_id

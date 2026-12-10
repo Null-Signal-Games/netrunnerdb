@@ -2,14 +2,13 @@
 
 namespace Tests\AppBundle\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\AppBundle\DataFixtures\DecklistFixtures;
 use Tests\AppBundle\DataFixtures\UserFixtures;
 
 class DecklistsControllerTest extends SmokeTestCase
 {
-    /**
-     * @dataProvider listTypesProvider
-     */
+    #[DataProvider('listTypesProvider')]
     public function testList(string $url, string $expectedTitle): void
     {
         $this->assertPublicPageLoads($url, 'head > title', $expectedTitle);
@@ -18,7 +17,7 @@ class DecklistsControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string, string}>
      */
-    public function listTypesProvider(): array
+    public static function listTypesProvider(): array
     {
         return [
             'default (popular)' => ['/en/decklists', 'Popular Decklists'],
@@ -34,9 +33,7 @@ class DecklistsControllerTest extends SmokeTestCase
         ];
     }
 
-    /**
-     * @dataProvider authenticatedListTypesProvider
-     */
+    #[DataProvider('authenticatedListTypesProvider')]
     public function testAuthenticatedListTypes(string $url, string $expectedTitle): void
     {
         $this->assertAuthenticatedPageLoads($url, UserFixtures::USER_PLURAL, 'head > title', $expectedTitle);
@@ -45,7 +42,7 @@ class DecklistsControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string, string}>
      */
-    public function authenticatedListTypesProvider(): array
+    public static function authenticatedListTypesProvider(): array
     {
         return [
             'favorites (authenticated)' => ['/en/decklists/favorites', 'Favorite Decklists'],

@@ -5,6 +5,7 @@ namespace AppBundle\Command\Moderation;
 use AppBundle\Entity\Moderation;
 use AppBundle\Service\ModerationHelper;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputArgument;
@@ -16,6 +17,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  *
  * @author cedric
  */
+#[AsCommand(name: 'app:moderation:log')]
 class ModerationLogCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
@@ -31,7 +33,7 @@ class ModerationLogCommand extends Command
         $this->moderationHelper = $moderationHelper;
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setName('app:moderation:log')
@@ -40,7 +42,7 @@ class ModerationLogCommand extends Command
         ;
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $limit = (int) $input->getArgument('limit');
 

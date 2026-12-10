@@ -6,7 +6,6 @@ use AppBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Security\Http\Event\InteractiveLoginEvent;
-use Symfony\Component\Security\Http\SecurityEvents;
 
 class LastLoginListener implements EventSubscriberInterface
 {
@@ -21,7 +20,7 @@ class LastLoginListener implements EventSubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
-            SecurityEvents::INTERACTIVE_LOGIN => 'onSecurityInteractiveLogin',
+            InteractiveLoginEvent::class => 'onSecurityInteractiveLogin',
         ];
     }
 

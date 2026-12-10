@@ -7,13 +7,13 @@ use AppBundle\Entity\Client;
 use AppBundle\Entity\RefreshToken;
 use AppBundle\Entity\User;
 use AppBundle\Service\OAuth2Manager;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class OAuth2Controller extends Controller
+class OAuth2Controller extends AbstractController
 {
     /**
      * @var OAuth2Manager

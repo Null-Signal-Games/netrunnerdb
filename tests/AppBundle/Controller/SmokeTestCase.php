@@ -4,12 +4,9 @@ namespace Tests\AppBundle\Controller;
 
 use AppBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Client;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\DomCrawler\Crawler;
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
-use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Tests\AppBundle\DataFixtures\UserFixtures;
 
 abstract class SmokeTestCase extends WebTestCase
@@ -21,6 +18,7 @@ abstract class SmokeTestCase extends WebTestCase
         ?string $expectedText = null,
         int $expectedStatus = 200
     ): Crawler {
+        static::ensureKernelShutdown();
         $client = static::createClient();
         $crawler = $client->request('GET', $url);
 
@@ -30,23 +28,17 @@ abstract class SmokeTestCase extends WebTestCase
     /**
      * Creates a test client authenticated on the `main` firewall for the given fixture username.
      */
-    protected function createAuthenticatedClient(string $username = UserFixtures::USER_PLURAL): Client
+    protected function createAuthenticatedClient(string $username = UserFixtures::USER_PLURAL): KernelBrowser
     {
+        static::ensureKernelShutdown();
         $client = static::createClient();
-        $container = $client->getContainer();
 
         /** @var EntityManagerInterface $entityManager */
-        $entityManager = $container->get('doctrine.orm.entity_manager');
+        $entityManager = static::getContainer()->get('doctrine.orm.entity_manager');
         $user = $entityManager->getRepository(User::class)->findOneBy(['username' => $username]);
         $this->assertInstanceOf(User::class, $user, sprintf('Fixture user "%s" was not found', $username));
 
-        /** @var SessionInterface $session */
-        $session = $container->get('session');
-        $token = new UsernamePasswordToken($user, null, 'main', $user->getRoles());
-        $session->set('_security_main', serialize($token));
-        $session->save();
-
-        $client->getCookieJar()->set(new Cookie($session->getName(), $session->getId()));
+        $client->loginUser($user);
 
         return $client;
     }
@@ -72,6 +64,7 @@ abstract class SmokeTestCase extends WebTestCase
      */
     protected function assertRequiresLogin(string $url, string $method = 'GET'): void
     {
+        static::ensureKernelShutdown();
         $client = static::createClient();
         $client->request($method, $url);
         $response = $client->getResponse();
@@ -89,7 +82,7 @@ abstract class SmokeTestCase extends WebTestCase
     }
 
     private function assertPageResponse(
-        Client $client,
+        KernelBrowser $client,
         Crawler $crawler,
         string $url,
         ?string $selector,
@@ -127,6 +120,7 @@ abstract class SmokeTestCase extends WebTestCase
         string $expectedLocation,
         int $expectedStatus = 302
     ): void {
+        static::ensureKernelShutdown();
         $client = static::createClient();
         $client->request('GET', $url);
         $response = $client->getResponse();
@@ -154,6 +148,7 @@ abstract class SmokeTestCase extends WebTestCase
         ?int $expectedTotal = null,
         ?int $minTotal = null
     ): array {
+        static::ensureKernelShutdown();
         $client = static::createClient();
         $client->request('GET', $url);
         $response = $client->getResponse();
@@ -203,6 +198,7 @@ abstract class SmokeTestCase extends WebTestCase
         string $expectedMessage,
         int $expectedStatus = 200
     ): void {
+        static::ensureKernelShutdown();
         $client = static::createClient();
         $client->request('GET', $url);
         $response = $client->getResponse();
@@ -230,6 +226,7 @@ abstract class SmokeTestCase extends WebTestCase
      */
     protected function assertPublicApiNotModified(string $url): void
     {
+        static::ensureKernelShutdown();
         $client = static::createClient();
         $client->request('GET', $url);
         $response = $client->getResponse();
@@ -238,6 +235,7 @@ abstract class SmokeTestCase extends WebTestCase
         $lastModified = $response->headers->get('Last-Modified');
         $this->assertNotEmpty($lastModified, sprintf('Expected Last-Modified header for GET %s', $url));
 
+        static::ensureKernelShutdown();
         $conditionalClient = static::createClient();
         $conditionalClient->request('GET', $url, [], [], ['HTTP_IF_MODIFIED_SINCE' => $lastModified]);
         $conditionalResponse = $conditionalClient->getResponse();
@@ -263,6 +261,7 @@ abstract class SmokeTestCase extends WebTestCase
         ?int $expectedTotal = null,
         ?int $minTotal = null
     ): array {
+        static::ensureKernelShutdown();
         $client = static::createClient();
         $client->request(
             $method,
@@ -324,6 +323,7 @@ abstract class SmokeTestCase extends WebTestCase
         ?string $body = null,
         string $contentType = 'application/json'
     ): void {
+        static::ensureKernelShutdown();
         $client = static::createClient();
         $client->request(
             $method,
@@ -369,6 +369,7 @@ abstract class SmokeTestCase extends WebTestCase
         string $method = 'GET',
         ?string $token = null
     ): void {
+        static::ensureKernelShutdown();
         $client = static::createClient();
         $server = [];
         if ($token !== null) {
@@ -386,7 +387,7 @@ abstract class SmokeTestCase extends WebTestCase
     /**
      * Loads /login, verifies the CSRF token field is present, and submits credentials.
      */
-    protected function submitLoginForm(Client $client, string $username, string $password): void
+    protected function submitLoginForm(KernelBrowser $client, string $username, string $password): void
     {
         $crawler = $client->request('GET', '/login');
         $this->assertSame(200, $client->getResponse()->getStatusCode());

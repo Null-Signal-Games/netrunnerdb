@@ -67,7 +67,7 @@
                 <option name="default">1</option>
             </options>
         </field>
-        <field name="introductions" type="json_array" nullable="true"/>
+        <field name="introductions" type="json" nullable="true"/>
         <field name="soft_ban" type="boolean" nullable="false">
             <options>
                 <option name="default">0</option>

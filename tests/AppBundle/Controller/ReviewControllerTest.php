@@ -2,6 +2,7 @@
 
 namespace Tests\AppBundle\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use AppBundle\Entity\Card;
 use AppBundle\Entity\Review;
 use Doctrine\ORM\EntityManagerInterface;
@@ -36,9 +37,7 @@ class ReviewControllerTest extends SmokeTestCase
         $this->assertPublicPageLoads('/en/reviewsbyauthor/999999', null, null, 404);
     }
 
-    /**
-     * @dataProvider mutationsRequireLoginProvider
-     */
+    #[DataProvider('mutationsRequireLoginProvider')]
     public function testMutationsRequireLogin(string $url, string $method): void
     {
         $this->assertRequiresLogin($url, $method);
@@ -47,7 +46,7 @@ class ReviewControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string, string}>
      */
-    public function mutationsRequireLoginProvider(): array
+    public static function mutationsRequireLoginProvider(): array
     {
         return [
             'post' => ['/review/post', 'POST'],

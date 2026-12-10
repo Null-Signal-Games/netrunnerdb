@@ -2,6 +2,7 @@
 
 namespace Tests\AppBundle\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use AppBundle\Entity\Card;
 use AppBundle\Entity\Ruling;
 use Doctrine\ORM\EntityManagerInterface;
@@ -15,17 +16,13 @@ class RulingControllerTest extends SmokeTestCase
         $this->assertPublicPageLoads('/en/rulings', 'div.container.rulings > h1', 'Rulings');
     }
 
-    /**
-     * @dataProvider mutationsProvider
-     */
+    #[DataProvider('mutationsProvider')]
     public function testMutationsRequireLogin(string $url): void
     {
         $this->assertRequiresLogin($url, 'POST');
     }
 
-    /**
-     * @dataProvider mutationsProvider
-     */
+    #[DataProvider('mutationsProvider')]
     public function testMutationsForbiddenForRegularUser(string $url): void
     {
         $client = $this->createAuthenticatedClient(UserFixtures::USER_SPIDERBRO);
@@ -37,7 +34,7 @@ class RulingControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string}>
      */
-    public function mutationsProvider(): array
+    public static function mutationsProvider(): array
     {
         return [
             'post' => ['/ruling/post'],

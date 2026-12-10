@@ -2,15 +2,14 @@
 
 namespace Tests\AppBundle\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\AppBundle\DataFixtures\DeckFixtures;
 use Tests\AppBundle\DataFixtures\DecklistFixtures;
 use Tests\AppBundle\DataFixtures\UserFixtures;
 
 class BuilderControllerTest extends SmokeTestCase
 {
-    /**
-     * @dataProvider requiresLoginProvider
-     */
+    #[DataProvider('requiresLoginProvider')]
     public function testRequiresLogin(string $url): void
     {
         $this->assertRequiresLogin($url);
@@ -22,7 +21,7 @@ class BuilderControllerTest extends SmokeTestCase
      * 
      * @return array<string, array{string}>
      */
-    public function requiresLoginProvider(): array
+    public static function requiresLoginProvider(): array
     {
         return [
             'decks list' => ['/en/decks'],
@@ -47,9 +46,7 @@ class BuilderControllerTest extends SmokeTestCase
         $this->assertStringContainsString('Plural Shared Noise Deck', $crawler->filter('body')->text());
     }
 
-    /**
-     * @dataProvider buildformSidesProvider
-     */
+    #[DataProvider('buildformSidesProvider')]
     public function testBuildform(string $side): void
     {
         $this->assertAuthenticatedPageLoads(
@@ -63,7 +60,7 @@ class BuilderControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string}>
      */
-    public function buildformSidesProvider(): array
+    public static function buildformSidesProvider(): array
     {
         return [
             'runner' => ['runner'],
@@ -235,9 +232,7 @@ class BuilderControllerTest extends SmokeTestCase
 
     // TODO: Add tests for BuilderController::fileimportAction (/en/deck/fileimport) and uploadallAction (/deck/import/all) (requires fileinfo MIME sniffing with real text/ZIP UploadedFile).
 
-    /**
-     * @dataProvider mutatingRoutesRequireLoginProvider
-     */
+    #[DataProvider('mutatingRoutesRequireLoginProvider')]
     public function testMutatingRoutesRequireLogin(string $url, string $method): void
     {
         $this->assertRequiresLogin($url, $method);
@@ -246,7 +241,7 @@ class BuilderControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string, string}>
      */
-    public function mutatingRoutesRequireLoginProvider(): array
+    public static function mutatingRoutesRequireLoginProvider(): array
     {
         return [
             'save' => ['/en/deck/save', 'POST'],

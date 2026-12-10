@@ -6,12 +6,14 @@ use AppBundle\Entity\Review;
 use AppBundle\Entity\Reviewcomment;
 use AppBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+#[AsCommand(name: 'app:rebirth')]
 class RebirthCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
@@ -23,7 +25,7 @@ class RebirthCommand extends Command
         $this->entityManager = $entityManager;
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('app:rebirth')
@@ -35,7 +37,7 @@ class RebirthCommand extends Command
         ;
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $username = $input->getArgument('username');
         $userEntity = $this->entityManager->getRepository(User::class);

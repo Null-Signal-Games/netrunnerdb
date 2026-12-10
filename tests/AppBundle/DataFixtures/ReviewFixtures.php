@@ -28,9 +28,9 @@ class ReviewFixtures extends Fixture implements DependentFixtureInterface
     public function load(ObjectManager $manager): void
     {
         /** @var User $stwyde */
-        $stwyde = $this->getReference(UserFixtures::REFERENCE_PREFIX . UserFixtures::USER_STWYDE);
+        $stwyde = $this->getReference(UserFixtures::REFERENCE_PREFIX . UserFixtures::USER_STWYDE, User::class);
         /** @var User $plural */
-        $plural = $this->getReference(UserFixtures::REFERENCE_PREFIX . UserFixtures::USER_PLURAL);
+        $plural = $this->getReference(UserFixtures::REFERENCE_PREFIX . UserFixtures::USER_PLURAL, User::class);
         $card = $manager->getRepository(Card::class)->findOneBy(['code' => '01050']);
         if (!$card instanceof Card) {
             throw new \RuntimeException('Required fixture card "01050" was not found. Did you run app:import:std?');

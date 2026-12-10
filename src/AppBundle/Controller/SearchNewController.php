@@ -2,10 +2,10 @@
 
 namespace AppBundle\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 
-class SearchNewController extends Controller
+class SearchNewController extends AbstractController
 {
     /**
      * @return \Symfony\Component\HttpFoundation\Response

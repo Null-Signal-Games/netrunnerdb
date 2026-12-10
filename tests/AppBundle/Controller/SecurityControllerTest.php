@@ -2,7 +2,6 @@
 
 namespace Tests\AppBundle\Controller;
 
-use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Tests\AppBundle\DataFixtures\UserFixtures;
 
 class SecurityControllerTest extends SmokeTestCase
@@ -32,8 +31,7 @@ class SecurityControllerTest extends SmokeTestCase
         $this->assertSame(302, $response->getStatusCode());
         $this->assertSame('http://localhost/', $response->headers->get('Location'));
 
-        /** @var SessionInterface $session */
-        $session = $client->getContainer()->get('session');
+        $session = $client->getRequest()->getSession();
         $this->assertTrue($session->has('_security_oauth_authorize'));
     }
 

@@ -8,7 +8,8 @@ services:
       dockerfile: .devcontainer/Dockerfile
     container_name: nrdb-devcontainer
     environment:
-      SYMFONY_ENV: dev
+      APP_ENV: dev
+      DATABASE_HOST: db
       APACHE_LOG_DIR: /var/log/apache2
     ports:
       - "8080:8080"

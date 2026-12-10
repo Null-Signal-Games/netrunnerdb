@@ -5,7 +5,7 @@ namespace AppBundle\Controller;
 use AppBundle\Entity\AccessToken;
 use AppBundle\Entity\Client;
 use AppBundle\Service\OAuth2Manager;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * @author cbertolini
  */
-abstract class AbstractOauthController extends Controller
+abstract class AbstractOauthController extends AbstractController
 {
     /** @var OAuth2Manager $oauth2Manager */
     private $oauth2Manager;

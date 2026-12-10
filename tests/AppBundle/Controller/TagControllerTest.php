@@ -2,14 +2,13 @@
 
 namespace Tests\AppBundle\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\AppBundle\DataFixtures\DeckFixtures;
 use Tests\AppBundle\DataFixtures\UserFixtures;
 
 class TagControllerTest extends SmokeTestCase
 {
-    /**
-     * @dataProvider requiresLoginProvider
-     */
+    #[DataProvider('requiresLoginProvider')]
     public function testRequiresLogin(string $url): void
     {
         $this->assertRequiresLogin($url, 'POST');
@@ -18,7 +17,7 @@ class TagControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string}>
      */
-    public function requiresLoginProvider(): array
+    public static function requiresLoginProvider(): array
     {
         return [
             'add' => ['/tag/add'],

@@ -17,7 +17,7 @@
         </field>
         <field name="dateStart" type="date" column="date_start" nullable="true"/>
         <field name="active" type="boolean"/>
-        <field name="cards" type="json_array"/>
+        <field name="cards" type="json"/>
         <one-to-many field="legalities" target-entity="Legality" mapped-by="mwl">
             <cascade>
                 <cascade-persist/>

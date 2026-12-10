@@ -30,5 +30,5 @@ services:
             - shipmonk.deadCode.memberUsageProvider
         arguments:
             routingFiles:
-                - %currentWorkingDirectory%/app/config/routing.yml
+                - %currentWorkingDirectory%/config/routes.yaml
                 - %currentWorkingDirectory%/src/AppBundle/Resources/config/routing.yml

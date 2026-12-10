@@ -7,6 +7,7 @@ use AppBundle\Entity\Review;
 use AppBundle\Entity\Reviewcomment;
 use AppBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -14,6 +15,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+#[AsCommand(name: 'app:user_summary')]
 class UserSummaryCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
@@ -28,7 +30,7 @@ class UserSummaryCommand extends Command
         $this->router = $router;
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('app:user_summary')
@@ -46,7 +48,7 @@ class UserSummaryCommand extends Command
         ;
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $username = $input->getArgument('username');
         $url_prefix = $input->getArgument('url_prefix');

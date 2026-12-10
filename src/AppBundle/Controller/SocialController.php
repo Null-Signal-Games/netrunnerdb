@@ -22,16 +22,19 @@ use AppBundle\Service\RotationService;
 use AppBundle\Service\TextProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use Ramsey\Uuid\Uuid;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
-class SocialController extends Controller
+class SocialController extends AbstractController
 {
 
     /**
@@ -41,16 +44,15 @@ class SocialController extends Controller
      * @param EntityManagerInterface $entityManager
      * @param Judge                  $judge
      * @return JsonResponse
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
-     *
-     * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"mapping": {"deck_uuid": "uuid"}})
      */
-    public function publishAction(Deck $deck, EntityManagerInterface $entityManager, Judge $judge)
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
+    public function publishAction(#[MapEntity(mapping: ['deck_uuid' => 'uuid'])] Deck $deck, EntityManagerInterface $entityManager, Judge $judge)
     {
         $response = new JsonResponse();
 
-        if ($this->getUser()->getId() != $deck->getUser()->getId()) {
+        /** @var User $user */
+        $user = $this->getUser();
+        if ($user->getId() != $deck->getUser()->getId()) {
             throw $this->createAccessDeniedException();
         }
 
@@ -103,14 +105,15 @@ class SocialController extends Controller
      * @param TextProcessor          $textProcessor
      * @param RotationService        $rotationService
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function newAction(Request $request, EntityManagerInterface $entityManager, DecklistManager $decklistManager, Judge $judge, TextProcessor $textProcessor, RotationService $rotationService)
     {
+        /** @var User $user */
+        $user = $this->getUser();
         /** @var Deck $deck */
         $deck = $entityManager->getRepository(Deck::class)->findOneBy(['uuid' => $request->request->get('deck_uuid')]);
-        if ($this->getUser()->getId() != $deck->getUser()->getId()) {
+        if ($user->getId() != $deck->getUser()->getId()) {
             throw $this->createAccessDeniedException();
         }
 
@@ -143,7 +146,7 @@ class SocialController extends Controller
         $decklist->setPrettyname(preg_replace('/[^a-z0-9]+/', '-', mb_strtolower($name)));
         $decklist->setRawdescription($rawdescription);
         $decklist->setDescription($description);
-        $decklist->setUser($this->getUser());
+        $decklist->setUser($user);
         $decklist->setSignature($new_signature);
         $decklist->setIdentity($deck->getIdentity());
         $decklist->setFaction($deck->getIdentity()
@@ -457,11 +460,11 @@ class SocialController extends Controller
      * @param EntityManagerInterface $entityManager
      * @return Response
      * @throws \Doctrine\DBAL\Exception
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function favoriteAction(Request $request, EntityManagerInterface $entityManager)
     {
+        /** @var User $user */
         $user = $this->getUser();
 
         $decklist_uuid = $request->get('uuid');
@@ -500,24 +503,23 @@ class SocialController extends Controller
         }
         $entityManager->flush();
 
-        return new Response($decklist->getFavorites()->count());
+        return new Response((string) $decklist->getFavorites()->count());
     }
 
     /**
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
-     * @param \Swift_Mailer          $mailer
+     * @param MailerInterface          $mailer
      * @param TextProcessor          $textProcessor
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
-    public function commentAction(Request $request, EntityManagerInterface $entityManager, \Swift_Mailer $mailer, TextProcessor $textProcessor)
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
+    public function commentAction(Request $request, EntityManagerInterface $entityManager, MailerInterface $mailer, TextProcessor $textProcessor)
     {
         $user = $this->getUser();
 
         // Bot prevention - this shouldn't ever happen unless a user messes with the comment input source
-        if (!$user || !$user->isVerified()) {
+        if (!$user instanceof User || !$user->isVerified()) {
             throw $this->createAccessDeniedException();
         }
 
@@ -588,11 +590,11 @@ class SocialController extends Controller
                 'profile'       => $this->generateUrl('user_profile', [], UrlGeneratorInterface::ABSOLUTE_URL),
             ];
             foreach ($spool as $email => $view) {
-                $message = \Swift_Message::newInstance()
-                                         ->setSubject("[NetrunnerDB] New comment")
-                                         ->setFrom(["noreply@netrunnerdb.com" => $user->getUsername()])
-                                         ->setTo($email)
-                                         ->setBody($this->renderView($view, $email_data), 'text/html');
+                $message = (new Email())
+                    ->subject('[NetrunnerDB] New comment')
+                    ->from(new Address('noreply@netrunnerdb.com', $user->getUsername()))
+                    ->to($email)
+                    ->html($this->renderView($view, $email_data));
                 $mailer->send($message);
             }
         }
@@ -608,13 +610,11 @@ class SocialController extends Controller
      * @param int                    $hidden
      * @param EntityManagerInterface $entityManager
      * @return JsonResponse
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
-     *
-     * @ParamConverter("comment", class="AppBundle\Entity\Comment", options={"id" = "comment_id"})
      */
-    public function hidecommentAction(Comment $comment, int $hidden, EntityManagerInterface $entityManager)
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
+    public function hidecommentAction(#[MapEntity(id: 'comment_id')] Comment $comment, int $hidden, EntityManagerInterface $entityManager)
     {
+        /** @var User $user */
         $user = $this->getUser();
 
         if ($comment->getDecklist()->getUser()->getId() !== $user->getId() && !$this->isGranted('ROLE_MODERATOR')) {
@@ -632,11 +632,11 @@ class SocialController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function voteAction(Request $request, EntityManagerInterface $entityManager)
     {
+        /** @var User $user */
         $user = $this->getUser();
 
         $decklist_uuid = $request->get('uuid');
@@ -666,7 +666,7 @@ class SocialController extends Controller
             }
         }
 
-        return new Response($decklist->getVotes()->count());
+        return new Response((string) $decklist->getVotes()->count());
     }
 
     /**
@@ -674,10 +674,8 @@ class SocialController extends Controller
      * @param Judge $judge
      * @param CardsData $cardsData
      * @return Response
-     *
-     * @ParamConverter("decklist", class="AppBundle\Entity\Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
      */
-    public function textExportAction(Decklist $decklist, Judge $judge, CardsData $cardsData)
+    public function textExportAction(#[MapEntity(mapping: ['decklist_uuid' => 'uuid'])] Decklist $decklist, Judge $judge, CardsData $cardsData)
     {
         $response = new Response();
         $response->setPublic();
@@ -810,10 +808,8 @@ class SocialController extends Controller
     /**
      * @param Decklist $decklist
      * @return Response
-     *
-     * @ParamConverter("decklist", class="AppBundle\Entity\Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
      */
-    public function octgnExportAction(Decklist $decklist)
+    public function octgnExportAction(#[MapEntity(mapping: ['decklist_uuid' => 'uuid'])] Decklist $decklist)
     {
         $response = new Response();
         $response->setPublic();
@@ -868,13 +864,11 @@ class SocialController extends Controller
      * @param TextProcessor          $textProcessor
      * @param ModerationHelper       $moderationHelper
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
-     *
-     * @ParamConverter("decklist", class="AppBundle\Entity\Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
      */
-    public function editAction(Decklist $decklist, Request $request, EntityManagerInterface $entityManager, TextProcessor $textProcessor, ModerationHelper $moderationHelper)
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
+    public function editAction(#[MapEntity(mapping: ['decklist_uuid' => 'uuid'])] Decklist $decklist, Request $request, EntityManagerInterface $entityManager, TextProcessor $textProcessor, ModerationHelper $moderationHelper)
     {
+        /** @var User $user */
         $user = $this->getUser();
 
         if ($decklist->getUser()->getId() != $user->getId()) {
@@ -927,7 +921,7 @@ class SocialController extends Controller
         $decklist->setTournament($tournament);
 
         if ($decklist->getModerationStatus() === Decklist::MODERATION_TRASHED) {
-            $moderationHelper->changeStatus($this->getUser(), $decklist, Decklist::MODERATION_RESTORED);
+            $moderationHelper->changeStatus($user, $decklist, Decklist::MODERATION_RESTORED);
         }
 
         $entityManager->flush();
@@ -942,13 +936,11 @@ class SocialController extends Controller
      * @param Decklist $decklist
      * @param EntityManagerInterface $entityManager
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
-     *
-     * @ParamConverter("decklist", class="AppBundle\Entity\Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
      */
-    public function deleteAction(Decklist $decklist, EntityManagerInterface $entityManager)
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
+    public function deleteAction(#[MapEntity(mapping: ['decklist_uuid' => 'uuid'])] Decklist $decklist, EntityManagerInterface $entityManager)
     {
+        /** @var User $user */
         $user = $this->getUser();
 
         if ($decklist->getUser()->getId() != $user->getId()) {
@@ -1008,10 +1000,8 @@ class SocialController extends Controller
      * @param User $user
      * @param EntityManagerInterface $entityManager
      * @return Response
-     *
-     * @ParamConverter("user", class="AppBundle\Entity\User", options={"id" = "user_id"})
      */
-    public function profileAction(User $user, EntityManagerInterface $entityManager)
+    public function profileAction(#[MapEntity(id: 'user_id')] User $user, EntityManagerInterface $entityManager)
     {
         $response = new Response();
         $response->setPublic();
@@ -1049,12 +1039,9 @@ class SocialController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
-     *
-     * @ParamConverter("following", class="AppBundle\Entity\User", options={"id" = "user_id"})
      */
-    public function followAction(User $following, Request $request, EntityManagerInterface $entityManager)
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
+    public function followAction(#[MapEntity(id: 'user_id')] User $following, Request $request, EntityManagerInterface $entityManager)
     {
         /** @var User $follower */
         $follower = $this->getUser();
@@ -1084,12 +1071,9 @@ class SocialController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
-     *
-     * @ParamConverter("following", class="AppBundle\Entity\User", options={"id" = "user_id"})
      */
-    public function unfollowAction(User $following, Request $request, EntityManagerInterface $entityManager)
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
+    public function unfollowAction(#[MapEntity(id: 'user_id')] User $following, Request $request, EntityManagerInterface $entityManager)
     {
         /* who is following */
         /** @var User $follower */
@@ -1310,9 +1294,8 @@ class SocialController extends Controller
      * @param EntityManagerInterface $entityManager
      * @param ActivityHelper         $activityHelper
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function activityAction(int $days, EntityManagerInterface $entityManager, ActivityHelper $activityHelper)
     {
         $response = new Response();
@@ -1322,11 +1305,13 @@ class SocialController extends Controller
         // max number of displayed items for each category
         $max_items = 30;
 
-        $items = $activityHelper->getItems($this->getUser(), $max_items, $days);
+        /** @var User $user */
+        $user = $this->getUser();
+        $items = $activityHelper->getItems($user, $max_items, $days);
         $items_by_day = $activityHelper->sortByDay($items);
 
         // recording date of activity check
-        $this->getUser()->setLastActivityCheck(new \DateTime());
+        $user->setLastActivityCheck(new \DateTime());
         $entityManager->flush();
 
         return $this->render('/Activity/activity.html.twig', [
@@ -1344,18 +1329,17 @@ class SocialController extends Controller
      * @param EntityManagerInterface $entityManager
      * @param ModerationHelper       $moderationHelper
      * @return JsonResponse
-     *
-     * @IsGranted("ROLE_MODERATOR")
-     *
-     * @ParamConverter("decklist", class="AppBundle\Entity\Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
      */
-    public function moderateAction(Decklist $decklist, int $status, EntityManagerInterface $entityManager, ModerationHelper $moderationHelper, ?int $modflag_id = null)
+    #[IsGranted('ROLE_MODERATOR')]
+    public function moderateAction(#[MapEntity(mapping: ['decklist_uuid' => 'uuid'])] Decklist $decklist, int $status, EntityManagerInterface $entityManager, ModerationHelper $moderationHelper, ?int $modflag_id = null)
     {
         $response = new Response();
         $response->setPrivate();
         $response->setMaxAge($this->getParameter('short_cache'));
 
-        $moderationHelper->changeStatus($this->getUser(), $decklist, $status, $modflag_id);
+        /** @var User $user */
+        $user = $this->getUser();
+        $moderationHelper->changeStatus($user, $decklist, $status, $modflag_id);
 
         $entityManager->flush();
 
@@ -1365,10 +1349,8 @@ class SocialController extends Controller
     /**
      * @param Decklist $decklist
      * @return Response
-     *
-     * @ParamConverter("decklist", class="AppBundle\Entity\Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
      */
-    public function printAndPlayAction(?Decklist $decklist = null)
+    public function printAndPlayAction(#[MapEntity(mapping: ['decklist_uuid' => 'uuid'])] ?Decklist $decklist = null)
     {
         $response = new Response();
         $response->setPublic();

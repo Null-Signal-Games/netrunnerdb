@@ -6,8 +6,10 @@ use AppBundle\Entity\Mwl;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 
+#[AsCommand(name: 'app:legality:active-mwl')]
 class LegalityActiveMwlCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
@@ -19,7 +21,7 @@ class LegalityActiveMwlCommand extends Command
         $this->entityManager = $entityManager;
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
                 ->setName('app:legality:active-mwl')
@@ -27,7 +29,7 @@ class LegalityActiveMwlCommand extends Command
         ;
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $now = new \DateTime();
 

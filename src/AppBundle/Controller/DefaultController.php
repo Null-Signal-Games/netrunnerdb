@@ -11,22 +11,22 @@ use AppBundle\Entity\User;
 use AppBundle\Service\CardsData;
 use AppBundle\Service\TextProcessor;
 use Doctrine\ORM\EntityManagerInterface;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-class DefaultController extends Controller
+class DefaultController extends AbstractController
 {
     /**
      * @param EntityManagerInterface $entityManager
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function profileAction(EntityManagerInterface $entityManager)
     {
+        /** @var User $user */
         $user = $this->getUser();
 
         $factions = $entityManager->getRepository(Faction::class)->findAll();
@@ -43,11 +43,11 @@ class DefaultController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function saveProfileAction(Request $request, EntityManagerInterface $entityManager)
     {
+        /** @var User $user */
         $user = $this->getUser();
 
         $username = TextProcessor::sanitizeString($request->get('username'));
@@ -97,11 +97,11 @@ class DefaultController extends Controller
      * @param string                 $introduction
      * @param EntityManagerInterface $entityManager
      * @return JsonResponse
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function validateIntroductionAction(string $introduction, EntityManagerInterface $entityManager)
     {
+        /** @var User $user */
         $user = $this->getUser();
         $introductions = $user->getIntroductions();
         if (!$introductions) {
@@ -119,11 +119,11 @@ class DefaultController extends Controller
     /**
      * @param EntityManagerInterface $entityManager
      * @return JsonResponse
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function resetIntroductionsAction(EntityManagerInterface $entityManager)
     {
+        /** @var User $user */
         $user = $this->getUser();
         $user->setIntroductions(null);
         $entityManager->flush();

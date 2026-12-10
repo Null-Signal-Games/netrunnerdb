@@ -4,8 +4,8 @@ namespace Tests\AppBundle\Controller;
 
 use AppBundle\Entity\Client as OAuthClient;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Client;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\Console\Tester\CommandTester;
 use Tests\AppBundle\DataFixtures\UserFixtures;
 
@@ -115,6 +115,7 @@ class OAuth2FlowTest extends SmokeTestCase
         $this->assertSame(UserFixtures::USER_PLURAL, $accountPayload['data'][0]['username'] ?? null);
 
         // Authenticate with ?access_token= query parameter
+        static::ensureKernelShutdown();
         $queryClient = static::createClient();
         $queryClient->request('GET', '/api/2.0/private/account/info?access_token=' . urlencode($accessToken));
         $this->assertSame(200, $queryClient->getResponse()->getStatusCode());
@@ -275,7 +276,7 @@ class OAuth2FlowTest extends SmokeTestCase
         $this->assertCount(2, $parts);
 
         /** @var EntityManagerInterface $entityManager */
-        $entityManager = $kernel->getContainer()->get('doctrine.orm.entity_manager');
+        $entityManager = static::getContainer()->get('doctrine.orm.entity_manager');
         $persisted = $entityManager->getRepository(OAuthClient::class)->find((int) $parts[0]);
         $this->assertInstanceOf(OAuthClient::class, $persisted);
         $this->assertSame($publicId, $persisted->getPublicId());
@@ -292,10 +293,10 @@ class OAuth2FlowTest extends SmokeTestCase
      * @param list<string> $redirectUris
      * @param list<string> $grantTypes
      */
-    private function createOAuthClient(Client $browser, array $redirectUris, array $grantTypes): OAuthClient
+    private function createOAuthClient(KernelBrowser $browser, array $redirectUris, array $grantTypes): OAuthClient
     {
         /** @var EntityManagerInterface $entityManager */
-        $entityManager = $browser->getContainer()->get('doctrine.orm.entity_manager');
+        $entityManager = static::getContainer()->get('doctrine.orm.entity_manager');
 
         $oauthClient = new OAuthClient();
         $oauthClient->setName('Flow Test OAuth Client');
@@ -308,7 +309,7 @@ class OAuth2FlowTest extends SmokeTestCase
         return $oauthClient;
     }
 
-    private function loginOnOAuthFirewall(Client $browser, string $username, string $password): void
+    private function loginOnOAuthFirewall(KernelBrowser $browser, string $username, string $password): void
     {
         $crawler = $browser->request('GET', '/oauth/v2/auth_login');
         $this->assertSame(200, $browser->getResponse()->getStatusCode());
@@ -325,7 +326,7 @@ class OAuth2FlowTest extends SmokeTestCase
      * @return array<string, string>
      */
     private function authorizeAndExtractRedirect(
-        Client $browser,
+        KernelBrowser $browser,
         OAuthClient $oauthClient,
         string $redirectUri,
         string $state,

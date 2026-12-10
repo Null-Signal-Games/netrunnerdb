@@ -3,10 +3,10 @@
 namespace AppBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 
-class PrebuiltController extends Controller
+class PrebuiltController extends AbstractController
 {
     /**
      * @param string                 $prebuilt_code

@@ -3,9 +3,9 @@
 namespace AppBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
-class IllustratorsController extends Controller
+class IllustratorsController extends AbstractController
 {
     /**
      * @return \Symfony\Component\HttpFoundation\Response

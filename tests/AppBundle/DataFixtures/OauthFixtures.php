@@ -66,7 +66,7 @@ class OauthFixtures extends Fixture implements DependentFixtureInterface
 
         foreach ($tokenDefinitions as $def) {
             /** @var User $user */
-            $user = $this->getReference(UserFixtures::REFERENCE_PREFIX . $def['user']);
+            $user = $this->getReference(UserFixtures::REFERENCE_PREFIX . $def['user'], User::class);
 
             $accessToken = new AccessToken();
             $accessToken->setUser($user);
