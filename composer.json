@@ -4,7 +4,8 @@
     "type": "project",
     "autoload": {
         "psr-4": {
-            "App\\": "src/"
+            "App\\": "src/",
+            "DoctrineMigrations\\": "migrations/"
         }
     },
     "autoload-dev": {
@@ -19,6 +20,7 @@
         "ext-zip": "*",
         "doctrine/dbal": "^3.9",
         "doctrine/doctrine-bundle": "^2.13",
+        "doctrine/doctrine-migrations-bundle": "^3.4",
         "doctrine/orm": "^2.20",
         "ezyang/htmlpurifier": "^4.18",
         "friendsofsymfony/jsrouting-bundle": "^3.5",
