@@ -3,7 +3,9 @@
 namespace App\EventListener;
 
 use App\Entity\Decklist;
-use Doctrine\Persistence\Event\LifecycleEventArgs;
+use Doctrine\ORM\Event\PostPersistEventArgs;
+use Doctrine\ORM\Event\PostRemoveEventArgs;
+use Doctrine\ORM\Event\PostUpdateEventArgs;
 use Psr\Cache\CacheItemPoolInterface;
 
 class DecklistListener
@@ -18,9 +20,7 @@ class DecklistListener
       $this->cache = $cache;
     }
 
-    private function clearFromCache(LifecycleEventArgs $args) {
-      $entity = $args->getObject();
-
+    private function clearFromCache(object $entity): void {
       if (!$entity instanceof Decklist) {
         return;
       }
@@ -31,18 +31,18 @@ class DecklistListener
       }
     }
 
-    public function postPersist(LifecycleEventArgs $args)
+    public function postPersist(PostPersistEventArgs $args): void
     {
-      $this->clearFromCache($args);
+      $this->clearFromCache($args->getObject());
     }
 
-    public function postUpdate(LifecycleEventArgs $args)
+    public function postUpdate(PostUpdateEventArgs $args): void
     {
-      $this->clearFromCache($args);
+      $this->clearFromCache($args->getObject());
     }
 
-    public function postRemove(LifecycleEventArgs $args)
+    public function postRemove(PostRemoveEventArgs $args): void
     {
-      $this->clearFromCache($args);
+      $this->clearFromCache($args->getObject());
     }
 }
