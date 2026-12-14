@@ -147,6 +147,9 @@
 .icon-vantage-point:before {
   content: "\e935";
 }
+.icon-river:before {
+  content: "\e936";
+}
 .icon-anarch:before {
   content: "\e91a";
 }
