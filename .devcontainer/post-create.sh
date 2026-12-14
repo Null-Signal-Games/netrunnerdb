@@ -31,6 +31,9 @@ done
 echo "→ Running doctrine:schema:update --force ..."
 php bin/console doctrine:schema:update --force
 
+echo "→ Marking baseline Doctrine migrations as executed ..."
+php bin/console doctrine:migrations:version --add --all --no-interaction
+
 # -- 4. Create default local dev v2.0 API oauth client.
 echo "→ Creating local dev oauth client ..."
 php bin/console doctrine:query:sql "$(cat "${NRDB}/docker/seed-dev-oauth-client.sql")"

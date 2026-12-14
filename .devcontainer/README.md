@@ -56,7 +56,7 @@ php bin/console app:import:std -f /var/www/html/netrunner-cards-json
 ## Browsing the app
 
 Once the container starts, VS Code will forward port **8080**.
-Open: <http://localhost:8080/app_dev.php>
+Open: <http://localhost:8080>
 
 ## Connecting to MySQL from your host machine
 
@@ -79,18 +79,17 @@ php bin/console doctrine:schema:update --force
 # Re-import all card data
 php bin/console app:import:std -f cards
 
-# Create + promote an admin user
-php bin/console fos:user:activate <username>
-php bin/console fos:user:promote --super <username>
+# Run pending Doctrine migrations / PHPUnit smoke tests
+php bin/console doctrine:migrations:migrate --no-interaction
+composer test
 
 # Clear the Symfony cache
 php bin/console cache:clear
 ```
 
-## Customising parameters.yml
+## Customising environment variables
 
-Edit `.devcontainer/parameters.yml` before opening the container (or edit
-`app/config/parameters.yml` inside the container after first run). The file is
-excluded from git tracking.
+Create an uncommitted `.env.local` in the repository root to override any
+defaults from `.env` or `.env.dev`. That file is excluded from git tracking.
 
 The config defaults to the prod v3 API server and prod image hosting.

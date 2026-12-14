@@ -4,6 +4,7 @@ doctrine:
         charset: utf8mb4
         use_savepoints: true
         types:
+            # Keep until Version20261209210000 removes legacy (DC2Type:json_array) column comments in prod
             json_array: Doctrine\DBAL\Types\JsonType
         default_table_options:
             charset: utf8mb4

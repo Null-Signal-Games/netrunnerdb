@@ -8,6 +8,7 @@ parameters:
     paths:
         - src
         - tests
+        - migrations
     doctrine:
         objectManagerLoader: tests/PHPStan/object-manager.php
     shipmonkDeadCode:
