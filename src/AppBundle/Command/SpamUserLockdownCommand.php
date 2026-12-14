@@ -8,6 +8,7 @@ use AppBundle\Entity\Reviewcomment;
 use AppBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Ramsey\Uuid\Uuid;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -15,6 +16,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+#[AsCommand(name: 'app:spam_user_lockdown')]
 class SpamUserLockdownCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
@@ -29,7 +31,7 @@ class SpamUserLockdownCommand extends Command
         $this->router = $router;
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('app:spam_user_lockdown')
@@ -52,7 +54,7 @@ class SpamUserLockdownCommand extends Command
         ;
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $username = $input->getArgument('username');
         $confirmation = $input->getArgument('confirmation');

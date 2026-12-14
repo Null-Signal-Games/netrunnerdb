@@ -2,11 +2,10 @@
 
 namespace Tests\AppBundle\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 class FactionControllerTest extends SmokeTestCase
 {
-    /**
-     * @dataProvider mainFactionsProvider
-     */
+    #[DataProvider('mainFactionsProvider')]
     public function testFaction(string $factionCode, string $expectedName): void
     {
         $this->assertPublicPageLoads(
@@ -19,7 +18,7 @@ class FactionControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string, string}>
      */
-    public function mainFactionsProvider(): array
+    public static function mainFactionsProvider(): array
     {
         return [
             'anarch' => ['anarch', 'Anarch'],

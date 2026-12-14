@@ -2,7 +2,7 @@ FROM debian:bookworm-slim
 
 ARG DEBIAN_FRONTEND=noninteractive
 
-# ── System packages & deb.sury.org PHP 7.4 ─────────────────────────────────────
+# ── System packages & deb.sury.org PHP 8.4 ─────────────────────────────────────
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
@@ -16,19 +16,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     default-mysql-client \
     git \
     jq \
-    libapache2-mod-php7.4 \
-    php7.4-cli \
-    php7.4-common \
-    php7.4-curl \
-    php7.4-intl \
-    php7.4-json \
-    php7.4-mbstring \
-    php7.4-mysql \
-    php7.4-opcache \
-    php7.4-pcov \
-    php7.4-readline \
-    php7.4-xml \
-    php7.4-zip \
+    libapache2-mod-php8.4 \
+    php8.4-cli \
+    php8.4-common \
+    php8.4-curl \
+    php8.4-intl \
+    php8.4-mbstring \
+    php8.4-mysql \
+    php8.4-opcache \
+    php8.4-pcov \
+    php8.4-readline \
+    php8.4-xml \
+    php8.4-zip \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
@@ -39,13 +38,14 @@ RUN { \
     echo 'display_errors = On'; \
     echo 'error_reporting = E_ALL'; \
     echo 'date.timezone = UTC'; \
+    echo 'variables_order = "EGPCS"'; \
     echo 'opcache.enable = 1'; \
     echo 'pcov.enabled = 0'; \
     echo 'pcov.directory = /var/www/html/nrdb/src'; \
     echo 'auto_prepend_file = /etc/php-dev-bootstrap.php'; \
-} > /etc/php/7.4/mods-available/nrdb.ini \
-    && ln -sf /etc/php/7.4/mods-available/nrdb.ini /etc/php/7.4/apache2/conf.d/99-nrdb.ini \
-    && ln -sf /etc/php/7.4/mods-available/nrdb.ini /etc/php/7.4/cli/conf.d/99-nrdb.ini
+} > /etc/php/8.4/mods-available/nrdb.ini \
+    && ln -sf /etc/php/8.4/mods-available/nrdb.ini /etc/php/8.4/apache2/conf.d/99-nrdb.ini \
+    && ln -sf /etc/php/8.4/mods-available/nrdb.ini /etc/php/8.4/cli/conf.d/99-nrdb.ini
 
 # ── Apache config ──────────────────────────────────────────────────────────────
 # Switch to port 8080 (matches docker/docker-compose.yml) and enable mod_rewrite
@@ -57,12 +57,12 @@ RUN sed -i "s/Listen 80/Listen 8080/" /etc/apache2/ports.conf \
     && printf '#!/bin/sh\nset -e\nrm -f /var/run/apache2/apache2.pid\nexec apache2ctl -D FOREGROUND "$@"\n' > /usr/local/bin/apache2-foreground \
     && chmod +x /usr/local/bin/apache2-foreground
 
-# Copy the virtual-host config for devcontainer (routes to app_dev.php)
+# Copy the virtual-host config for devcontainer (routes to index.php)
 COPY .devcontainer/000-default.conf /etc/apache2/sites-available/000-default.conf
 
-# ── Composer 2.2 (LTS – supports PHP 7.x) ─────────────────────────────────────
+# ── Composer 2 ─────────────────────────────────────────────────────────────────
 RUN curl -sS https://getcomposer.org/installer \
-    | php -- --install-dir=/usr/local/bin --filename=composer --version=2.2.23
+    | php -- --install-dir=/usr/local/bin --filename=composer --2
 
 # ── Permissions ────────────────────────────────────────────────────────────────
 RUN chown -R www-data:www-data /var/www

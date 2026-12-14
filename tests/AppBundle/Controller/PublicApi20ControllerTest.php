@@ -2,7 +2,8 @@
 
 namespace Tests\AppBundle\Controller;
 
-use Symfony\Component\Cache\Adapter\AdapterInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Psr\Cache\CacheItemPoolInterface;
 use Tests\AppBundle\DataFixtures\DeckFixtures;
 use Tests\AppBundle\DataFixtures\DecklistFixtures;
 use Tests\AppBundle\DataFixtures\ReviewFixtures;
@@ -16,15 +17,13 @@ class PublicApi20ControllerTest extends SmokeTestCase
         parent::setUpBeforeClass();
 
         static::bootKernel();
-        /** @var AdapterInterface $cache */
-        $cache = static::$kernel->getContainer()->get('cache.app');
+        /** @var CacheItemPoolInterface $cache */
+        $cache = static::getContainer()->get('cache.app');
         $cache->clear();
         static::ensureKernelShutdown();
     }
 
-    /**
-     * @dataProvider collectionsProvider
-     */
+    #[DataProvider('collectionsProvider')]
     public function testCollections(string $url): void
     {
         $payload = $this->assertPublicApiResponse($url, true, null, 1);
@@ -34,7 +33,7 @@ class PublicApi20ControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string}>
      */
-    public function collectionsProvider(): array
+    public static function collectionsProvider(): array
     {
         return [
             'types' => ['/api/2.0/public/types'],
@@ -47,9 +46,7 @@ class PublicApi20ControllerTest extends SmokeTestCase
         ];
     }
 
-    /**
-     * @dataProvider singleEntityProvider
-     */
+    #[DataProvider('singleEntityProvider')]
     public function testSingleEntity(string $url, string $expectedCode): void
     {
         $payload = $this->assertPublicApiResponse($url, true, 1);
@@ -59,7 +56,7 @@ class PublicApi20ControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string, string}>
      */
-    public function singleEntityProvider(): array
+    public static function singleEntityProvider(): array
     {
         return [
             'type' => ['/api/2.0/public/type/identity', 'identity'],
@@ -70,9 +67,7 @@ class PublicApi20ControllerTest extends SmokeTestCase
         ];
     }
 
-    /**
-     * @dataProvider singleEntityNotFoundProvider
-     */
+    #[DataProvider('singleEntityNotFoundProvider')]
     public function testSingleEntityNotFound(string $url): void
     {
         $this->assertPublicApiResponse($url, false, 0);
@@ -81,7 +76,7 @@ class PublicApi20ControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string}>
      */
-    public function singleEntityNotFoundProvider(): array
+    public static function singleEntityNotFoundProvider(): array
     {
         return [
             'type' => ['/api/2.0/public/type/not-a-type'],
@@ -322,8 +317,8 @@ class PublicApi20ControllerTest extends SmokeTestCase
         ];
 
         $firstClient = static::createClient();
-        /** @var AdapterInterface $cache */
-        $cache = $firstClient->getContainer()->get('cache.app');
+        /** @var CacheItemPoolInterface $cache */
+        $cache = static::getContainer()->get('cache.app');
         $cache->deleteItems($cacheKeys);
         $this->assertFalse($cache->hasItem('public-api-side-runner'));
 
@@ -335,9 +330,10 @@ class PublicApi20ControllerTest extends SmokeTestCase
         $this->assertStringContainsString('max-age=', $cacheControl);
         $firstContent = (string) $firstResponse->getContent();
 
+        static::ensureKernelShutdown();
         $secondClient = static::createClient();
-        /** @var AdapterInterface $secondCache */
-        $secondCache = $secondClient->getContainer()->get('cache.app');
+        /** @var CacheItemPoolInterface $secondCache */
+        $secondCache = static::getContainer()->get('cache.app');
         foreach ($cacheKeys as $key) {
             $this->assertTrue($secondCache->hasItem($key), sprintf('Expected cache key "%s" to be populated', $key));
         }
@@ -348,9 +344,7 @@ class PublicApi20ControllerTest extends SmokeTestCase
         $this->assertSame($firstContent, (string) $secondResponse->getContent());
     }
 
-    /**
-     * @dataProvider conditionalNotModifiedProvider
-     */
+    #[DataProvider('conditionalNotModifiedProvider')]
     public function testConditionalNotModified(string $url): void
     {
         $this->assertPublicApiNotModified($url);
@@ -359,7 +353,7 @@ class PublicApi20ControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string}>
      */
-    public function conditionalNotModifiedProvider(): array
+    public static function conditionalNotModifiedProvider(): array
     {
         return [
             'cached endpoint' => ['/api/2.0/public/side/runner'],

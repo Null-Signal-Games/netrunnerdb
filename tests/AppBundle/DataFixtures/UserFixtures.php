@@ -7,7 +7,7 @@ use AppBundle\Security\UserProvider;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\Persistence\ObjectManager;
-use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class UserFixtures extends Fixture
 {
@@ -32,11 +32,11 @@ class UserFixtures extends Fixture
     public const USER_STWYDE = 'stwyde';
     public const REFERENCE_PREFIX = 'user-';
 
-    private UserPasswordEncoderInterface $passwordEncoder;
+    private UserPasswordHasherInterface $passwordHasher;
 
-    public function __construct(UserPasswordEncoderInterface $passwordEncoder)
+    public function __construct(UserPasswordHasherInterface $passwordHasher)
     {
-        $this->passwordEncoder = $passwordEncoder;
+        $this->passwordHasher = $passwordHasher;
     }
 
     public function load(ObjectManager $manager): void
@@ -123,7 +123,7 @@ class UserFixtures extends Fixture
                 $user->setEmailCanonical(UserProvider::canonicalize($email));
                 $user->setEnabled(true);
                 $user->setSalt($salt);
-                $user->setPassword($this->passwordEncoder->encodePassword($user, 'password'));
+                $user->setPassword($this->passwordHasher->hashPassword($user, 'password'));
                 $user->setRoles($config['roles']);
                 $user->setFaction($config['faction']);
                 $user->setShareDecks($config['shareDecks']);

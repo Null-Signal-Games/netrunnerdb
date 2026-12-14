@@ -1,8 +1,11 @@
 /.web-server-pid
-/app/config/parameters.yml
+/.env.local
+/.env.local.php
+/.env.*.local
 /build/
 /phpunit.xml
 /.phpunit.result.cache
+/.phpunit.cache/
 /var/*
 !/var/cache
 /var/cache/*

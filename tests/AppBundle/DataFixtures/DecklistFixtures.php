@@ -50,13 +50,13 @@ class DecklistFixtures extends Fixture implements DependentFixtureInterface
     public function load(ObjectManager $manager): void
     {
         /** @var User $plural */
-        $plural = $this->getReference(UserFixtures::REFERENCE_PREFIX . UserFixtures::USER_PLURAL);
+        $plural = $this->getReference(UserFixtures::REFERENCE_PREFIX . UserFixtures::USER_PLURAL, User::class);
         /** @var User $spiderbro */
-        $spiderbro = $this->getReference(UserFixtures::REFERENCE_PREFIX . UserFixtures::USER_SPIDERBRO);
+        $spiderbro = $this->getReference(UserFixtures::REFERENCE_PREFIX . UserFixtures::USER_SPIDERBRO, User::class);
         /** @var User $josie */
-        $josie = $this->getReference(UserFixtures::REFERENCE_PREFIX . UserFixtures::USER_JOSIE);
+        $josie = $this->getReference(UserFixtures::REFERENCE_PREFIX . UserFixtures::USER_JOSIE, User::class);
         /** @var Deck $parentDeck */
-        $parentDeck = $this->getReference(DeckFixtures::REF_SHARED_RUNNER_DECK);
+        $parentDeck = $this->getReference(DeckFixtures::REF_SHARED_RUNNER_DECK, Deck::class);
 
         $this->withAssignedIds($manager, Decklist::class, function (ClassMetadata $metadata) use ($manager, $plural, $spiderbro, $josie, $parentDeck): void {
             $decklist1 = $this->createDecklist(

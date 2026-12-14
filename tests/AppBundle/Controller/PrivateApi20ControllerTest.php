@@ -2,6 +2,7 @@
 
 namespace Tests\AppBundle\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\AppBundle\DataFixtures\DeckFixtures;
 use Tests\AppBundle\DataFixtures\DecklistFixtures;
 use Tests\AppBundle\DataFixtures\OauthFixtures;
@@ -9,25 +10,19 @@ use Tests\AppBundle\DataFixtures\UserFixtures;
 
 class PrivateApi20ControllerTest extends SmokeTestCase
 {
-    /**
-     * @dataProvider endpointsProvider
-     */
+    #[DataProvider('endpointsProvider')]
     public function testEndpointsRequireToken(string $url, string $method): void
     {
         $this->assertPrivateApiUnauthorized($url, $method);
     }
 
-    /**
-     * @dataProvider endpointsProvider
-     */
+    #[DataProvider('endpointsProvider')]
     public function testEndpointsRejectInvalidToken(string $url, string $method): void
     {
         $this->assertPrivateApiUnauthorized($url, $method, 'invalid-token');
     }
 
-    /**
-     * @dataProvider endpointsProvider
-     */
+    #[DataProvider('endpointsProvider')]
     public function testEndpointsRejectExpiredToken(string $url, string $method): void
     {
         $this->assertPrivateApiUnauthorized($url, $method, OauthFixtures::TOKEN_EXPIRED);
@@ -36,7 +31,7 @@ class PrivateApi20ControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string, string}>
      */
-    public function endpointsProvider(): array
+    public static function endpointsProvider(): array
     {
         return [
             'account info' => ['/api/2.0/private/account/info', 'GET'],
@@ -157,9 +152,7 @@ class PrivateApi20ControllerTest extends SmokeTestCase
         $this->assertSame(['01050' => 1], $firstEntry);
     }
 
-    /**
-     * @dataProvider inaccessibleDecksProvider
-     */
+    #[DataProvider('inaccessibleDecksProvider')]
     public function testLoadDeckOtherUsersOrMissingNotFound(string $identifier): void
     {
         $client = static::createClient();
@@ -177,7 +170,7 @@ class PrivateApi20ControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string}>
      */
-    public function inaccessibleDecksProvider(): array
+    public static function inaccessibleDecksProvider(): array
     {
         return [
             'other user id' => [(string) DeckFixtures::SHARED_CORP_DECK_ID],
@@ -200,9 +193,7 @@ class PrivateApi20ControllerTest extends SmokeTestCase
         $this->assertSame(DecklistFixtures::DECKLIST_1_UUID, $payload['data'][0]['uuid']);
     }
 
-    /**
-     * @dataProvider saveDeckValidationFailuresProvider
-     */
+    #[DataProvider('saveDeckValidationFailuresProvider')]
     public function testSaveDeckValidationFailures(
         string $body,
         string $expectedMessage,
@@ -221,7 +212,7 @@ class PrivateApi20ControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{0: string, 1: string, 2?: string}>
      */
-    public function saveDeckValidationFailuresProvider(): array
+    public static function saveDeckValidationFailuresProvider(): array
     {
         return [
             'malformed json' => ['{bad', 'Request body is not proper JSON [error code 4].', 'text/plain'],
@@ -297,9 +288,7 @@ class PrivateApi20ControllerTest extends SmokeTestCase
         $this->assertSame(404, $client->getResponse()->getStatusCode());
     }
 
-    /**
-     * @dataProvider publishDeckValidationFailuresProvider
-     */
+    #[DataProvider('publishDeckValidationFailuresProvider')]
     public function testPublishDeckValidationFailures(
         string $body,
         string $expectedMessage,
@@ -318,7 +307,7 @@ class PrivateApi20ControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{0: string, 1: string, 2?: string}>
      */
-    public function publishDeckValidationFailuresProvider(): array
+    public static function publishDeckValidationFailuresProvider(): array
     {
         return [
             'malformed json' => ['{bad', 'Request body is not proper JSON [error code 4].', 'text/plain'],

@@ -8,15 +8,16 @@ use AppBundle\Entity\Mwl;
 use AppBundle\Entity\Pack;
 use AppBundle\Entity\Rotation;
 use AppBundle\Entity\Type;
+use AppBundle\Entity\User;
 use AppBundle\Service\CardsData;
 use AppBundle\Service\Illustrators;
 use AppBundle\Service\RotationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 
-class SearchController extends Controller
+class SearchController extends AbstractController
 {
     const SORT_OPTIONS = array(
         'name'         => 'Name',
@@ -138,7 +139,7 @@ class SearchController extends Controller
         $meta = $card->getTitle() . ", a " . $card->getFaction()->getName() . " " . $card->getType()->getName() . " card for Android: Netrunner from the set " . $card->getPack()->getName() . " published by Fantasy Flight Games.";
 
         return $this->forward(
-            'AppBundle:Search:display',
+            self::class . '::displayAction',
             [
                 '_route'           => $request->attributes->get('_route'),
                 '_route_params'    => $request->attributes->get('_route_params'),
@@ -190,7 +191,7 @@ class SearchController extends Controller
             ->getOneOrNullResult();
 
         return $this->forward(
-            'AppBundle:Search:display',
+            self::class . '::displayAction',
             [
                 '_route'        => $request->attributes->get('_route'),
                 '_route_params' => $request->attributes->get('_route_params'),
@@ -227,7 +228,7 @@ class SearchController extends Controller
         $meta = $cycle->getName() . ", a cycle of datapack for Android: Netrunner published by Fantasy Flight Games.";
 
         return $this->forward(
-            'AppBundle:Search:display',
+            self::class . '::displayAction',
             [
                 '_route'        => $request->attributes->get('_route'),
                 '_route_params' => $request->attributes->get('_route_params'),
@@ -260,8 +261,9 @@ class SearchController extends Controller
             $params[] = $request->query->get('q');
         }
         $keys = ["e", "t", "f", "s", "x", "p", "o", "n", "d", "r", "i", "l", "y", "a", "u", "b", "z"];
+        $queryParams = $request->query->all();
         foreach ($keys as $key) {
-            $val = $request->query->get($key);
+            $val = $queryParams[$key] ?? null;
             if (isset($val) && $val != "") {
                 if (is_array($val)) {
                     $params[] = $key . ":" . implode("|", array_map(function ($s) {
@@ -332,7 +334,7 @@ class SearchController extends Controller
         }
 
         return $this->forward(
-            'AppBundle:Search:display',
+            self::class . '::displayAction',
             [
                 'q'             => $q,
                 'view'          => $view,
@@ -655,7 +657,7 @@ class SearchController extends Controller
         }
 
         $user = $this->getUser();
-        $userVerified = $user ? $user->isVerified() : false;
+        $userVerified = $user instanceof User ? $user->isVerified() : false;
 
         // be careful if $s="short", $cards is an array with 2 levels instead of just 1
         return $this->render('/Search/display-' . $view . '.html.twig', [

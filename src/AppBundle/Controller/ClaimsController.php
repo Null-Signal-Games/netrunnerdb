@@ -5,19 +5,20 @@ namespace AppBundle\Controller;
 use AppBundle\Entity\Claim;
 use AppBundle\Entity\Client;
 use AppBundle\Entity\Decklist;
+use AppBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 
-use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
  * API Controller for Claims (decklist ranking in tournaments)
  *
  * @author cbertolini
- * @Route("/api/2.1/private/decklists/{decklist_id_or_uuid}/claims")
  */
+#[Route('/api/2.1/private/decklists/{decklist_id_or_uuid}/claims')]
 class ClaimsController extends AbstractOauthController
 {
     private function deserializeClaim(Request $request): Claim
@@ -54,8 +55,8 @@ class ClaimsController extends AbstractOauthController
      * }
      *
      * @param Request $request
-     * @Route("", methods={"POST"})
      */
+    #[Route('', name: 'app_claims_post', methods: ['POST'])]
     public function postAction(string $decklist_id_or_uuid, Request $request, EntityManagerInterface $entityManager)
     {
         $client = $this->getOauthClient();
@@ -82,9 +83,13 @@ class ClaimsController extends AbstractOauthController
         }
         /** @var Claim $claim */
         $claim = $this->deserializeClaim($request);
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
         $claim->setDecklist($decklist);
         $claim->setClient($client);
-        $claim->setUser($this->getUser());
+        $claim->setUser($user);
         $entityManager->persist($claim);
         $entityManager->flush();
 
@@ -103,6 +108,9 @@ class ClaimsController extends AbstractOauthController
     protected function retrieveClaim(string $decklist_id_or_uuid, int $id, EntityManagerInterface $entityManager)
     {
         $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
         $client = $this->getOauthClient();
 
         $decklist_id = 0;
@@ -146,8 +154,8 @@ class ClaimsController extends AbstractOauthController
     /**
      * Return a claim
      * @param integer $id
-     * @Route("/{id}", methods={"GET"})
      */
+    #[Route('/{id}', name: 'app_claims_get', methods: ['GET'])]
     public function getAction(string $decklist_id_or_uuid, $id, EntityManagerInterface $entityManager)
     {
         $claim = $this->retrieveClaim($decklist_id_or_uuid, $id, $entityManager);
@@ -158,8 +166,8 @@ class ClaimsController extends AbstractOauthController
     /**
      * Update a claim
      * @param integer $id
-     * @Route("/{id}", methods={"PUT"})
      */
+    #[Route('/{id}', name: 'app_claims_put', methods: ['PUT'])]
     public function putAction(string $decklist_id_or_uuid, int $id, Request $request, EntityManagerInterface $entityManager)
     {
         $this->getOauthClient();
@@ -182,8 +190,8 @@ class ClaimsController extends AbstractOauthController
     /**
      * Delete a claim
      * @param integer $id
-     * @Route("/{id}", methods={"DELETE"})
      */
+    #[Route('/{id}', name: 'app_claims_delete', methods: ['DELETE'])]
     public function deleteAction(string $decklist_id_or_uuid, int $id, EntityManagerInterface $entityManager)
     {
         $this->getOauthClient();

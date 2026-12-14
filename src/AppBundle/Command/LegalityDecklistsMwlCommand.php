@@ -5,6 +5,7 @@ namespace AppBundle\Command;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 
 /**
@@ -12,6 +13,7 @@ use Symfony\Component\Console\Command\Command;
  *
  * @author Alsciende <alsciende@icloud.com>
  */
+#[AsCommand(name: 'app:legality:decklists-mwl')]
 class LegalityDecklistsMwlCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
@@ -23,7 +25,7 @@ class LegalityDecklistsMwlCommand extends Command
         $this->entityManager = $entityManager;
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
                 ->setName('app:legality:decklists-mwl')
@@ -31,7 +33,7 @@ class LegalityDecklistsMwlCommand extends Command
         ;
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $sql = "UPDATE decklist d SET d.is_legal=0 WHERE d.is_legal=1"
                 . " AND EXISTS(SELECT *"

@@ -5,12 +5,14 @@ namespace AppBundle\Command;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 
 /**
  * Display a summary of users with no decks or decklists, but reviews, review comments or card comments.
  * This helps identify spammy users. 
  */
+#[AsCommand(name: 'app:comment_only_user_summary')]
 class CommentOnlyUserSummaryCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
@@ -22,7 +24,7 @@ class CommentOnlyUserSummaryCommand extends Command
         $this->entityManager = $entityManager;
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
                 ->setName('app:comment_only_user_summary')
@@ -30,7 +32,7 @@ class CommentOnlyUserSummaryCommand extends Command
         ;
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
          $sql = <<<SQL
             SELECT

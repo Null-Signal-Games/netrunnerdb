@@ -4,11 +4,11 @@ namespace AppBundle\Controller;
 
 use AppBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Security\Core\Encoder\EncoderFactoryInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
  * Class UserMigrationController
@@ -18,17 +18,17 @@ use Symfony\Component\Security\Core\Encoder\EncoderFactoryInterface;
  *
  * Requests are protected by a configured Bearer token.
  */
-class UserMigrationController extends Controller
+class UserMigrationController extends AbstractController
 {
     /** @var EntityManagerInterface $entityManager */
     protected $entityManager;
-    /** @var EncoderFactoryInterface $factory */
-    protected $factory;
+    /** @var UserPasswordHasherInterface $passwordHasher */
+    protected $passwordHasher;
 
-    public function __construct(EntityManagerInterface $entityManager, EncoderFactoryInterface $factory)
+    public function __construct(EntityManagerInterface $entityManager, UserPasswordHasherInterface $passwordHasher)
     {
-      $this->entityManager = $entityManager;
-      $this->factory = $factory;
+        $this->entityManager = $entityManager;
+        $this->passwordHasher = $passwordHasher;
     }
 
     /**
@@ -97,10 +97,8 @@ class UserMigrationController extends Controller
         }
 
         // User was found, let's check their password
-        $encoder = $this->factory->getEncoder($user);
-        $salt = $user->getSalt();
-        if(!$encoder->isPasswordValid($user->getPassword(), $requestContent['password'], $salt)) {
-            return new JsonResponse(['message'=> 'Invalid password'], Response::HTTP_NOT_FOUND);
+        if (!$this->passwordHasher->isPasswordValid($user, (string) $requestContent['password'])) {
+            return new JsonResponse(['message' => 'Invalid password'], Response::HTTP_NOT_FOUND);
         }
 
         $data = [

@@ -4,9 +4,9 @@ namespace AppBundle\Controller;
 
 use AppBundle\Entity\Mwl;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
-class FormatsController extends Controller
+class FormatsController extends AbstractController
 {
     /**
      * @return \Symfony\Component\HttpFoundation\Response

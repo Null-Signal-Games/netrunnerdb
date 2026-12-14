@@ -1,0 +1,55 @@
+parameters:
+    locale: en
+    short_cache: 600
+    long_cache: 86400
+    supported_locales:
+        - en
+    card_image_url: '%env(CARD_IMAGE_URL)%'
+    v3_api_url: '%env(V3_API_URL)%'
+    asset_fingerprint: '%env(ASSET_FINGERPRINT)%'
+    email_sender_address: '%env(EMAIL_SENDER_ADDRESS)%'
+    email_sender_name: '%env(EMAIL_SENDER_NAME)%'
+    user_migration_token: '%env(USER_MIGRATION_TOKEN)%'
+    oauth_test_client_id: '%env(OAUTH_TEST_CLIENT_ID)%'
+    oauth_test_client_secret: '%env(OAUTH_TEST_CLIENT_SECRET)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            $tempDir: '%kernel.project_dir%/var'
+            $publicDir: '%kernel.project_dir%/web'
+            $cardImageUrl: '%card_image_url%'
+            $shortCache: '%short_cache%'
+
+    AppBundle\:
+        resource: '../src/AppBundle/'
+        exclude:
+            - '../src/AppBundle/Behavior/'
+            - '../src/AppBundle/DataFixtures/'
+            - '../src/AppBundle/DQL/'
+            - '../src/AppBundle/Entity/'
+            - '../src/AppBundle/Repository/'
+            - '../src/AppBundle/Resources/'
+
+    AppBundle\Controller\:
+        resource: '../src/AppBundle/Controller/'
+        tags: ['controller.service_arguments']
+
+    AppBundle\EventListener\DecklistListener:
+        tags:
+            - { name: doctrine.event_listener, entity: AppBundle\Entity\Decklist, event: postPersist }
+            - { name: doctrine.event_listener, entity: AppBundle\Entity\Decklist, event: postUpdate }
+            - { name: doctrine.event_listener, entity: AppBundle\Entity\Decklist, event: postRemove }
+
+when@test:
+    services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+
+        Tests\AppBundle\DataFixtures\:
+            resource: '../tests/AppBundle/DataFixtures/'
+            exclude: '../tests/AppBundle/DataFixtures/AssignedIdTrait.php'
+            tags: ['doctrine.fixture.orm']

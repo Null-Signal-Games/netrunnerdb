@@ -9,8 +9,7 @@ The Docker setup is a bit clunky, but does result in no changes to the git
 repos from the running server. The database and app volumes are real docker
 volumes and will persist until you wipe them out.
 
-All file changes should be picked up without restarting docker with the
-exception of .htaccess and app_dev.php since those are copied into the image.
+All file changes should be picked up without restarting docker.
 
 First, you will need to check out the
 [netrunnerdb](https://github.com/netrunnerdb/netrunnerdb) and
@@ -30,7 +29,7 @@ Next, add symlinks for the other repositories, build the containers and bring
 them up:
 
 ```sh
-./prepare-and-build.sh ../netrunnerdb ../netrunner-cards-json
+./prepare-and-build.sh ../../netrunnerdb ../../netrunner-cards-json
 docker-compose up -d
 ```
 

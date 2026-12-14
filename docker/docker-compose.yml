@@ -1,7 +1,8 @@
 services:
   nrdb-dev:
     environment:
-      SYMFONY_ENV: dev
+      APP_ENV: dev
+      DATABASE_HOST: nrdb-dev-db
     container_name: nrdb-dev
     build: .
     depends_on:
@@ -14,13 +15,6 @@ services:
       # Link up the nrdb source code and card database.
       - ./netrunnerdb:/var/www/html/nrdb
       - ./netrunner-cards-json:/var/www/html/nrdb/cards
-      # redirect everything to app_dev.php rather than app.php
-      - ./.htaccess:/var/www/html/nrdb/web/.htaccess
-      # overwrite default app_dev.php with one that has the "does this
-      # look like a dev setup?" security check commented out.
-      - ./app_dev.php:/var/www/html/nrdb/web/app_dev.php
-      # define our app/config/parameters.yml with dev settings
-      - ./dev-parameters.yml:/var/www/html/nrdb/app/config/parameters.yml
 
   nrdb-dev-db:
     container_name: nrdb-dev-db

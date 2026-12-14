@@ -11,7 +11,9 @@ use AppBundle\Entity\Prebuilt;
 use AppBundle\Entity\Prebuiltslot;
 use AppBundle\Entity\Rotation;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -19,6 +21,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ConfirmationQuestion;
 use Symfony\Component\Filesystem\Filesystem;
 
+#[AsCommand(name: 'app:import:std')]
 class ImportStdCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
@@ -35,7 +38,7 @@ class ImportStdCommand extends Command
 
     private $collections = [];
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setName('app:import:std')
@@ -44,13 +47,14 @@ class ImportStdCommand extends Command
             ->addOption('force', 'f', InputOption::VALUE_NONE, "Yes to all questions");
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $path = $input->getArgument('path');
         $force = $input->getOption('force');
 
         $this->output = $output;
 
+        /** @var QuestionHelper $helper */
         $helper = $this->getHelper('question');
 
         // sides

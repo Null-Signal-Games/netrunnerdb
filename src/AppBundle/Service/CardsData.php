@@ -823,7 +823,7 @@ class CardsData
             "faction_cost_dots" => $card->getFactionCostDots(),
             "flavor"            => $card->getFlavor(),
             "illustrator"       => $card->getIllustrator(),
-            "illustrators"      => explode(', ', $card->getIllustrator()),
+            "illustrators"      => explode(', ', (string) $card->getIllustrator()),
             "influencelimit"    => $card->getInfluenceLimit(),
             "memoryunits"       => $card->getMemoryCost(),
             "minimumdecksize"   => $card->getMinimumDeckSize(),
@@ -860,7 +860,7 @@ class CardsData
         // setting the card strength to X if the strength is null and the card is ICE or Program - Icebreaker
         if ($cardinfo['strength'] === null &&
             ($cardinfo['type_code'] === 'ice' ||
-             strstr($cardinfo['subtype'], 'Icebreaker') !== false)) {
+             strstr((string) $cardinfo['subtype'], 'Icebreaker') !== false)) {
             $cardinfo['strength'] = 'X';
         }
 
@@ -868,7 +868,7 @@ class CardsData
         $cardinfo['imageUrl'] = $cardinfo['imageUrl'] ?: $this->packages->getUrl($card->getCode() . ".png", "card_image");
 
         // If the card has text
-        if (strlen($cardinfo['text']) > 0) {
+        if (strlen((string) $cardinfo['text']) > 0) {
             // replacing <errata>
             $cardinfo['text'] = preg_replace('/<errata>(.+)<\/errata>/', '<em><span class="glyphicon glyphicon-alert"></span> \1</em>', $cardinfo['text']);
 
@@ -879,7 +879,7 @@ class CardsData
             }, explode("\n", $cardinfo['text'])));
         }
 
-        if (strlen($cardinfo['flavor']) > 0) {
+        if (strlen((string) $cardinfo['flavor']) > 0) {
             // replacing <champion>
             $cardinfo['flavor'] = preg_replace('/<champion>(.+)<\/champion>/', '<span class="champion">\1</champion>', $cardinfo['flavor']);
 
@@ -930,7 +930,7 @@ class CardsData
                 if (preg_match('/^"([^"]*)"(.*)/u', $query, $match) // token "free text between quotes"
                     || preg_match('/^([\p{L}\p{N}\-\&\.\!\'\;]+)(.*)/u', $query, $match) // token "text allowed without quotes"
                 ) {
-                    if (($state == 2 && isset($cond) && count($cond) == 2) || $state == 3) {
+                    if ($state == 2 && count($cond) == 2 || $state == 3) {
                         $cond[] = $match[1];
                         $query = $match[2];
                         $state = 2;

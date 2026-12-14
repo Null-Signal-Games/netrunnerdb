@@ -3,10 +3,10 @@
 namespace AppBundle\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 
-class RulesTextUpdatesController extends Controller
+class RulesTextUpdatesController extends AbstractController
 {
     /**
      * @param Request                $request

@@ -2,6 +2,7 @@
 
 namespace Tests\AppBundle\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use AppBundle\Entity\Comment;
 use AppBundle\Entity\Modflag;
 use Doctrine\ORM\EntityManagerInterface;
@@ -150,9 +151,7 @@ class SocialControllerTest extends SmokeTestCase
         );
     }
 
-    /**
-     * @dataProvider mutatingRoutesRequireLoginProvider
-     */
+    #[DataProvider('mutatingRoutesRequireLoginProvider')]
     public function testMutatingRoutesRequireLogin(string $url, string $method): void
     {
         $this->assertRequiresLogin($url, $method);
@@ -161,7 +160,7 @@ class SocialControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string, string}>
      */
-    public function mutatingRoutesRequireLoginProvider(): array
+    public static function mutatingRoutesRequireLoginProvider(): array
     {
         return [
             'follow' => ['/user/follow/' . UserFixtures::ID_SPIDERBRO, 'GET'],

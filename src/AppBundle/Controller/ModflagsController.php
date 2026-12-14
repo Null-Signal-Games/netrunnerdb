@@ -4,23 +4,22 @@ namespace AppBundle\Controller;
 
 use AppBundle\Entity\Modflag;
 use Doctrine\ORM\EntityManagerInterface;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Description of ModflagsController
  *
  * @author cbertolini
  */
-class ModflagsController extends Controller
+class ModflagsController extends AbstractController
 {
     /**
      * @return Response
-     *
-     * @IsGranted("ROLE_MODERATOR")
      */
+    #[IsGranted('ROLE_MODERATOR')]
     public function getAction(EntityManagerInterface $entityManager)
     {
         $modflags = $entityManager->getRepository(Modflag::class)->findAll();

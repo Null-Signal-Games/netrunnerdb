@@ -13,13 +13,13 @@ use AppBundle\Service\Judge;
 use AppBundle\Service\RotationService;
 use AppBundle\Service\TextProcessor;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Ramsey\Uuid\Uuid;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-class PrivateApi20Controller extends Controller
+class PrivateApi20Controller extends AbstractController
 {
     private function prepareResponse(array $data)
     {
@@ -68,7 +68,7 @@ class PrivateApi20Controller extends Controller
         /** @var User|null $user */
         $user = $this->getUser();
 
-        if (!$user) {
+        if (!$user instanceof User) {
             throw $this->createAccessDeniedException();
         }
 
@@ -86,7 +86,7 @@ class PrivateApi20Controller extends Controller
         /** @var User|null $user */
         $user = $this->getUser();
 
-        if (!$user) {
+        if (!$user instanceof User) {
             throw $this->createAccessDeniedException();
         }
 
@@ -143,9 +143,8 @@ class PrivateApi20Controller extends Controller
 
     /**
      * Save one deck
-     *
-     * @IsGranted("IS_AUTHENTICATED_FULLY")
      */
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
     public function saveDeckAction(Request $request, EntityManagerInterface $entityManager, DeckManager $deckManager)
     {
         /** @var User|null $user */
@@ -211,7 +210,7 @@ class PrivateApi20Controller extends Controller
     {
         $user = $this->getUser();
 
-        if (!$user) {
+        if (!$user instanceof User) {
             throw $this->createAccessDeniedException();
         }
 
@@ -311,7 +310,7 @@ class PrivateApi20Controller extends Controller
         /** @var User|null $user */
         $user = $this->getUser();
 
-        if (!$user) {
+        if (!$user instanceof User) {
             throw $this->createAccessDeniedException();
         }
 
@@ -328,7 +327,7 @@ class PrivateApi20Controller extends Controller
         /** @var User|null $user */
         $user = $this->getUser();
 
-        if (!$user) {
+        if (!$user instanceof User) {
             throw $this->createAccessDeniedException();
         }
 
@@ -345,7 +344,7 @@ class PrivateApi20Controller extends Controller
         /** @var User|null $user */
         $user = $this->getUser();
 
-        if (!$user) {
+        if (!$user instanceof User) {
             throw $this->createAccessDeniedException();
         }
 

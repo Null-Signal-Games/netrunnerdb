@@ -1,0 +1,75 @@
+security:
+    password_hashers:
+        legacy_sha512:
+            algorithm: sha512
+            encode_as_base64: true
+            iterations: 5000
+        AppBundle\Entity\User:
+            algorithm: auto
+            migrate_from:
+                - legacy_sha512
+
+    role_hierarchy:
+        ROLE_ADMIN: ROLE_USER
+        ROLE_SUPER_ADMIN: ROLE_ADMIN
+
+    providers:
+        app_user_provider:
+            id: AppBundle\Security\UserProvider
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+        api:
+            pattern: ^/api_oauth2
+            stateless: true
+            provider: app_user_provider
+            access_token:
+                token_handler: AppBundle\Security\OAuth2AccessTokenHandler
+                token_extractors: [header, query_string, request_body]
+        api_20:
+            pattern: ^/api/\d+\.\d+/private
+            stateless: true
+            provider: app_user_provider
+            access_token:
+                token_handler: AppBundle\Security\OAuth2AccessTokenHandler
+                token_extractors: [header, query_string, request_body]
+        oauth_token:
+            pattern: ^/oauth/v2/token
+            security: false
+        oauth_authorize:
+            pattern: ^/oauth/v2/auth
+            provider: app_user_provider
+            user_checker: AppBundle\Security\UserChecker
+            form_login:
+                check_path: oauth_server_auth_login_check
+                login_path: oauth_server_auth_login
+        main:
+            lazy: true
+            provider: app_user_provider
+            user_checker: AppBundle\Security\UserChecker
+            form_login:
+                login_path: fos_user_security_login
+                check_path: fos_user_security_check
+                default_target_path: netrunnerdb_index
+                use_referer: true
+                enable_csrf: true
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 31536000
+                path: /
+            logout:
+                path: fos_user_security_logout
+                invalidate_session: true
+
+    access_control:
+        - { path: ^/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/register, roles: PUBLIC_ACCESS }
+        - { path: ^/resetting, roles: PUBLIC_ACCESS }
+        - { path: ^/admin/, roles: ROLE_ADMIN }
+        - { path: ^/../deck/view/, roles: PUBLIC_ACCESS }
+        - { path: ^/../deck/, roles: ROLE_USER }
+        - { path: ^/../decks, roles: ROLE_USER }
+        - { path: ^/../user/, roles: ROLE_USER }
+        - { path: ^/api_oauth2, roles: IS_AUTHENTICATED_FULLY }

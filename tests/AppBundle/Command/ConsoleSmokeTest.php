@@ -72,7 +72,7 @@ class ConsoleSmokeTest extends KernelTestCase
         $application = $this->createApplication();
 
         /** @var EntityManagerInterface $em */
-        $em = $application->getKernel()->getContainer()->get('doctrine.orm.entity_manager');
+        $em = static::getContainer()->get('doctrine.orm.entity_manager');
         $user = $em->getRepository(User::class)->findOneBy(['username' => UserFixtures::USER_PLURAL]);
         $this->assertInstanceOf(User::class, $user);
 
@@ -121,7 +121,7 @@ class ConsoleSmokeTest extends KernelTestCase
         $application = $this->createApplication();
 
         /** @var EntityManagerInterface $em */
-        $em = $application->getKernel()->getContainer()->get('doctrine.orm.entity_manager');
+        $em = static::getContainer()->get('doctrine.orm.entity_manager');
         $decklist = $em->getRepository(Decklist::class)->findOneBy(['uuid' => DecklistFixtures::DECKLIST_1_UUID]);
         $this->assertInstanceOf(Decklist::class, $decklist);
 

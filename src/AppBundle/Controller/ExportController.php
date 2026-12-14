@@ -4,8 +4,9 @@ namespace AppBundle\Controller;
 
 use AppBundle\Entity\Card;
 use AppBundle\Entity\Deck;
+use AppBundle\Entity\User;
 use AppBundle\Service\DeckManager;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Doctrine\ORM\EntityManagerInterface;
@@ -14,7 +15,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @package AppBundle\Controller
  */
-class ExportController extends Controller
+class ExportController extends AbstractController
 {
     /** @var LoggerInterface $logger */
     protected $logger;
@@ -64,7 +65,7 @@ class ExportController extends Controller
         }
 
         $user = $this->getUser();
-        if ($deck1->getUser() !== $user || $deck2->getUser() !== $user) {
+        if (!$user instanceof User || $deck1->getUser() !== $user || $deck2->getUser() !== $user) {
             throw $this->createAccessDeniedException('You do not have access to one or both decks.');
         }
 
@@ -99,6 +100,9 @@ class ExportController extends Controller
 
     public function listComplementaryDecksAction($side, DeckManager $deckManager, EntityManagerInterface $entityManager){
         $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw $this->createAccessDeniedException();
+        }
 
         $all_decks = $deckManager->getByUser($user, false);
         $complementary_decks = [];

@@ -5,11 +5,13 @@ namespace AppBundle\Command;
 use AppBundle\Entity\Decklist;
 use AppBundle\Service\DecklistManager;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
+#[AsCommand(name: 'app:delete-decklist')]
 class RemoveDecklistCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
@@ -25,7 +27,7 @@ class RemoveDecklistCommand extends Command
         $this->decklistManager = $decklistManager;
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setName('app:delete-decklist')
@@ -38,7 +40,7 @@ class RemoveDecklistCommand extends Command
         ;
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $decklist_id = $input->getArgument('id');
 

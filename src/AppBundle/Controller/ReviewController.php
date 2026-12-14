@@ -5,28 +5,27 @@ namespace AppBundle\Controller;
 use AppBundle\Entity\User;
 use AppBundle\Service\TextProcessor;
 use Doctrine\ORM\EntityManagerInterface;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpFoundation\Response;
 use AppBundle\Entity\Review;
 use AppBundle\Entity\Card;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use AppBundle\Entity\Reviewcomment;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 
-class ReviewController extends Controller
+class ReviewController extends AbstractController
 {
     /**
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @param TextProcessor          $textProcessor
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function postAction(Request $request, EntityManagerInterface $entityManager, TextProcessor $textProcessor)
     {
         /** @var User $user */
@@ -92,11 +91,11 @@ class ReviewController extends Controller
      * @param EntityManagerInterface $entityManager
      * @param TextProcessor          $textProcessor
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function editAction(Request $request, EntityManagerInterface $entityManager, TextProcessor $textProcessor)
     {
+        /** @var User $user */
         $user = $this->getUser();
 
         $review_id = filter_var($request->get('review_id'), FILTER_SANITIZE_NUMBER_INT);
@@ -136,11 +135,11 @@ class ReviewController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function likeAction(Request $request, EntityManagerInterface $entityManager)
     {
+        /** @var User $user */
         $user = $this->getUser();
 
         $review_id = filter_var($request->request->get('id'), FILTER_SANITIZE_NUMBER_INT);
@@ -174,16 +173,15 @@ class ReviewController extends Controller
             }
         }
 
-        return new Response($review->getVotes()->count());
+        return new Response((string) $review->getVotes()->count());
     }
 
     /**
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return Response
-     *
-     * @IsGranted("ROLE_SUPER_ADMIN")
      */
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     public function removeAction(Request $request, EntityManagerInterface $entityManager)
     {
         $review_id = filter_var($request->get('id'), FILTER_SANITIZE_NUMBER_INT);
@@ -258,7 +256,7 @@ class ReviewController extends Controller
         }
 
         $user = $this->getUser();
-        $userVerified = $user ? $user->isVerified() : false;
+        $userVerified = $user instanceof User ? $user->isVerified() : false;
 
         return $this->render(
 
@@ -290,10 +288,8 @@ class ReviewController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return Response
-     *
-     * @ParamConverter("user", class="AppBundle\Entity\User", options={"id" = "user_id"})
      */
-    public function byauthorAction(User $user, Request $request, EntityManagerInterface $entityManager, int $page = 1)
+    public function byauthorAction(#[MapEntity(id: 'user_id')] User $user, Request $request, EntityManagerInterface $entityManager, int $page = 1)
     {
         $response = new Response();
         $response->setPublic();
@@ -344,7 +340,7 @@ class ReviewController extends Controller
 
         // The user who is reading the review, not the user who wrote it
         $reader = $this->getUser();
-        $readerVerified = $reader ? $reader->isVerified() : false;
+        $readerVerified = $reader instanceof User ? $reader->isVerified() : false;
 
         return $this->render(
 
@@ -377,11 +373,11 @@ class ReviewController extends Controller
      * @param EntityManagerInterface $entityManager
      * @param TextProcessor          $textProcessor
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function commentAction(Request $request, EntityManagerInterface $entityManager, TextProcessor $textProcessor)
     {
+        /** @var User $user */
         $user = $this->getUser();
 
         // bot prevention - this shouldn't ever happen unless a user messes with the comment input source

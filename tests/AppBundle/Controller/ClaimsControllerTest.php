@@ -2,6 +2,7 @@
 
 namespace Tests\AppBundle\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\AppBundle\DataFixtures\DecklistFixtures;
 use Tests\AppBundle\DataFixtures\OauthFixtures;
 
@@ -33,9 +34,7 @@ class ClaimsControllerTest extends SmokeTestCase
         $this->assertSame(400, $client->getResponse()->getStatusCode());
     }
 
-    /**
-     * @dataProvider unknownDecklistsProvider
-     */
+    #[DataProvider('unknownDecklistsProvider')]
     public function testPostUnknownDecklistReturnsNotFound(string $identifier): void
     {
         $client = static::createClient();
@@ -57,7 +56,7 @@ class ClaimsControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string}>
      */
-    public function unknownDecklistsProvider(): array
+    public static function unknownDecklistsProvider(): array
     {
         return [
             'unknown id' => ['999999'],
@@ -65,9 +64,7 @@ class ClaimsControllerTest extends SmokeTestCase
         ];
     }
 
-    /**
-     * @dataProvider decklistIdentifiersProvider
-     */
+    #[DataProvider('decklistIdentifiersProvider')]
     public function testCrudLifecycle(string $identifier): void
     {
         $baseUrl = '/api/2.1/private/decklists/' . $identifier . '/claims';
@@ -139,7 +136,7 @@ class ClaimsControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string}>
      */
-    public function decklistIdentifiersProvider(): array
+    public static function decklistIdentifiersProvider(): array
     {
         return [
             'by id' => [(string) DecklistFixtures::DECKLIST_1_ID],
@@ -178,6 +175,6 @@ class ClaimsControllerTest extends SmokeTestCase
             [],
             ['HTTP_AUTHORIZATION' => 'Bearer ' . OauthFixtures::TOKEN_SPIDERBRO_CLIENT2]
         );
-        $this->assertSame(403, $client->getResponse()->getStatusCode());
+        $this->assertResponseStatusCodeSame(403);
     }
 }

@@ -6,8 +6,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 
+#[AsCommand(name: 'app:highlight')]
 class HighlightCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
@@ -125,7 +127,7 @@ class HighlightCommand extends Command
         return true;
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setName('app:highlight')
@@ -137,7 +139,7 @@ class HighlightCommand extends Command
             );
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $decklist_uuid = $input->getArgument('decklist_uuid');
         $result = $this->saveHighlight($decklist_uuid);

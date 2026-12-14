@@ -521,7 +521,7 @@ class DecklistManager
 
         $cardRepository = $this->entityManager->getRepository(Card::class);
 
-        $cards_code = $request->query->get('cards');
+        $cards_code = $request->query->all()['cards'] ?? [];
         if (!is_array($cards_code)) {
             $cards_code = [];
         }
@@ -529,7 +529,7 @@ class DecklistManager
         $author_name = TextProcessor::sanitizeString($request->query->get('author'));
         $decklist_title = TextProcessor::sanitizeString($request->query->get('title'));
         $sort = $request->query->get('sort');
-        $packs = $request->query->get('packs');
+        $packs = $request->query->all()['packs'] ?? null;
         $mwl_code = $request->query->get('mwl_code');
         $rotation_id = $request->query->get('rotation_id');
         $is_legal = $request->query->get('is_legal');

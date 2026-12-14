@@ -18,23 +18,22 @@ use AppBundle\Service\Judge;
 use AppBundle\Service\TextProcessor;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\ParamConverter;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
-class BuilderController extends Controller
+class BuilderController extends AbstractController
 {
     /**
      * @param string                 $side_text
      * @param EntityManagerInterface $entityManager
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function buildformAction(string $side_text, EntityManagerInterface $entityManager, CardsData $cardsData, LoggerInterface $logger)
     {
         $response = new Response();
@@ -110,9 +109,8 @@ class BuilderController extends Controller
      * @param EntityManagerInterface $entityManager
      * @param CardsData              $cardsData
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function initbuildAction(string $card_code, EntityManagerInterface $entityManager, CardsData $cardsData)
     {
         $response = new Response();
@@ -164,9 +162,8 @@ class BuilderController extends Controller
     /**
      * @param EntityManagerInterface $entityManager
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function importAction(EntityManagerInterface $entityManager)
     {
         $response = new Response();
@@ -193,9 +190,8 @@ class BuilderController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function fileimportAction(Request $request, EntityManagerInterface $entityManager)
     {
         $filetype = TextProcessor::sanitizeString($request->get('type'));
@@ -225,7 +221,7 @@ class BuilderController extends Controller
         }
 
         return $this->forward(
-            'AppBundle:Builder:save',
+            self::class . '::saveAction',
             [
                 'name'        => $origname,
                 'content'     => json_encode($parse['content']),
@@ -321,9 +317,8 @@ class BuilderController extends Controller
      * @param EntityManagerInterface $entityManager
      * @param DeckManager            $deckManager
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function meteorimportAction(Request $request, EntityManagerInterface $entityManager, DeckManager $deckManager)
     {
         // first build an array to match meteor card names with our card codes
@@ -422,7 +417,7 @@ class BuilderController extends Controller
 
             /** @var Deck $deck */
             $deck = new Deck();
-            $deckManager->saveDeck($this->getUser(), $deck, null, $meteor_deck['name'], "", $tags, null, $content, null);
+            $deckManager->saveDeck($user, $deck, null, $meteor_deck['name'], "", $tags, null, $content, null);
         }
 
         $this->addFlash('notice', "Successfully imported $slots_required decks from Meteor DeckManager.");
@@ -435,14 +430,13 @@ class BuilderController extends Controller
      * @param Judge $judge
      * @param CardsData $cardsData
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
-     *
-     * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"mapping": {"deck_uuid": "uuid"}})
      */
-    public function textExportAction(Deck $deck, Judge $judge, CardsData $cardsData)
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
+    public function textExportAction(#[MapEntity(mapping: ['deck_uuid' => 'uuid'])] Deck $deck, Judge $judge, CardsData $cardsData)
     {
-        if ($this->getUser()->getId() != $deck->getUser()->getId()) {
+        /** @var User $user */
+        $user = $this->getUser();
+        if ($user->getId() != $deck->getUser()->getId()) {
             throw $this->createAccessDeniedException();
         }
 
@@ -575,14 +569,13 @@ class BuilderController extends Controller
     /**
      * @param Deck $deck
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
-     *
-     * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"mapping": {"deck_uuid": "uuid"}})
      */
-    public function octgnExportAction(Deck $deck)
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
+    public function octgnExportAction(#[MapEntity(mapping: ['deck_uuid' => 'uuid'])] Deck $deck)
     {
-        if ($this->getUser()->getId() != $deck->getUser()->getId()) {
+        /** @var User $user */
+        $user = $this->getUser();
+        if ($user->getId() != $deck->getUser()->getId()) {
             throw $this->createAccessDeniedException();
         }
 
@@ -639,9 +632,8 @@ class BuilderController extends Controller
      * @param DeckManager            $deckManager
      * @param TextProcessor          $textProcessor
      * @return \Symfony\Component\HttpFoundation\RedirectResponse|Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function saveAction(Request $request, EntityManagerInterface $entityManager, DeckManager $deckManager, TextProcessor $textProcessor)
     {
         /** @var User $user */
@@ -682,11 +674,11 @@ class BuilderController extends Controller
         }
         $name = TextProcessor::sanitizeString($request->get('name'));
         $decklist_id = intval(filter_var($request->get('decklist_id'), FILTER_SANITIZE_NUMBER_INT));
-        $description = $textProcessor->purify(trim($request->get('description')));
+        $description = $textProcessor->purify(trim((string) $request->get('description')));
         $tags = explode(',', TextProcessor::sanitizeString($request->get('tags')));
         $mwl_code = $request->get('format_casual') ? null : $request->get('mwl_code');
 
-        $deckManager->saveDeck($this->getUser(), $deck, $decklist_id, $name, $description, $tags, $mwl_code, $content, $source_deck ? $source_deck : null);
+        $deckManager->saveDeck($user, $deck, $decklist_id, $name, $description, $tags, $mwl_code, $content, $source_deck ? $source_deck : null);
 
         return $this->redirect($this->generateUrl('decks_list'));
     }
@@ -695,9 +687,8 @@ class BuilderController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function deleteAction(Request $request, EntityManagerInterface $entityManager)
     {
         $deck_uuid = $request->get('deck_uuid');
@@ -705,7 +696,9 @@ class BuilderController extends Controller
         if (!$deck instanceof Deck) {
             return $this->redirect($this->generateUrl('decks_list'));
         }
-        if ($this->getUser()->getId() != $deck->getUser()->getId()) {
+        /** @var User $user */
+        $user = $this->getUser();
+        if ($user->getId() != $deck->getUser()->getId()) {
             throw $this->createAccessDeniedException();
         }
 
@@ -724,12 +717,14 @@ class BuilderController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function deleteListAction(Request $request, EntityManagerInterface $entityManager)
     {
         $list_uuid = explode(',', $request->get('uuids'));
+
+        /** @var User $user */
+        $user = $this->getUser();
 
         foreach ($list_uuid as $uuid) {
             /** @var Deck|null $deck */
@@ -737,7 +732,7 @@ class BuilderController extends Controller
             if (!$deck) {
                 continue;
             }
-            if ($this->getUser()->getId() != $deck->getUser()->getId()) {
+            if ($user->getId() != $deck->getUser()->getId()) {
                 continue;
             }
 
@@ -758,9 +753,8 @@ class BuilderController extends Controller
      * @param EntityManagerInterface    $entityManager
      * @return Response
      * @throws \Doctrine\DBAL\Exception
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function editAction(string $deck_uuid, EntityManagerInterface $entityManager)
     {
         $dbh = $entityManager->getConnection();
@@ -785,7 +779,9 @@ class BuilderController extends Controller
               d.uuid = ?", [$deck_uuid]);
         $deck = $rows[0];
 
-        if ($this->getUser()->getId() != $deck['user_id']) {
+        /** @var User $user */
+        $user = $this->getUser();
+        if ($user->getId() != $deck['user_id']) {
             throw $this->createAccessDeniedException();
         }
 
@@ -991,8 +987,8 @@ class BuilderController extends Controller
               LEFT JOIN faction f ON c.faction_id=f.id
             WHERE (u.id=? OR u.share_decks=1) AND d.uuid = ?",
             [
-                $this->getUser() ? $this->getUser()->getId() : null,
-                $this->getUser() ? $this->getUser()->getId() : null,
+                ($user = $this->getUser()) instanceof User ? $user->getId() : null,
+                $user instanceof User ? $user->getId() : null,
                 $deck_uuid,
             ]
         );
@@ -1096,11 +1092,11 @@ class BuilderController extends Controller
      * @param DeckManager            $deckManager
      * @return Response
      * @throws \Doctrine\DBAL\Exception
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function listAction(EntityManagerInterface $entityManager, DeckManager $deckManager)
     {
+        /** @var User $user */
         $user = $this->getUser();
 
         $decks = $deckManager->getByUser($user, false);
@@ -1135,12 +1131,9 @@ class BuilderController extends Controller
     /**
      * @param Decklist $decklist
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
-     *
-     * @ParamConverter("decklist", class="AppBundle\Entity\Decklist", options={"mapping": {"decklist_uuid": "uuid"}})
      */
-    public function copyAction(Decklist $decklist)
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
+    public function copyAction(#[MapEntity(mapping: ['decklist_uuid' => 'uuid'])] Decklist $decklist)
     {
         $content = [];
         foreach ($decklist->getSlots() as $slot) {
@@ -1149,7 +1142,7 @@ class BuilderController extends Controller
         $mwl = $decklist->getMwl();
 
         return $this->forward(
-            'AppBundle:Builder:save',
+            self::class . '::saveAction',
             [
                 'name'        => $decklist->getName(),
                 'content'     => json_encode($content),
@@ -1162,14 +1155,13 @@ class BuilderController extends Controller
     /**
      * @param Deck $deck
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
-     *
-     * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"mapping": {"deck_uuid": "uuid"}})
      */
-    public function duplicateAction(Deck $deck)
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
+    public function duplicateAction(#[MapEntity(mapping: ['deck_uuid' => 'uuid'])] Deck $deck)
     {
-        if ($this->getUser()->getId() != $deck->getUser()->getId()) {
+        /** @var User $user */
+        $user = $this->getUser();
+        if ($user->getId() != $deck->getUser()->getId()) {
             throw $this->createAccessDeniedException();
         }
 
@@ -1185,7 +1177,7 @@ class BuilderController extends Controller
         }
 
         return $this->forward(
-            'AppBundle:Builder:save',
+            self::class . '::saveAction',
             [
                 'name'        => $deck->getName() . ' (copy)',
                 'content'     => json_encode($content),
@@ -1201,11 +1193,11 @@ class BuilderController extends Controller
      * @param EntityManagerInterface $entityManager
      * @param DeckManager            $deckManager
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function downloadallAction(EntityManagerInterface $entityManager, DeckManager $deckManager)
     {
+        /** @var User $user */
         $user = $this->getUser();
 
         $decks = $deckManager->getByUser($user, false);
@@ -1249,9 +1241,8 @@ class BuilderController extends Controller
      * @param EntityManagerInterface $entityManager
      * @param DeckManager            $deckManager
      * @return \Symfony\Component\HttpFoundation\RedirectResponse|Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
      */
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
     public function uploadallAction(Request $request, EntityManagerInterface $entityManager, DeckManager $deckManager)
     {
         // time-consuming task
@@ -1274,6 +1265,8 @@ class BuilderController extends Controller
             }
         }
 
+        /** @var User $user */
+        $user = $this->getUser();
         $zip = new \ZipArchive;
         $res = $zip->open($filename);
         if ($res === true) {
@@ -1282,7 +1275,7 @@ class BuilderController extends Controller
                 $parse = $this->parseTextImport($zip->getFromIndex($i), $entityManager);
 
                 $deck = new Deck();
-                $deckManager->saveDeck($this->getUser(), $deck, null, $name, '', [], null, $parse['content'], null);
+                $deckManager->saveDeck($user, $deck, null, $name, '', [], null, $parse['content'], null);
             }
         }
         $zip->close();
@@ -1297,13 +1290,11 @@ class BuilderController extends Controller
      * @param Request                $request
      * @param EntityManagerInterface $entityManager
      * @return Response
-     *
-     * @IsGranted("IS_AUTHENTICATED_REMEMBERED")
-     *
-     * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"mapping": {"deck_uuid": "uuid"}})
      */
-    public function autosaveAction(Deck $deck, Request $request, EntityManagerInterface $entityManager)
+    #[IsGranted('IS_AUTHENTICATED_REMEMBERED')]
+    public function autosaveAction(#[MapEntity(mapping: ['deck_uuid' => 'uuid'])] Deck $deck, Request $request, EntityManagerInterface $entityManager)
     {
+        /** @var User $user */
         $user = $this->getUser();
 
         if ($user->getId() != $deck->getUser()->getId()) {
@@ -1331,18 +1322,17 @@ class BuilderController extends Controller
     /**
      * @param Deck $deck
      * @return Response
-     *
-     * @ParamConverter("deck", class="AppBundle\Entity\Deck", options={"mapping": {"deck_uuid": "uuid"}})
      */
-    public function printAndPlayAction(?Deck $deck = null)
+    public function printAndPlayAction(#[MapEntity(mapping: ['deck_uuid' => 'uuid'])] ?Deck $deck = null)
     {
         $response = new Response();
         $response->setPublic();
         $response->setMaxAge($this->getParameter('long_cache'));
 
+        $user = $this->getUser();
         $decklist = "";
         if ($deck &&
-            (($this->getUser() && $this->getUser()->getId() == $deck->getUser()->getId()) ||
+            (($user instanceof User && $user->getId() == $deck->getUser()->getId()) ||
              $deck->getUser()->getShareDecks())) {
             foreach($deck->getSlots() as $slot) {
                 $decklist .= strval($slot->getQuantity()) . " " . $slot->getCard()->getTitle() . PHP_EOL;

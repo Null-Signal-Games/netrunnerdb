@@ -6,9 +6,9 @@ use AppBundle\Entity\Mwl;
 use AppBundle\Entity\Rotation;
 use AppBundle\Service\CardsData;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
-class RotationController extends Controller
+class RotationController extends AbstractController
 {
     /**
      * @return \Symfony\Component\HttpFoundation\Response

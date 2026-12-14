@@ -13,34 +13,34 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get update && apt-get install -y --no-install-recommends \
     apache2 \
     git \
-    libapache2-mod-php7.4 \
-    php7.4-cli \
-    php7.4-common \
-    php7.4-curl \
-    php7.4-intl \
-    php7.4-json \
-    php7.4-mbstring \
-    php7.4-mysql \
-    php7.4-opcache \
-    php7.4-pcov \
-    php7.4-readline \
-    php7.4-xml \
-    php7.4-zip \
+    libapache2-mod-php8.4 \
+    php8.4-cli \
+    php8.4-common \
+    php8.4-curl \
+    php8.4-intl \
+    php8.4-mbstring \
+    php8.4-mysql \
+    php8.4-opcache \
+    php8.4-pcov \
+    php8.4-readline \
+    php8.4-xml \
+    php8.4-zip \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
 RUN { \
     echo 'memory_limit = -1'; \
     echo 'date.timezone = UTC'; \
+    echo 'variables_order = "EGPCS"'; \
     echo 'opcache.enable = 1'; \
     echo 'pcov.enabled = 0'; \
     echo 'pcov.directory = /var/www/html/nrdb/src'; \
-} > /etc/php/7.4/mods-available/nrdb.ini \
-    && ln -sf /etc/php/7.4/mods-available/nrdb.ini /etc/php/7.4/apache2/conf.d/99-nrdb.ini \
-    && ln -sf /etc/php/7.4/mods-available/nrdb.ini /etc/php/7.4/cli/conf.d/99-nrdb.ini
+} > /etc/php/8.4/mods-available/nrdb.ini \
+    && ln -sf /etc/php/8.4/mods-available/nrdb.ini /etc/php/8.4/apache2/conf.d/99-nrdb.ini \
+    && ln -sf /etc/php/8.4/mods-available/nrdb.ini /etc/php/8.4/cli/conf.d/99-nrdb.ini
 
 RUN curl -sS https://getcomposer.org/installer \
-    | php -- --install-dir=/usr/local/bin --2.2 --filename=composer
+    | php -- --install-dir=/usr/local/bin --2 --filename=composer
 
 # Listen on port 8080 instead of 80 in order to allow local development against the private Oauth API.
 RUN sed -i "s/Listen 80/Listen 8080/" /etc/apache2/ports.conf \

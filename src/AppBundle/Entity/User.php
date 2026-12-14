@@ -3,14 +3,15 @@
 namespace AppBundle\Entity;
 
 use AppBundle\Security\UserProvider;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\ArrayCollection;
-use Symfony\Component\Security\Core\User\AdvancedUserInterface;
+use Doctrine\Common\Collections\Collection;
+use Symfony\Component\Security\Core\User\LegacyPasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * User
  */
-class User implements AdvancedUserInterface, \Serializable
+class User implements UserInterface, LegacyPasswordAuthenticatedUserInterface
 {
     public const ROLE_DEFAULT = 'ROLE_USER';
 
@@ -231,7 +232,12 @@ class User implements AdvancedUserInterface, \Serializable
         $this->roles = [];
     }
 
-    public function getUsername()
+    public function getUserIdentifier(): string
+    {
+        return (string) $this->username;
+    }
+
+    public function getUsername(): string
     {
         return (string) $this->username;
     }
@@ -293,7 +299,7 @@ class User implements AdvancedUserInterface, \Serializable
         return $this;
     }
 
-    public function getSalt()
+    public function getSalt(): ?string
     {
         return $this->salt;
     }
@@ -305,7 +311,7 @@ class User implements AdvancedUserInterface, \Serializable
         return $this;
     }
 
-    public function getPassword()
+    public function getPassword(): ?string
     {
         return $this->password;
     }
@@ -353,7 +359,10 @@ class User implements AdvancedUserInterface, \Serializable
         return $this;
     }
 
-    public function getRoles()
+    /**
+     * @return list<string>
+     */
+    public function getRoles(): array
     {
         $roles = $this->roles;
         $roles[] = self::ROLE_DEFAULT;
@@ -374,28 +383,16 @@ class User implements AdvancedUserInterface, \Serializable
         return $this;
     }
 
-    public function isAccountNonExpired()
-    {
-        return true;
-    }
-
-    public function isAccountNonLocked()
-    {
-        return true;
-    }
-
-    public function isCredentialsNonExpired()
-    {
-        return true;
-    }
-
-    public function eraseCredentials()
+    public function eraseCredentials(): void
     {
     }
 
-    public function serialize()
+    /**
+     * @return array<int, mixed>
+     */
+    public function __serialize(): array
     {
-        return serialize([
+        return [
             $this->password,
             $this->salt,
             $this->usernameCanonical,
@@ -404,14 +401,15 @@ class User implements AdvancedUserInterface, \Serializable
             $this->id,
             $this->email,
             $this->emailCanonical,
-        ]);
+        ];
     }
 
-    public function unserialize($serialized)
+    /**
+     * @param array<int, mixed> $data
+     */
+    public function __unserialize(array $data): void
     {
-        $data = unserialize($serialized);
-
-        list(
+        [
             $this->password,
             $this->salt,
             $this->usernameCanonical,
@@ -419,8 +417,8 @@ class User implements AdvancedUserInterface, \Serializable
             $this->enabled,
             $this->id,
             $this->email,
-            $this->emailCanonical
-        ) = $data;
+            $this->emailCanonical,
+        ] = $data;
     }
 
     /**

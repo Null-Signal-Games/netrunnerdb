@@ -15,14 +15,14 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 
 class RegistrationType extends AbstractType
 {
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('email', EmailType::class, [
                 'label' => 'Email',
                 'constraints' => [
                     new NotBlank(),
-                    new Length(['min' => 2, 'max' => 180]),
+                    new Length(min: 2, max: 180),
                     new Email(),
                 ],
             ])
@@ -30,7 +30,7 @@ class RegistrationType extends AbstractType
                 'label' => 'Username',
                 'constraints' => [
                     new NotBlank(),
-                    new Length(['min' => 2, 'max' => 180]),
+                    new Length(min: 2, max: 180),
                 ],
             ])
             ->add('plainPassword', RepeatedType::class, [
@@ -45,19 +45,19 @@ class RegistrationType extends AbstractType
                 'invalid_message' => "The entered passwords don't match.",
                 'constraints' => [
                     new NotBlank(),
-                    new Length(['min' => 2, 'max' => 4096]),
+                    new Length(min: 2, max: 4096),
                 ],
             ]);
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'csrf_token_id' => 'registration',
         ]);
     }
 
-    public function getBlockPrefix()
+    public function getBlockPrefix(): string
     {
         return 'fos_user_registration_form';
     }

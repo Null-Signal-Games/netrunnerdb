@@ -2,9 +2,9 @@
 
 namespace AppBundle\Controller;
 
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
-class ToolsController extends Controller
+class ToolsController extends AbstractController
 {
     /**
      * @return \Symfony\Component\HttpFoundation\Response

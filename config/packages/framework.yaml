@@ -1,0 +1,32 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    http_method_override: true
+    handle_all_throwables: true
+    php_errors:
+        log: true
+    default_locale: '%locale%'
+    translator:
+        fallbacks: ['%locale%']
+    csrf_protection: true
+    form: true
+    validation:
+        enable_attributes: true
+    session:
+        handler_id: null
+        save_path: '%kernel.project_dir%/var/sessions/%kernel.environment%'
+        gc_probability: null
+        gc_maxlifetime: 2592000
+        cookie_lifetime: 2592000
+        cookie_secure: auto
+        cookie_samesite: lax
+    assets:
+        packages:
+            card_image:
+                base_urls:
+                    - '%card_image_url%'
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file

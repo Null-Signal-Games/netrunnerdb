@@ -4,9 +4,8 @@ namespace Tests\AppBundle\Controller;
 
 use AppBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Client;
-use Symfony\Bundle\SwiftmailerBundle\DataCollector\MessageDataCollector;
-use Symfony\Component\HttpKernel\Profiler\Profile;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\Mime\Email;
 use Tests\AppBundle\DataFixtures\UserFixtures;
 
 class UserAccountFlowTest extends SmokeTestCase
@@ -47,8 +46,9 @@ class UserAccountFlowTest extends SmokeTestCase
         $this->assertSame('NewRunner@Example.org', $user->getEmail());
         $this->assertSame('newrunner@example.org', $user->getEmailCanonical());
         $this->assertTrue($user->isEnabled());
-        $this->assertNotEmpty($user->getSalt());
-        $this->assertSame(88, strlen((string) $user->getPassword()));
+        $this->assertNull($user->getSalt());
+        $this->assertNotSame('', (string) $user->getPassword());
+        $this->assertNotSame('SecretPass123!', (string) $user->getPassword());
 
         $client->request('GET', '/logout');
         $this->assertSame(302, $client->getResponse()->getStatusCode());
@@ -75,7 +75,7 @@ class UserAccountFlowTest extends SmokeTestCase
         ]);
         $crawler = $client->submit($form);
 
-        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertResponseStatusCodeSame(200);
         $this->assertGreaterThan(0, $crawler->filter('#main form.fos_user_registration_register')->count());
         $this->assertStringContainsString('already used', $crawler->filter('#main')->text());
     }
@@ -94,7 +94,7 @@ class UserAccountFlowTest extends SmokeTestCase
         ]);
         $crawler = $client->submit($form);
 
-        $this->assertSame(200, $client->getResponse()->getStatusCode());
+        $this->assertResponseStatusCodeSame(200);
         $this->assertGreaterThan(0, $crawler->filter('#main form.fos_user_registration_register')->count());
 
         $em = $this->getEntityManager($client);
@@ -122,13 +122,11 @@ class UserAccountFlowTest extends SmokeTestCase
             $response->headers->get('Location')
         );
 
-        $mailCollector = $this->getMailCollector($client);
-        $this->assertSame(1, $mailCollector->getMessageCount());
-        $messages = $mailCollector->getMessages();
-        /** @var \Swift_Message $message */
-        $message = $messages[0];
-        $this->assertArrayHasKey(UserFixtures::USER_SPIDERBRO . '@example.org', $message->getTo());
-        $emailBody = (string) $message->getBody();
+        $this->assertEmailCount(1);
+        $message = $this->getMailerMessage();
+        $this->assertInstanceOf(Email::class, $message);
+        $this->assertEmailAddressContains($message, 'To', UserFixtures::USER_SPIDERBRO . '@example.org');
+        $emailBody = (string) $message->getTextBody();
 
         $crawler = $client->followRedirect();
         $this->assertSame(200, $client->getResponse()->getStatusCode());
@@ -202,14 +200,12 @@ class UserAccountFlowTest extends SmokeTestCase
 
         $response = $client->getResponse();
         $this->assertSame(302, $response->getStatusCode());
-        $this->assertSame('/resetting/check-email?username=JOSIE%40EXAMPLE.ORG', $response->headers->get('Location'));
+        $this->assertSame('/resetting/check-email?username=JOSIE@EXAMPLE.ORG', urldecode((string) $response->headers->get('Location')));
 
-        $mailCollector = $this->getMailCollector($client);
-        $this->assertSame(1, $mailCollector->getMessageCount());
-        $messages = $mailCollector->getMessages();
-        /** @var \Swift_Message $message */
-        $message = $messages[0];
-        $this->assertArrayHasKey(UserFixtures::USER_JOSIE . '@example.org', $message->getTo());
+        $this->assertEmailCount(1);
+        $message = $this->getMailerMessage();
+        $this->assertInstanceOf(Email::class, $message);
+        $this->assertEmailAddressContains($message, 'To', UserFixtures::USER_JOSIE . '@example.org');
 
         $em = $this->getEntityManager($client);
         $em->clear();
@@ -236,8 +232,7 @@ class UserAccountFlowTest extends SmokeTestCase
         $this->assertSame(302, $response->getStatusCode());
         $this->assertSame('/resetting/check-email?username=no-such-user-xyz', $response->headers->get('Location'));
 
-        $mailCollector = $this->getMailCollector($client);
-        $this->assertSame(0, $mailCollector->getMessageCount());
+        $this->assertEmailCount(0);
     }
 
     public function testPasswordResetInvalidTokenRedirectsToLogin(): void
@@ -287,22 +282,11 @@ class UserAccountFlowTest extends SmokeTestCase
         );
     }
 
-    private function getEntityManager(Client $client): EntityManagerInterface
+    private function getEntityManager(KernelBrowser $client): EntityManagerInterface
     {
         /** @var EntityManagerInterface $entityManager */
-        $entityManager = $client->getContainer()->get('doctrine.orm.entity_manager');
+        $entityManager = static::getContainer()->get('doctrine.orm.entity_manager');
 
         return $entityManager;
-    }
-
-    private function getMailCollector(Client $client): MessageDataCollector
-    {
-        $profile = $client->getProfile();
-        $this->assertInstanceOf(Profile::class, $profile);
-
-        $collector = $profile->getCollector('swiftmailer');
-        $this->assertInstanceOf(MessageDataCollector::class, $collector);
-
-        return $collector;
     }
 }

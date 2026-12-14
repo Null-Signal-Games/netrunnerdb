@@ -2,29 +2,38 @@
 
 namespace AppBundle\Controller;
 
-use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Security\Http\Logout\LogoutSuccessHandlerInterface;
+use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Security\Http\Event\LogoutEvent;
 
-class RedirectAfterLogout implements LogoutSuccessHandlerInterface
+class RedirectAfterLogout implements EventSubscriberInterface
 {
-    private $router;
+    private RouterInterface $router;
 
-    public function __construct(RouterInterface $router) {
-      $this->router = $router;
+    public function __construct(RouterInterface $router)
+    {
+        $this->router = $router;
+    }
+
+    public static function getSubscribedEvents(): array
+    {
+        return [
+            LogoutEvent::class => 'onLogout',
+        ];
     }
 
     /**
      * Send the user to a specified URL if redirect_to is specified in the URL instead of the homepage.
-     *
-     * @param Request $request
-     * @return RedirectResponse
      */
-    public function onLogoutSuccess(Request $request)
+    public function onLogout(LogoutEvent $event): void
     {
-        return new RedirectResponse($request->query->get('redirect_to') ?
-            $request->query->get('redirect_to') : $this->router->generate('netrunnerdb_index')
-        );
+        $request = $event->getRequest();
+        $redirectTo = $request->query->get('redirect_to');
+        $targetUrl = is_string($redirectTo) && $redirectTo !== ''
+            ? $redirectTo
+            : $this->router->generate('netrunnerdb_index');
+
+        $event->setResponse(new RedirectResponse($targetUrl));
     }
-} 
+}

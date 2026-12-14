@@ -11,9 +11,11 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use AppBundle\Entity\Legality;
 
+#[AsCommand(name: 'app:legality:apply-mwl')]
 class LegalityApplyMwlCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
@@ -29,7 +31,7 @@ class LegalityApplyMwlCommand extends Command
         $this->judge = $judge;
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setName('app:legality:apply-mwl')
@@ -42,7 +44,7 @@ class LegalityApplyMwlCommand extends Command
             );
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $mwlCodes = [];
 
@@ -88,7 +90,6 @@ class LegalityApplyMwlCommand extends Command
             $progress->setRedrawFrequency($batchSize);
             $progress->start();
 
-            $this->entityManager->getConnection()->getConfiguration()->setSQLLogger(null);
             $i = 0;
             foreach ($rows as $row) {
                 $decklist = $this->entityManager->getRepository(Decklist::class)->find($row['id']);

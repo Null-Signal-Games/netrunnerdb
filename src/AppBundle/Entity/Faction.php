@@ -39,6 +39,11 @@ class Faction implements NormalizableInterface, TimestampableInterface, CodeName
     private $decklists;
 
     /**
+     * @var string|null
+     */
+    public $localizedName;
+
+    /**
      * @var Side|null
      */
     private $side;

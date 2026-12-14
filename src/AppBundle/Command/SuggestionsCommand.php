@@ -5,10 +5,12 @@ namespace AppBundle\Command;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use AppBundle\Entity\Side;
 
+#[AsCommand(name: 'app:suggestions')]
 class SuggestionsCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
@@ -24,7 +26,7 @@ class SuggestionsCommand extends Command
         $this->publicDir = $publicDir;
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
         ->setName('app:suggestions')
@@ -37,10 +39,9 @@ class SuggestionsCommand extends Command
         ;
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         ini_set('memory_limit', '1G');
-        $this->entityManager->getConnection()->getConfiguration()->setSQLLogger(null);
 
         $side_code = $input->getArgument('side');
         $side = $this->entityManager->getRepository(Side::class)->findOneBy(['code' => $side_code]);

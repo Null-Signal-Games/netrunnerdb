@@ -12,7 +12,7 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 
 class ResettingType extends AbstractType
 {
-    public function buildForm(FormBuilderInterface $builder, array $options)
+    public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('plainPassword', RepeatedType::class, [
             'type' => PasswordType::class,
@@ -26,19 +26,19 @@ class ResettingType extends AbstractType
             'invalid_message' => "The entered passwords don't match.",
             'constraints' => [
                 new NotBlank(),
-                new Length(['min' => 2, 'max' => 4096]),
+                new Length(min: 2, max: 4096),
             ],
         ]);
     }
 
-    public function configureOptions(OptionsResolver $resolver)
+    public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'csrf_token_id' => 'resetting',
         ]);
     }
 
-    public function getBlockPrefix()
+    public function getBlockPrefix(): string
     {
         return 'fos_user_resetting_form';
     }

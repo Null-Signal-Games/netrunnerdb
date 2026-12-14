@@ -9,9 +9,12 @@ use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Question\ConfirmationQuestion;
 
+#[AsCommand(name: 'app:cleanup')]
 class CleanupCommand extends Command
 {
     /** @var EntityManagerInterface $entityManager */
@@ -27,7 +30,7 @@ class CleanupCommand extends Command
         $this->decklistManager = $decklistManager;
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setName('app:cleanup')
@@ -65,7 +68,7 @@ class CleanupCommand extends Command
         ;
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $options = $input->getOptions();
         $options['dotw'] = 0;
@@ -90,6 +93,7 @@ class CleanupCommand extends Command
         $periodPct = intval(100 * $queryCount / $periodCount);
         $totalPct = intval(100 * $queryCount / $totalCount);
 
+        /** @var QuestionHelper $helper */
         $helper = $this->getHelper('question');
         $question = new ConfirmationQuestion("You selected $queryCount decklists ($periodPct% of period, $totalPct% of total). Do you really want to remove them? (y/N) ", false);
 

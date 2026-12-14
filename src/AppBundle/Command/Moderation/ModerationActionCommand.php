@@ -6,6 +6,7 @@ use AppBundle\Entity\Decklist;
 use AppBundle\Entity\User;
 use AppBundle\Service\ModerationHelper;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\InputInterface;
@@ -13,6 +14,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ChoiceQuestion;
 use Symfony\Component\Console\Question\Question;
 
+#[AsCommand(name: 'app:moderation:action')]
 class ModerationActionCommand extends Command
 {
     /** @var InputInterface $input */
@@ -37,19 +39,21 @@ class ModerationActionCommand extends Command
         $this->moderationHelper = $moderationHelper;
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setName('app:moderation:action')
             ->setDescription('Changes the moderation status of a decklist');
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->input = $input;
         $this->output = $output;
 
-        $this->helper = $this->getHelper('question');
+        /** @var QuestionHelper $helper */
+        $helper = $this->getHelper('question');
+        $this->helper = $helper;
 
         /** @var User $user */
         $user = $this->entityManager->getRepository(User::class)->find(1);

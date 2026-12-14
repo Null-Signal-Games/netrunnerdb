@@ -2,15 +2,17 @@
 
 namespace Tests\AppBundle\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use AppBundle\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\PasswordHasher\Hasher\MessageDigestPasswordHasher;
 use Tests\AppBundle\DataFixtures\UserFixtures;
 
 class UserMigrationControllerTest extends SmokeTestCase
 {
     private const MIGRATION_TOKEN = 'test-migration-token';
 
-    /**
-     * @dataProvider unauthorizedRequestsProvider
-     */
+    #[DataProvider('unauthorizedRequestsProvider')]
     public function testUnauthorizedWithoutOrWithWrongToken(string $method, ?string $token): void
     {
         $client = static::createClient();
@@ -27,7 +29,7 @@ class UserMigrationControllerTest extends SmokeTestCase
     /**
      * @return array<string, array{string, string|null}>
      */
-    public function unauthorizedRequestsProvider(): array
+    public static function unauthorizedRequestsProvider(): array
     {
         return [
             'GET missing token' => ['GET', null],
@@ -90,6 +92,42 @@ class UserMigrationControllerTest extends SmokeTestCase
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame(['username' => UserFixtures::USER_PLURAL], json_decode((string) $response->getContent(), true));
+    }
+
+    public function testLegacySha512PasswordVerifiesOnMigrationAndFormLogin(): void
+    {
+        $client = static::createClient();
+        /** @var EntityManagerInterface $entityManager */
+        $entityManager = static::getContainer()->get('doctrine.orm.entity_manager');
+        $user = $entityManager->getRepository(User::class)->findOneBy(['username' => UserFixtures::USER_SPIDERBRO]);
+        $this->assertInstanceOf(User::class, $user);
+
+        $salt = 'legacyTestSalt123';
+        $legacyHasher = new MessageDigestPasswordHasher('sha512', true, 5000);
+        $legacyHash = $legacyHasher->hash('LegacyPass!99', $salt);
+        $this->assertSame(88, strlen($legacyHash));
+
+        $user->setSalt($salt);
+        $user->setPassword($legacyHash);
+        $entityManager->flush();
+        $entityManager->clear();
+
+        $client->request(
+            'POST',
+            '/user_migration/' . UserFixtures::USER_SPIDERBRO,
+            [],
+            [],
+            [
+                'HTTP_AUTHORIZATION' => 'Bearer ' . self::MIGRATION_TOKEN,
+                'CONTENT_TYPE' => 'application/json',
+            ],
+            '{"password":"LegacyPass!99"}'
+        );
+        $this->assertSame(200, $client->getResponse()->getStatusCode());
+
+        $this->submitLoginForm($client, UserFixtures::USER_SPIDERBRO, 'LegacyPass!99');
+        $this->assertSame(302, $client->getResponse()->getStatusCode());
+        $this->assertSame('http://localhost/', $client->getResponse()->headers->get('Location'));
     }
 
     public function testPostInvalidPasswordNotFound(): void

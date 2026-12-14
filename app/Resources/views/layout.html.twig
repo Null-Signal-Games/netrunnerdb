@@ -257,13 +257,13 @@
       </nav>
 
       <div class="container">
-        {% for flashMessage in app.session.flashbag.get('error') %}
+        {% for flashMessage in app.flashes('error') %}
         <div class="alert alert-danger"><button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>{{ flashMessage }}</div>
         {% endfor %}
-        {% for flashMessage in app.session.flashbag.get('warning') %}
+        {% for flashMessage in app.flashes('warning') %}
         <div class="alert alert-warning"><button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>{{ flashMessage }}</div>
         {% endfor %}
-        {% for flashMessage in app.session.flashbag.get('notice') %}
+        {% for flashMessage in app.flashes('notice') %}
         <div class="alert alert-success"><button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>{{ flashMessage }}</div>
         {% endfor %}
       </div>

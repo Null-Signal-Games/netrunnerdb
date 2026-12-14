@@ -7,10 +7,10 @@ use AppBundle\Entity\Decklist;
 use AppBundle\Entity\Faction;
 use AppBundle\Service\CardsData;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 
-class FactionController extends Controller
+class FactionController extends AbstractController
 {
     /**
      * @param string                 $faction_code

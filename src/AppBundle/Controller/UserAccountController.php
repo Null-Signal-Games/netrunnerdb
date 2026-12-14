@@ -7,52 +7,43 @@ use AppBundle\Form\RegistrationType;
 use AppBundle\Form\ResettingType;
 use AppBundle\Security\UserProvider;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
-use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
-use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
-use Symfony\Component\Security\Http\Session\SessionAuthenticationStrategyInterface;
 
-class UserAccountController extends Controller
+class UserAccountController extends AbstractController
 {
     private const RESET_TOKEN_TTL = 86400;
 
-    /** @var EntityManagerInterface */
-    private $entityManager;
+    private EntityManagerInterface $entityManager;
 
-    /** @var UserPasswordEncoderInterface */
-    private $passwordEncoder;
+    private UserPasswordHasherInterface $passwordHasher;
 
-    /** @var TokenStorageInterface */
-    private $tokenStorage;
+    private Security $security;
 
-    /** @var SessionAuthenticationStrategyInterface */
-    private $sessionStrategy;
+    private CsrfTokenManagerInterface $csrfTokenManager;
 
-    /** @var CsrfTokenManagerInterface */
-    private $csrfTokenManager;
-
-    /** @var \Swift_Mailer */
-    private $mailer;
+    private MailerInterface $mailer;
 
     public function __construct(
         EntityManagerInterface $entityManager,
-        UserPasswordEncoderInterface $passwordEncoder,
-        TokenStorageInterface $tokenStorage,
-        SessionAuthenticationStrategyInterface $sessionStrategy,
+        UserPasswordHasherInterface $passwordHasher,
+        Security $security,
         CsrfTokenManagerInterface $csrfTokenManager,
-        \Swift_Mailer $mailer
+        MailerInterface $mailer
     ) {
         $this->entityManager = $entityManager;
-        $this->passwordEncoder = $passwordEncoder;
-        $this->tokenStorage = $tokenStorage;
-        $this->sessionStrategy = $sessionStrategy;
+        $this->passwordHasher = $passwordHasher;
+        $this->security = $security;
         $this->csrfTokenManager = $csrfTokenManager;
         $this->mailer = $mailer;
     }
@@ -126,7 +117,7 @@ class UserAccountController extends Controller
                 $this->entityManager->persist($user);
                 $this->entityManager->flush();
 
-                $this->authenticateUser($request, $user);
+                $this->security->login($user, 'form_login', 'main');
 
                 return $this->redirectToRoute('fos_user_registration_confirmed');
             }
@@ -146,7 +137,7 @@ class UserAccountController extends Controller
 
         $targetUrl = null;
         $session = $request->getSession();
-        if ($session !== null && $session->has('_security.main.target_path')) {
+        if ($session->has('_security.main.target_path')) {
             $targetUrl = $session->get('_security.main.target_path');
         }
 
@@ -183,14 +174,14 @@ class UserAccountController extends Controller
                 'confirmationUrl' => $confirmationUrl,
             ]);
 
-            $senderAddress = $this->getParameter('email_sender_address') ?: 'noreply@netrunnerdb.com';
-            $senderName = $this->getParameter('email_sender_name') ?: 'NetrunnerDB';
+            $senderAddress = (string) ($this->getParameter('email_sender_address') ?: 'noreply@netrunnerdb.com');
+            $senderName = (string) ($this->getParameter('email_sender_name') ?: 'NetrunnerDB');
 
-            $message = \Swift_Message::newInstance()
-                ->setSubject('Reset Password')
-                ->setFrom($senderAddress, $senderName)
-                ->setTo($user->getEmail())
-                ->setBody($body, 'text/plain');
+            $message = (new Email())
+                ->subject('Reset Password')
+                ->from(new Address($senderAddress, $senderName))
+                ->to((string) $user->getEmail())
+                ->text($body);
             $this->mailer->send($message);
 
             $user->setPasswordRequestedAt(new \DateTime());
@@ -239,7 +230,7 @@ class UserAccountController extends Controller
             $user->setEnabled(true);
             $this->entityManager->flush();
 
-            $this->authenticateUser($request, $user);
+            $this->security->login($user, 'form_login', 'main');
 
             return $this->redirectToRoute('fos_user_profile_show');
         }
@@ -252,16 +243,8 @@ class UserAccountController extends Controller
 
     private function hashPassword(User $user, string $plainPassword): void
     {
-        $salt = rtrim(str_replace('+', '.', base64_encode(random_bytes(32))), '=');
-        $user->setSalt($salt);
-        $user->setPassword($this->passwordEncoder->encodePassword($user, $plainPassword));
-    }
-
-    private function authenticateUser(Request $request, User $user): void
-    {
-        $token = new UsernamePasswordToken($user, null, 'main', $user->getRoles());
-        $this->sessionStrategy->onAuthentication($request, $token);
-        $this->tokenStorage->setToken($token);
+        $user->setSalt(null);
+        $user->setPassword($this->passwordHasher->hashPassword($user, $plainPassword));
     }
 
     private function isPasswordRequestNonExpired(User $user): bool

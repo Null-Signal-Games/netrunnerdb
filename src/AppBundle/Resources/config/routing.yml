@@ -2,7 +2,7 @@ netrunnerdb_index:
     path: /{_locale}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Index:index
+        _controller: AppBundle\Controller\IndexController::indexAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -11,7 +11,7 @@ deck_buildform:
     path:  /{_locale}/deck/new/{side_text}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Builder:buildform
+        _controller: AppBundle\Controller\BuilderController::buildformAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -20,7 +20,7 @@ deck_initbuild:
     path: /{_locale}/deck/build/{card_code}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Builder:initbuild
+        _controller: AppBundle\Controller\BuilderController::initbuildAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -29,7 +29,7 @@ deck_save:
     path: /{_locale}/deck/save
     methods: [POST]
     defaults:
-        _controller: AppBundle:Builder:save
+        _controller: AppBundle\Controller\BuilderController::saveAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -38,7 +38,7 @@ deck_edit:
     path: /{_locale}/deck/edit/{deck_uuid}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Builder:edit
+        _controller: AppBundle\Controller\BuilderController::editAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -48,7 +48,7 @@ deck_view_legacy:
     path: /{_locale}/deck/view/{deck_id}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Builder:legacyView
+        _controller: AppBundle\Controller\BuilderController::legacyViewAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -58,7 +58,7 @@ deck_view:
     path: /{_locale}/deck/view/{deck_uuid}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Builder:view
+        _controller: AppBundle\Controller\BuilderController::viewAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -68,7 +68,7 @@ deck_duplicate:
     path: /{_locale}/deck/duplicate/{deck_uuid}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Builder:duplicate
+        _controller: AppBundle\Controller\BuilderController::duplicateAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -78,7 +78,7 @@ decks_list:
     path: /{_locale}/decks
     methods: [GET]
     defaults:
-        _controller: AppBundle:Builder:list
+        _controller: AppBundle\Controller\BuilderController::listAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -87,7 +87,7 @@ decks_list_complementary:
     path: /{_locale}/decks/complementary/{side}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Export:listComplementaryDecks
+        _controller: AppBundle\Controller\ExportController::listComplementaryDecksAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -96,7 +96,7 @@ deck_publish:
     path: /deck/can_publish/{deck_uuid}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Social:publish
+        _controller: AppBundle\Controller\SocialController::publishAction
     requirements:
         deck_uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -104,7 +104,7 @@ deck_autosave:
     path: /deck/autosave/{deck_uuid}
     methods: [POST]
     defaults:
-        _controller: AppBundle:Builder:autosave
+        _controller: AppBundle\Controller\BuilderController::autosaveAction
     requirements:
         deck_uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -112,7 +112,7 @@ deck_delete:
     path: /{_locale}/deck/delete
     methods: [POST]
     defaults:
-        _controller: AppBundle:Builder:delete
+        _controller: AppBundle\Controller\BuilderController::deleteAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -121,7 +121,7 @@ deck_delete_list:
     path: /{_locale}/deck/delete_list
     methods: [POST]
     defaults:
-        _controller: AppBundle:Builder:deleteList
+        _controller: AppBundle\Controller\BuilderController::deleteListAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -130,7 +130,7 @@ deck_import:
     path: /{_locale}/deck/import
     methods: [GET]
     defaults:
-        _controller: AppBundle:Builder:import
+        _controller: AppBundle\Controller\BuilderController::importAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -139,7 +139,7 @@ deck_fileimport:
     path: /{_locale}/deck/fileimport
     methods: [POST]
     defaults:
-        _controller: AppBundle:Builder:fileimport
+        _controller: AppBundle\Controller\BuilderController::fileimportAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -148,7 +148,7 @@ deck_meteorimport:
     path: /{_locale}/deck/meteorimport
     methods: [POST]
     defaults:
-        _controller: AppBundle:Builder:meteorimport
+        _controller: AppBundle\Controller\BuilderController::meteorimportAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -157,19 +157,19 @@ decks_download_all:
     path: /deck/export/all
     methods: [GET]
     defaults:
-        _controller: AppBundle:Builder:downloadall
+        _controller: AppBundle\Controller\BuilderController::downloadallAction
 
 decks_upload_all:
     path: /deck/import/all
     methods: [POST]
     defaults:
-        _controller: AppBundle:Builder:uploadall
+        _controller: AppBundle\Controller\BuilderController::uploadallAction
 
 deck_export_octgn:
     path: /deck/export/octgn/{deck_uuid}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Builder:octgnExport
+        _controller: AppBundle\Controller\BuilderController::octgnExportAction
     requirements:
         deck_uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -177,7 +177,7 @@ deck_export_text:
     path: /deck/export/text/{deck_uuid}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Builder:textExport
+        _controller: AppBundle\Controller\BuilderController::textExportAction
     requirements:
         deck_uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -185,7 +185,7 @@ deck_export_tournament:
     path: /deck/export/tournament/{deck_uuid}/{second_deck_uuid}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Export:tournamentSheet
+        _controller: AppBundle\Controller\ExportController::tournamentSheetAction
     requirements:
         deck_uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
         second_deck_uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
@@ -194,7 +194,7 @@ deck_copy:
     path: /{_locale}/deck/copy/{decklist_uuid}
     methods: [POST]
     defaults:
-        _controller: AppBundle:Builder:copy
+        _controller: AppBundle\Controller\BuilderController::copyAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -204,7 +204,7 @@ decklist_octgn_export:
     path: /decklist/export/octgn/{decklist_uuid}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Social:octgnExport
+        _controller: AppBundle\Controller\SocialController::octgnExportAction
     requirements:
         decklist_uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -212,7 +212,7 @@ decklist_text_export:
     path: /decklist/export/text/{decklist_uuid}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Social:textExport
+        _controller: AppBundle\Controller\SocialController::textExportAction
     requirements:
         decklist_uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -220,7 +220,7 @@ decklist_new:
     path: /{_locale}/deck/publish
     methods: [POST]
     defaults:
-        _controller: AppBundle:Social:new
+        _controller: AppBundle\Controller\SocialController::newAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -229,7 +229,7 @@ print:
     path: /{_locale}/print/
     methods: [GET]
     defaults:
-        _controller: AppBundle:Social:printAndPlay
+        _controller: AppBundle\Controller\SocialController::printAndPlayAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -238,7 +238,7 @@ deck_print:
     path: /{_locale}/print/deck/{deck_uuid}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Builder:printAndPlay
+        _controller: AppBundle\Controller\BuilderController::printAndPlayAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -248,7 +248,7 @@ decklist_print:
     path: /{_locale}/print/decklist/{decklist_uuid}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Social:printAndPlay
+        _controller: AppBundle\Controller\SocialController::printAndPlayAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -258,7 +258,7 @@ decklists_searchform:
     path: /{_locale}/decklists/search
     methods: [GET]
     defaults:
-        _controller: AppBundle:Decklists:search
+        _controller: AppBundle\Controller\DecklistsController::searchAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -267,7 +267,7 @@ decklists_list:
     path: /{_locale}/decklists/{type}/{page}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Decklists:list
+        _controller: AppBundle\Controller\DecklistsController::listAction
         type: popular
         page: 1
         _locale: en
@@ -279,7 +279,7 @@ legacy_decklist:
     path: /{_locale}/decklist/{decklist_id}/{decklist_name}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Social:legacyView
+        _controller: AppBundle\Controller\SocialController::legacyViewAction
         _locale: en
         decklist_name: null
     requirements:
@@ -290,7 +290,7 @@ decklist_view:
     path: /{_locale}/decklist/{decklist_uuid}/{decklist_name}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Social:view
+        _controller: AppBundle\Controller\SocialController::viewAction
         _locale: en
         decklist_name: null
     requirements:
@@ -301,31 +301,31 @@ decklist_favorite:
     path: /user/favorite
     methods: [POST]
     defaults:
-        _controller: AppBundle:Social:favorite
+        _controller: AppBundle\Controller\SocialController::favoriteAction
 
 decklist_like:
     path: /user/like
     methods: [POST]
     defaults:
-        _controller: AppBundle:Social:vote
+        _controller: AppBundle\Controller\SocialController::voteAction
 
 decklist_comment:
     path: /user/comment
     methods: [POST]
     defaults:
-        _controller: AppBundle:Social:comment
+        _controller: AppBundle\Controller\SocialController::commentAction
 
 decklist_comment_hide:
     path: /user/hidecomment/{comment_id}/{hidden}
     methods: [POST]
     defaults:
-        _controller: AppBundle:Social:hidecomment
+        _controller: AppBundle\Controller\SocialController::hidecommentAction
 
 decklist_edit:
     path: /decklist/edit/{decklist_uuid}
     methods: [POST]
     defaults:
-        _controller: AppBundle:Social:edit
+        _controller: AppBundle\Controller\SocialController::editAction
     requirements:
         decklist_uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -333,7 +333,7 @@ decklist_delete:
     path: /decklist/delete/{decklist_uuid}
     methods: [POST]
     defaults:
-        _controller: AppBundle:Social:delete
+        _controller: AppBundle\Controller\SocialController::deleteAction
     requirements:
         decklist_uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -341,7 +341,7 @@ decklists_diff:
     path: /{_locale}/decklists/diff/{decklist1_uuid}/{decklist2_uuid}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Decklists:diff
+        _controller: AppBundle\Controller\DecklistsController::diffAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -352,7 +352,7 @@ prebuilt_view:
     path: /{_locale}/prebuilt/{prebuilt_code}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Prebuilt:view
+        _controller: AppBundle\Controller\PrebuiltController::viewAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -361,7 +361,7 @@ user_profile:
     path: /{_locale}/user/profile
     methods: [GET]
     defaults:
-        _controller: AppBundle:Default:profile
+        _controller: AppBundle\Controller\DefaultController::profileAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -370,7 +370,7 @@ user_profile_save:
     path: /{_locale}/user/profile_save
     methods: [POST]
     defaults:
-        _controller: AppBundle:Default:saveProfile
+        _controller: AppBundle\Controller\DefaultController::saveProfileAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -379,7 +379,7 @@ clean_user_profile_view:
     path: /profile/{user_name}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Social:profileByUsername
+        _controller: AppBundle\Controller\SocialController::profileByUsernameAction
         user_name: null
         _locale: en
     requirements:
@@ -389,7 +389,7 @@ user_profile_view:
     path: /{_locale}/profile/{user_id}/{user_name}/{page}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Social:profile
+        _controller: AppBundle\Controller\SocialController::profileAction
         user_name: null
         page: 1
         _locale: en
@@ -401,18 +401,18 @@ user_validate_introduction:
     path: /user/validate_introduction/{introduction}
     methods: [POST]
     defaults:
-        _controller: AppBundle:Default:validateIntroduction
+        _controller: AppBundle\Controller\DefaultController::validateIntroductionAction
 
 user_reset_introductions:
     path: /user/reset_introductions
     defaults:
-        _controller: AppBundle:Default:resetIntroductions
+        _controller: AppBundle\Controller\DefaultController::resetIntroductionsAction
 
 user_follow:
     path: /user/follow/{user_id}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Social:follow
+        _controller: AppBundle\Controller\SocialController::followAction
     requirements:
         user_id: \d+
 
@@ -420,7 +420,7 @@ user_unfollow:
     path: /user/unfollow/{user_id}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Social:unfollow
+        _controller: AppBundle\Controller\SocialController::unfollowAction
     requirements:
         user_id: \d+
 
@@ -428,7 +428,7 @@ user_comments:
     path: /{_locale}/user/comments/{page}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Social:usercomments
+        _controller: AppBundle\Controller\SocialController::usercommentsAction
         page: 1
         _locale: en
     requirements:
@@ -438,7 +438,7 @@ all_comments:
     path: /{_locale}/deckcomments/{page}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Social:comments
+        _controller: AppBundle\Controller\SocialController::commentsAction
         _locale: en
         page: 1
     requirements:
@@ -448,7 +448,7 @@ donators:
     path: /{_locale}/donators
     methods: [GET]
     defaults:
-        _controller: AppBundle:Social:donators
+        _controller: AppBundle\Controller\SocialController::donatorsAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -458,61 +458,61 @@ tools_demo:
     path: /tools/demo
     methods: [GET]
     defaults:
-        _controller: AppBundle:Tools:demo
+        _controller: AppBundle\Controller\ToolsController::demoAction
 
 demo_ext_decklist:
     path: /demo/ext-decklist/{id}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Tools:extdecklist
+        _controller: AppBundle\Controller\ToolsController::extdecklistAction
         id: 98
 
 tag_add:
     path: /tag/add
     methods: [POST]
     defaults:
-        _controller: AppBundle:Tag:add
+        _controller: AppBundle\Controller\TagController::addAction
 
 tag_remove:
     path: /tag/remove
     methods: [POST]
     defaults:
-        _controller: AppBundle:Tag:remove
+        _controller: AppBundle\Controller\TagController::removeAction
 
 tag_clear:
     path: /tag/clear
     methods: [POST]
     defaults:
-        _controller: AppBundle:Tag:clear
+        _controller: AppBundle\Controller\TagController::clearAction
 
 user_info:
     path: /info
     defaults:
-        _controller: AppBundle:Info:get
+        _controller: AppBundle\Controller\InfoController::getAction
 
 card_ruling_post:
     path: /ruling/post
     methods: [POST]
     defaults:
-        _controller: AppBundle:Ruling:post
+        _controller: AppBundle\Controller\RulingController::postAction
 
 card_ruling_edit:
     path: /ruling/edit
     methods: [POST]
     defaults:
-        _controller: AppBundle:Ruling:edit
+        _controller: AppBundle\Controller\RulingController::editAction
 
 card_ruling_delete:
     path: /ruling/delete
     methods: [POST]
     defaults:
-        _controller: AppBundle:Ruling:delete
+        _controller: AppBundle\Controller\RulingController::deleteAction
 
 card_rulings:
     path: /{_locale}/rulings
     methods: [GET]
     defaults:
-        _controller: AppBundle:Ruling:list
+        _controller: AppBundle\Controller\RulingController::listAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -521,29 +521,29 @@ card_review_post:
     path: /review/post
     methods: [POST]
     defaults:
-        _controller: AppBundle:Review:post
+        _controller: AppBundle\Controller\ReviewController::postAction
 
 card_review_edit:
     path: /review/edit
     methods: [POST]
     defaults:
-        _controller: AppBundle:Review:edit
+        _controller: AppBundle\Controller\ReviewController::editAction
 
 card_review_like:
     path: /review/like
     methods: [POST]
     defaults:
-        _controller: AppBundle:Review:like
+        _controller: AppBundle\Controller\ReviewController::likeAction
 
 card_review_remove:
     path: /review/remove/{id}
     defaults:
-        _controller: AppBundle:Review:remove
+        _controller: AppBundle\Controller\ReviewController::removeAction
 
 card_reviews_list:
     path: /{_locale}/reviews/{page}
     defaults:
-        _controller: AppBundle:Review:list
+        _controller: AppBundle\Controller\ReviewController::listAction
         _locale: en
         page: 1
     requirements:
@@ -553,7 +553,7 @@ card_reviews_list:
 card_reviews_list_byauthor:
     path: /{_locale}/reviewsbyauthor/{user_id}/{page}
     defaults:
-        _controller: AppBundle:Review:byauthor
+        _controller: AppBundle\Controller\ReviewController::byauthorAction
         _locale: en
         page: 1
     requirements:
@@ -565,13 +565,13 @@ card_reviewcomment_post:
     path: /review/comment
     methods: [POST]
     defaults:
-        _controller: AppBundle:Review:comment
+        _controller: AppBundle\Controller\ReviewController::commentAction
 
 faction_page:
     path: /{_locale}/faction/{faction_code}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Faction:faction
+        _controller: AppBundle\Controller\FactionController::factionAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -580,7 +580,7 @@ activity_feed:
     path: /{_locale}/activity/{days}
     methods: [GET]
     defaults:
-        _controller: AppBundle:Social:activity
+        _controller: AppBundle\Controller\SocialController::activityAction
         _locale: en
         days: 7
     requirements:
@@ -594,31 +594,31 @@ api_doc:
     path: /api/2.0/doc
     methods: [GET]
     defaults:
-        _controller: AppBundle:ApiDoc:doc
+        _controller: AppBundle\Controller\ApiDocController::docAction
 
 api_doc_swagger:
     path: /api/doc
     methods: [GET]
     defaults:
-        _controller: AppBundle:ApiDoc:swagger
+        _controller: AppBundle\Controller\ApiDocController::swaggerAction
 
 api_doc_oauth2_redirect:
     path: /api/doc/oauth2-redirect
     methods: [GET]
     defaults:
-        _controller: AppBundle:ApiDoc:oauth2Redirect
+        _controller: AppBundle\Controller\ApiDocController::oauth2RedirectAction
 
 api_doc_openapi:
     path: /api/2.0/openapi.yaml
     methods: [GET]
     defaults:
-        _controller: AppBundle:ApiDoc:openapi
+        _controller: AppBundle\Controller\ApiDocController::openapiAction
 
 api_public_card:
     path: /api/2.0/public/card/{card_code}
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:card
+        _controller: AppBundle\Controller\PublicApi20Controller::cardAction
     requirements:
         card_code: "\\d\\d\\d\\d\\d"
 
@@ -626,13 +626,13 @@ api_public_cards:
     path: /api/2.0/public/cards
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:cards
+        _controller: AppBundle\Controller\PublicApi20Controller::cardsAction
 
 api_public_pack:
     path: /api/2.0/public/pack/{pack_code}
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:pack
+        _controller: AppBundle\Controller\PublicApi20Controller::packAction
     requirements:
         pack_code: "\\w+"
 
@@ -640,13 +640,13 @@ api_public_packs:
     path: /api/2.0/public/packs
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:packs
+        _controller: AppBundle\Controller\PublicApi20Controller::packsAction
 
 api_public_cycle:
     path: /api/2.0/public/cycle/{cycle_code}
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:cycle
+        _controller: AppBundle\Controller\PublicApi20Controller::cycleAction
     requirements:
         cycle_code: "[\\w-]+"
 
@@ -654,13 +654,13 @@ api_public_cycles:
     path: /api/2.0/public/cycles
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:cycles
+        _controller: AppBundle\Controller\PublicApi20Controller::cyclesAction
 
 api_public_faction:
     path: /api/2.0/public/faction/{faction_code}
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:faction
+        _controller: AppBundle\Controller\PublicApi20Controller::factionAction
     requirements:
         faction_code: "[\\w-]+"
 
@@ -668,13 +668,13 @@ api_public_factions:
     path: /api/2.0/public/factions
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:factions
+        _controller: AppBundle\Controller\PublicApi20Controller::factionsAction
 
 api_public_side:
     path: /api/2.0/public/side/{side_code}
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:side
+        _controller: AppBundle\Controller\PublicApi20Controller::sideAction
     requirements:
         side_code: "[\\w-]+"
 
@@ -682,13 +682,13 @@ api_public_sides:
     path: /api/2.0/public/sides
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:sides
+        _controller: AppBundle\Controller\PublicApi20Controller::sidesAction
 
 api_public_type:
     path: /api/2.0/public/type/{type_code}
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:type
+        _controller: AppBundle\Controller\PublicApi20Controller::typeAction
     requirements:
         type_code: "[\\w-]+"
 
@@ -696,13 +696,13 @@ api_public_types:
     path: /api/2.0/public/types
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:types
+        _controller: AppBundle\Controller\PublicApi20Controller::typesAction
 
 api_public_decklist:
     path: /api/2.0/public/decklist/{decklist_id}
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:decklistById
+        _controller: AppBundle\Controller\PublicApi20Controller::decklistByIdAction
     requirements:
         decklist_id: "\\d+"
 
@@ -710,7 +710,7 @@ api_public_decklist_by_uuid:
     path: /api/2.0/public/decklist/{decklist_uuid}
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:decklistByUuid
+        _controller: AppBundle\Controller\PublicApi20Controller::decklistByUuidAction
     requirements:
         decklist_uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -718,7 +718,7 @@ api_public_decklists_by_date:
     path: /api/2.0/public/decklists/by_date/{date}
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:decklistsByDate
+        _controller: AppBundle\Controller\PublicApi20Controller::decklistsByDateAction
     requirements:
         date: "\\d\\d\\d\\d-\\d\\d-\\d\\d"
 
@@ -726,7 +726,7 @@ api_public_decklist_comments_by_uuid:
     path: /api/2.0/public/decklist/{decklist_uuid}/comments
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:commentsByDecklistUuid
+        _controller: AppBundle\Controller\PublicApi20Controller::commentsByDecklistUuidAction
     requirements:
         decklist_uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -734,7 +734,7 @@ api_public_decklist_comments_by_id:
     path: /api/2.0/public/decklist/{decklist_id}/comments
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:commentsByDecklist
+        _controller: AppBundle\Controller\PublicApi20Controller::commentsByDecklistAction
     requirements:
         decklist_id: "\\d+"
 
@@ -742,7 +742,7 @@ api_public_decklists_legality:
     path: /api/2.0/public/decklists/legality/by_date/{date}
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:decklistsLegality
+        _controller: AppBundle\Controller\PublicApi20Controller::decklistsLegalityAction
     requirements:
         date: "\\d\\d\\d\\d-\\d\\d-\\d\\d"
 
@@ -750,7 +750,7 @@ api_public_deck:
     path: /api/2.0/public/deck/{deck_id}
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:deckById
+        _controller: AppBundle\Controller\PublicApi20Controller::deckByIdAction
     requirements:
         deck_id: "\\d+"
 
@@ -758,7 +758,7 @@ api_public_deck_by_uuid:
     path: /api/2.0/public/deck/{deck_uuid}
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:deckByUuid
+        _controller: AppBundle\Controller\PublicApi20Controller::deckByUuidAction
     requirements:
         deck_uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -766,37 +766,37 @@ api_public_prebuilts:
     path: /api/2.0/public/prebuilts
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:prebuilts
+        _controller: AppBundle\Controller\PublicApi20Controller::prebuiltsAction
 
 api_public_mwl:
     path: /api/2.0/public/mwl
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:mwl
+        _controller: AppBundle\Controller\PublicApi20Controller::mwlAction
 
 api_public_reviews:
     path: /api/2.0/public/reviews
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:reviews
+        _controller: AppBundle\Controller\PublicApi20Controller::reviewsAction
 
 api_public_rulings:
     path: /api/2.0/public/rulings
     methods: [GET]
     defaults:
-        _controller: AppBundle:PublicApi20:rulings
+        _controller: AppBundle\Controller\PublicApi20Controller::rulingsAction
 
 api_private_decks:
     path: /api/2.0/private/decks
     methods: [GET]
     defaults:
-        _controller: AppBundle:PrivateApi20:decks
+        _controller: AppBundle\Controller\PrivateApi20Controller::decksAction
 
 api_private_deck_load_by_id:
     path: /api/2.0/private/deck/{deck_id}
     methods: [GET]
     defaults:
-        _controller: AppBundle:PrivateApi20:loadDeckById
+        _controller: AppBundle\Controller\PrivateApi20Controller::loadDeckByIdAction
     requirements:
         deck_id: "\\d+"
 
@@ -804,7 +804,7 @@ api_private_deck_load_by_uuid:
     path: /api/2.0/private/deck/{deck_uuid}
     methods: [GET]
     defaults:
-        _controller: AppBundle:PrivateApi20:loadDeckByUuid
+        _controller: AppBundle\Controller\PrivateApi20Controller::loadDeckByUuidAction
     requirements:
         deck_uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -812,30 +812,30 @@ api_private_deck_save:
     path: /api/2.0/private/deck/save
     methods: [POST]
     defaults:
-        _controller: AppBundle:PrivateApi20:saveDeck
+        _controller: AppBundle\Controller\PrivateApi20Controller::saveDeckAction
 
 api_private_deck_publish:
     path: /api/2.0/private/deck/publish
     methods: [POST]
     defaults:
-        _controller: AppBundle:PrivateApi20:publishDeck
+        _controller: AppBundle\Controller\PrivateApi20Controller::publishDeckAction
 
 api_private_decklists:
     path: /api/2.0/private/decklists
     methods: [GET]
     defaults:
-        _controller: AppBundle:PrivateApi20:decklists
+        _controller: AppBundle\Controller\PrivateApi20Controller::decklistsAction
 
 api_private_account_info:
     path: /api/2.0/private/account/info
     methods: [GET]
     defaults:
-        _controller: AppBundle:PrivateApi20:accountInfo
+        _controller: AppBundle\Controller\PrivateApi20Controller::accountInfoAction
 
 cards_list:
     path:  /{_locale}/set/{pack_code}/{view}/{sort}/{page}
     defaults:
-        _controller: AppBundle:Search:list
+        _controller: AppBundle\Controller\SearchController::listAction
         _locale: en
         view: list
         sort: set
@@ -846,7 +846,7 @@ cards_list:
 cards_zoom:
     path:  /{_locale}/card/{card_code}
     defaults:
-        _controller: AppBundle:Search:zoom
+        _controller: AppBundle\Controller\SearchController::zoomAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -855,7 +855,7 @@ cards_zoom:
 cards_cycle:
     path:  /{_locale}/cycle/{cycle_code}/{view}/{sort}/{page}
     defaults:
-        _controller: AppBundle:Search:cycle
+        _controller: AppBundle\Controller\SearchController::cycleAction
         _locale: en
         view: list
         sort: faction
@@ -866,7 +866,7 @@ cards_cycle:
 advanced_search:
     path:  /{_locale}/search
     defaults:
-        _controller: AppBundle:Search:form
+        _controller: AppBundle\Controller\SearchController::formAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -874,22 +874,22 @@ advanced_search:
 cards_find:
     path:  /find/
     defaults:
-        _controller: AppBundle:Search:find
+        _controller: AppBundle\Controller\SearchController::findAction
 
 cards_find_v3:
     path:  /search_new/
     defaults:
-        _controller: AppBundle:SearchNew:get
+        _controller: AppBundle\Controller\SearchNewController::getAction
 
 cards_processSearchForm:
     path:  /process/
     defaults:
-        _controller: AppBundle:Search:process
+        _controller: AppBundle\Controller\SearchController::processAction
 
 cards_about:
     path:  /{_locale}/about
     defaults:
-        _controller: AppBundle:Default:about
+        _controller: AppBundle\Controller\DefaultController::aboutAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -897,7 +897,7 @@ cards_about:
 search_syntax:
     path: /{_locale}/syntax
     defaults:
-        _controller: AppBundle:Default:syntax
+        _controller: AppBundle\Controller\DefaultController::syntaxAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -905,7 +905,7 @@ search_syntax:
 search_syntax_new:
     path: /{_locale}/syntax_new
     defaults:
-        _controller: AppBundle:Default:syntaxNew
+        _controller: AppBundle\Controller\DefaultController::syntaxNewAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -913,7 +913,7 @@ search_syntax_new:
 cards_sets:
     path: /{_locale}/sets
     defaults:
-        _controller: AppBundle:Search:sets
+        _controller: AppBundle\Controller\SearchController::setsAction
         _locale: en
     requirements:
         _locale: \w\w
@@ -922,7 +922,7 @@ decklist_moderate:
     path: /decklist/moderate/{decklist_uuid}/{status}/{modflag_id}
     methods: [POST]
     defaults:
-        _controller: AppBundle:Social:moderate
+        _controller: AppBundle\Controller\SocialController::moderateAction
         modflag_id: null
     requirements:
         decklist_uuid: '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
@@ -931,50 +931,50 @@ decklist_moderate:
 modflags_get:
     path: /modflags
     defaults:
-        _controller: AppBundle:Modflags:get
+        _controller: AppBundle\Controller\ModflagsController::getAction
 
 banlists:
     path: /{_locale}/banlists
     methods: [GET]
     defaults:
-        _controller: AppBundle:Banlists:get
+        _controller: AppBundle\Controller\BanlistsController::getAction
 
 formats:
     path: /{_locale}/formats
     methods: [GET]
     defaults:
-        _controller: AppBundle:Formats:get
+        _controller: AppBundle\Controller\FormatsController::getAction
 
 rotation:
     path: /{_locale}/rotation
     methods: [GET]
     defaults:
-        _controller: AppBundle:Rotation:get
+        _controller: AppBundle\Controller\RotationController::getAction
 
 rules_text_updates:
     path: /{_locale}/rules_text_updates
     methods: [GET]
     defaults:
-        _controller: AppBundle:RulesTextUpdates:get
+        _controller: AppBundle\Controller\RulesTextUpdatesController::getAction
 
 illustrators:
     path: /{_locale}/illustrators
     methods: [GET]
     defaults:
-        _controller: AppBundle:Illustrators:get
+        _controller: AppBundle\Controller\IllustratorsController::getAction
 
 claims:
-    resource: "@AppBundle/Controller/ClaimsController.php"
-    type:     annotation
+    resource: ../../Controller/ClaimsController.php
+    type:     attribute
 
 user_migration_get:
     path: /user_migration/{username}
     methods: [GET]
     defaults:
-        _controller: AppBundle:UserMigration:get
+        _controller: AppBundle\Controller\UserMigrationController::getAction
 
 user_migration_post:
     path: /user_migration/{username}
     methods: [POST]
     defaults:
-        _controller: AppBundle:UserMigration:post
+        _controller: AppBundle\Controller\UserMigrationController::postAction

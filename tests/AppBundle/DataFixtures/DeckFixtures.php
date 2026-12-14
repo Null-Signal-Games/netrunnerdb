@@ -135,7 +135,7 @@ class DeckFixtures extends Fixture implements DependentFixtureInterface
         $this->withAssignedIds($manager, Deck::class, function (ClassMetadata $metadata) use ($manager, $definitions): void {
             foreach ($definitions as $def) {
                 /** @var User $owner */
-                $owner = $this->getReference(UserFixtures::REFERENCE_PREFIX . $def['user']);
+                $owner = $this->getReference(UserFixtures::REFERENCE_PREFIX . $def['user'], User::class);
                 $identity = $this->findCard($manager, $def['identity']);
 
                 $deck = new Deck();
