@@ -10,7 +10,7 @@ use App\Entity\Decklistslot;
 use App\Entity\Legality;
 use App\Entity\Mwl;
 use App\Entity\Pack;
-use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 use Ramsey\Uuid\Uuid;
 use Symfony\Component\HttpFoundation\Request;
@@ -585,7 +585,7 @@ class DecklistManager
                 )
             ";
             $params[] = array_unique($card_ids);
-            $types[] = Connection::PARAM_INT_ARRAY;
+            $types[] = ArrayParameterType::INTEGER;
             // Uses $cards_code because that is the number the user specified, not the number of printings.
             $params[] = count($cards_code);
             $types[] = \PDO::PARAM_INT;
@@ -611,7 +611,7 @@ class DecklistManager
                     FROM decklistslot WHERE card_id IN (SELECT card_id FROM unwanted_cards)
                 )";
             $params[] = array_unique($packs);
-            $types[] = Connection::PARAM_STR_ARRAY;
+            $types[] = ArrayParameterType::STRING;
             $joins[] = "left join unwanted_decklists AS ud ON d.id = ud.decklist_id";
             $wheres[] = "ud.decklist_id IS NULL";
         }

@@ -4,18 +4,11 @@ namespace App\Repository;
 
 use App\Entity\Card;
 use App\Entity\Faction;
-use App\Service\CardsData;
-use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityRepository;
 
 class CardRepository extends EntityRepository
 {
-    public function __construct(EntityManager $entityManager)
-    {
-        parent::__construct($entityManager, $entityManager->getClassMetadata(Card::class));
-    }
-
-    public function findAll()
+    public function findAll(): array
     {
         return $this->findBy([], ['code' => 'ASC']);
     }
@@ -24,7 +17,7 @@ class CardRepository extends EntityRepository
     {
         $queryBuilder = $this->getEntityManager()->createQueryBuilder();
         $queryBuilder
-            ->select('PARTIAL c.{id, code, title}')
+            ->select('c')
             ->from(Card::class, 'c')
             ->join('c.pack', 'p')
             ->join('c.type', 't')

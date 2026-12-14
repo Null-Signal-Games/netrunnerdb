@@ -9,7 +9,7 @@ use App\Service\CardsData;
 use App\Service\DecklistManager;
 use App\Service\DiffService;
 use App\Service\TextProcessor;
-use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -292,7 +292,7 @@ class DecklistsController extends AbstractController
                     WHERE c.code IN (?)
                     ORDER BY c.code DESC",
                 [$cards_code],
-                [Connection::PARAM_INT_ARRAY]
+                [ArrayParameterType::INTEGER]
             );
 
             $params['cards'] = '';
