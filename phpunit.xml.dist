@@ -27,11 +27,6 @@
         <include>
             <directory suffix=".php">src</directory>
         </include>
-        <exclude>
-            <directory>src/*Bundle/Resources</directory>
-            <directory>src/*/*Bundle/Resources</directory>
-            <directory>src/*/Bundle/*Bundle/Resources</directory>
-        </exclude>
     </source>
 
     <extensions>

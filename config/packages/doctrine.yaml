@@ -14,13 +14,13 @@ doctrine:
         naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
         auto_mapping: false
         mappings:
-            AppBundle:
+            App:
                 type: xml
                 is_bundle: false
-                dir: '%kernel.project_dir%/src/AppBundle/Resources/config/doctrine'
-                prefix: 'AppBundle\Entity'
-                alias: AppBundle
+                dir: '%kernel.project_dir%/config/doctrine'
+                prefix: 'App\Entity'
+                alias: App
         dql:
             string_functions:
-                replace: AppBundle\DQL\ReplaceFunction
-                binary: AppBundle\DQL\BinaryFunction
+                replace: App\DQL\ReplaceFunction
+                binary: App\DQL\BinaryFunction

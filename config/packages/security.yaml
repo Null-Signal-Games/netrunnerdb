@@ -4,7 +4,7 @@ security:
             algorithm: sha512
             encode_as_base64: true
             iterations: 5000
-        AppBundle\Entity\User:
+        App\Entity\User:
             algorithm: auto
             migrate_from:
                 - legacy_sha512
@@ -15,7 +15,7 @@ security:
 
     providers:
         app_user_provider:
-            id: AppBundle\Security\UserProvider
+            id: App\Security\UserProvider
 
     firewalls:
         dev:
@@ -26,14 +26,14 @@ security:
             stateless: true
             provider: app_user_provider
             access_token:
-                token_handler: AppBundle\Security\OAuth2AccessTokenHandler
+                token_handler: App\Security\OAuth2AccessTokenHandler
                 token_extractors: [header, query_string, request_body]
         api_20:
             pattern: ^/api/\d+\.\d+/private
             stateless: true
             provider: app_user_provider
             access_token:
-                token_handler: AppBundle\Security\OAuth2AccessTokenHandler
+                token_handler: App\Security\OAuth2AccessTokenHandler
                 token_extractors: [header, query_string, request_body]
         oauth_token:
             pattern: ^/oauth/v2/token
@@ -41,14 +41,14 @@ security:
         oauth_authorize:
             pattern: ^/oauth/v2/auth
             provider: app_user_provider
-            user_checker: AppBundle\Security\UserChecker
+            user_checker: App\Security\UserChecker
             form_login:
                 check_path: oauth_server_auth_login_check
                 login_path: oauth_server_auth_login
         main:
             lazy: true
             provider: app_user_provider
-            user_checker: AppBundle\Security\UserChecker
+            user_checker: App\Security\UserChecker
             form_login:
                 login_path: fos_user_security_login
                 check_path: fos_user_security_check

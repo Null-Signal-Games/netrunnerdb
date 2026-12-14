@@ -1,13 +1,11 @@
 twig:
-    default_path: '%kernel.project_dir%/app/Resources/views'
-    paths:
-        '%kernel.project_dir%/app/Resources/TwigBundle/views': 'Twig'
+    default_path: '%kernel.project_dir%/templates'
     form_themes:
         - 'bootstrap_3_layout.html.twig'
     globals:
         v3_api_url: '%v3_api_url%'
         card_image_url: '%card_image_url%'
-        texts: '@AppBundle\Service\TextProcessor'
+        texts: '@App\Service\TextProcessor'
         supported_locales: '%supported_locales%'
         asset_fingerprint: '%asset_fingerprint%'
 

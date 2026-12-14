@@ -4,8 +4,7 @@
     "type": "project",
     "autoload": {
         "psr-4": {
-            "App\\": "src/",
-            "AppBundle\\": "src/AppBundle/"
+            "App\\": "src/"
         }
     },
     "autoload-dev": {
@@ -60,11 +59,11 @@
     "scripts": {
         "post-install-cmd": [
             "php bin/console cache:clear",
-            "php bin/console assets:install --symlink --relative web"
+            "php bin/console assets:install --symlink --relative public"
         ],
         "post-update-cmd": [
             "php bin/console cache:clear",
-            "php bin/console assets:install --symlink --relative web"
+            "php bin/console assets:install --symlink --relative public"
         ],
         "test": "vendor/bin/phpunit",
         "test:fixtures": "php bin/console doctrine:fixtures:load --no-interaction --env=test --purge-exclusions=card --purge-exclusions=cycle --purge-exclusions=faction --purge-exclusions=mwl --purge-exclusions=mwl_card --purge-exclusions=pack --purge-exclusions=prebuilt --purge-exclusions=prebuiltslot --purge-exclusions=rotation --purge-exclusions=rotation_cycle --purge-exclusions=side --purge-exclusions=type",

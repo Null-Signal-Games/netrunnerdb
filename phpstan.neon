@@ -9,7 +9,7 @@ parameters:
         - src
         - tests
     doctrine:
-        objectManagerLoader: app/phpstan-object-manager.php
+        objectManagerLoader: tests/PHPStan/object-manager.php
     shipmonkDeadCode:
         usageExcluders:
             tests:
@@ -23,7 +23,7 @@ services:
         tags:
             - shipmonk.deadCode.memberUsageProvider
         arguments:
-            mappingDir: %currentWorkingDirectory%/src/AppBundle/Resources/config/doctrine
+            mappingDir: %currentWorkingDirectory%/config/doctrine
     -
         class: Tests\PHPStan\Symfony3RoutingUsageProvider
         tags:
@@ -31,4 +31,5 @@ services:
         arguments:
             routingFiles:
                 - %currentWorkingDirectory%/config/routes.yaml
-                - %currentWorkingDirectory%/src/AppBundle/Resources/config/routing.yml
+                - %currentWorkingDirectory%/config/app_routes.yaml
+
