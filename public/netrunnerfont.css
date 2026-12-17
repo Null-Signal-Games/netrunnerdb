@@ -1,10 +1,10 @@
 @font-face {
   font-family: 'netrunner';
-  src:  url('fonts/netrunner.eot?cmdd12');
-  src:  url('fonts/netrunner.eot?cmdd12#iefix') format('embedded-opentype'),
-    url('fonts/netrunner.ttf?cmdd12') format('truetype'),
-    url('fonts/netrunner.woff?cmdd12') format('woff'),
-    url('fonts/netrunner.svg?cmdd12#netrunner') format('svg');
+  src:  url('fonts/netrunner.eot?n36sav');
+  src:  url('fonts/netrunner.eot?n36sav#iefix') format('embedded-opentype'),
+    url('fonts/netrunner.ttf?n36sav') format('truetype'),
+    url('fonts/netrunner.woff?n36sav') format('woff'),
+    url('fonts/netrunner.svg?n36sav#netrunner') format('svg');
   font-weight: normal;
   font-style: normal;
 }
